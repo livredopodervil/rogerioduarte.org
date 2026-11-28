@@ -1,0 +1,1 @@
+Capturas reais opcionais: original.png, m44.png, m64.png, m641.png, codex.png, usuario.png, ubs.png, ubs-arte.png, studio.png. Execute novamente após adicioná-las. Recursos extraídos são identificados como arte, não capturas.

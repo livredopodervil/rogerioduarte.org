@@ -1,1 +1,176 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gamebras — versões</title><style>body{font:16px system-ui;background:#101923;color:#edf3f6;margin:auto;max-width:800px;padding:20px}article{border:1px solid #526474;border-radius:12px;padding:12px;margin:12px 0}h2{font-size:1.15rem}a{color:#a5d8cc}p{color:#c1ced8}</style><h1>Gamebras</h1><p>Selecione uma distribuição independente.</p><article><h2><a href="versions/original/index.html">Gamebras original</a></h2><p>6.81 MB · e272400 · <a href="https://github.com/livredopodervil/gamebras/blob/e27240064aa0a4ecb75651efdce37e96de5bea18/index.html">Fonte GitHub</a></p></article><article><h2><a href="versions/m44/index.html">Medicina M4.4</a></h2><p>6.87 MB · 69ab842 · <a href="https://github.com/livredopodervil/gamebras/blob/69ab84294086726e7bb5453e81e6639f37495c04/index.html">Fonte GitHub</a></p></article><article><h2><a href="versions/m64/index.html">M6.4 modular</a></h2><p>8.32 MB · 2056232 · <a href="https://github.com/livredopodervil/gamebras/blob/20562325c91233e59b96134524d50271e8c77d73/index.html">Fonte GitHub</a></p></article><article><h2><a href="versions/m641/index.html">M6.4.1 otimizada</a></h2><p>3.15 MB · 854a2d9 · <a href="https://github.com/livredopodervil/gamebras/blob/854a2d926315948dd8b0e746b87c72a64914567d/index.html">Fonte GitHub</a></p></article><article><h2><a href="versions/codex/index.html">Diabetes PBL — Codex</a></h2><p>3.43 MB · 8229954 · <a href="https://github.com/livredopodervil/gamebras/blob/82299540e8617ef0380c4a339fe08c9a5965bb3c/index.html">Fonte GitHub</a></p></article><article><h2><a href="versions/ubs/index.html">UBS visual HD — procedural</a></h2><p>4.46 MB · ccd32f1 · <a href="https://github.com/livredopodervil/gamebras/blob/ccd32f1d1b84680b289ef778ab0ae74c296de41d/index.html">Fonte GitHub</a></p></article><article><h2><a href="versions/usuario/index.html">Diabetes PBL — usuário</a></h2><p>3.21 MB · 11b45ae · <a href="https://github.com/livredopodervil/gamebras/blob/11b45ae89c806f1ccc171f2eba4f06dde3329853/studio/versions/usuario.html">Fonte GitHub</a></p></article><article><h2><a href="versions/ubs-arte/index.html">UBS — Arte semirrealista</a></h2><p>5.92 MB · ddd80e1 · <a href="https://github.com/livredopodervil/gamebras/blob/ddd80e1b04a98235c682b85173dc414c870b17f2/gamebras-ubs-jogavel.html">Fonte GitHub</a></p></article><article><h2><a href="studio/">Build Studio M6.5</a></h2><p>Compositor experimental.</p></article></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gamebras · Rogério Duarte</title><style>
+    :root {
+      color-scheme: light;
+      --ink:#103d4d;
+      --muted:#536f79;
+      --cyan:#078fa7;
+      --cyan-deep:#06748b;
+      --cyan-light:#e5f7fa;
+      --leaf:#387951;
+      --leaf-light:#e6f3e9;
+      --paper:#ffffff;
+      --mist:#f6fafb;
+      --line:#dbe9ed;
+      --sans:Inter,"Aptos",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      --serif:"EB Garamond",Garamond,"Baskerville","Palatino Linotype","Book Antiqua",Georgia,serif;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:94px}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.64;text-rendering:optimizeLegibility}
+    a{color:inherit}
+    a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:4px;border-radius:4px}
+    ::selection{background:#bbeaf1;color:#073746}
+    .skip{position:absolute;top:-150px;left:16px;padding:9px 16px;background:white;z-index:30;font:600 14px var(--sans)}
+    .skip:focus{top:12px}
+    .wrap{width:min(1168px,calc(100% - 56px));margin-inline:auto}
+    .site-header{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .header-row{min-height:80px;display:flex;align-items:center;gap:24px}
+    .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:1;min-width:0}
+    .brand-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:var(--cyan-light);border:1px solid #c4e8ef;color:var(--cyan-deep);font:800 18px/1 var(--sans);letter-spacing:-.06em}
+    .brand-name{font:750 18px/1.1 var(--sans);letter-spacing:-.035em;white-space:nowrap}
+    .brand-sub{display:block;margin-top:4px;color:#71909a;font:500 10px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.16em}
+    .nav{display:flex;align-items:center;gap:4px}
+    .nav a{padding:11px 13px;color:#496571;text-decoration:none;font:600 13px/1.2 var(--sans);transition:color .15s ease}
+    .nav a:hover{color:var(--cyan-deep)}
+    .nav .lab-link,.mobile-lab{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--cyan-deep);border-radius:100px;padding:13px 17px;margin-left:7px;white-space:nowrap}
+    .nav .lab-link:hover,.mobile-lab:hover{background:#075b6e;color:#fff}
+    .mobile-lab,.menu-toggle{display:none}
+    .hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(123deg,#ffffff 0%,#f5fbfd 56%,#e9f8fa 100%);border-bottom:1px solid var(--line)}
+    .hero::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 79% 33%,rgba(28,184,208,.10),transparent 30%);pointer-events:none}
+    .hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr);align-items:center;gap:clamp(30px,4vw,70px);min-height:660px;padding-block:85px 92px}
+    .eyebrow{font:760 11px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--leaf)}
+    .hero h1{margin:24px 0 26px;font:780 clamp(46px,5.3vw,76px)/1.07 var(--sans);letter-spacing:-.063em;max-width:800px;text-wrap:balance}
+    .hero h1 em{font-style:normal;color:var(--cyan-deep)}
+    .hero-copy{max-width:610px;margin:0 0 33px;color:#445f6a;font:400 clamp(21px,2.1vw,26px)/1.52 var(--serif)}
+    .hero-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font:700 13px/1.3 var(--sans);border-radius:100px;padding:16px 21px;border:1px solid transparent;transition:transform .15s,background .15s,color .15s}
+    .button:hover{transform:translateY(-2px)}
+    .button-primary{background:var(--cyan-deep);color:#fff}
+    .button-primary:hover{background:#07566a}
+    .button-outline{color:var(--ink);border-color:#bad9e0;background:#fff}
+    .button-outline:hover{background:var(--cyan-light)}
+    .hero-meta{margin-top:45px;padding-top:20px;border-top:1px solid #d9e9ec;display:flex;align-items:center;gap:15px;color:#637f89;font:600 12px/1.5 var(--sans)}
+    .hero-meta i{display:block;width:8px;height:8px;flex:none;border-radius:50%;background:#63a87b;box-shadow:0 0 0 4px #e4f3e7}
+    .hero-art{min-width:0;position:relative;aspect-ratio:1/1;display:grid;place-items:center}
+    .art-panel{width:min(100%,512px);aspect-ratio:1/1;position:relative;border-radius:46% 54% 47% 53% / 51% 43% 57% 49%;background:radial-gradient(ellipse at 40% 40%,#fff 4%,#e9f7fa 56%,#cceef4 100%);box-shadow:inset 0 0 0 1px #d4eef2,0 30px 80px #0c65730b;transform:rotate(-4deg)}
+    .art-panel svg{width:100%;height:100%;overflow:visible}
+    .art-label{position:absolute;padding:10px 15px;border:1px solid #cfe7ed;border-radius:100px;background:#ffffffea;color:var(--cyan-deep);box-shadow:0 10px 35px #23667913;font:700 12px/1 var(--sans);letter-spacing:.01em;transform:rotate(4deg)}
+    .label-one{top:19%;left:-5%}.label-two{top:33%;right:-3%}.label-three{bottom:17%;left:0}
+    .art-note{position:absolute;bottom:5%;right:4%;font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.15em;color:#8aa8b0;transform:rotate(4deg)}
+    section[id]{scroll-margin-top:85px}
+    .section{padding-block:105px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:39px}
+    .kicker{display:flex;align-items:center;gap:12px;color:var(--leaf);font:750 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+    .kicker::before{content:"";width:28px;height:2px;background:#6fb08a}
+    h2,h3{font-family:var(--sans);letter-spacing:-.047em}
+    h2{font-size:clamp(34px,4.2vw,54px);line-height:1.13;margin:15px 0 0;font-weight:750;text-wrap:balance}
+    h3{font-size:23px;line-height:1.23;font-weight:720;margin:0 0 13px}
+    .section-text{max-width:425px;margin:0;color:var(--muted);font:400 19px/1.58 var(--serif)}
+    .about{display:grid;grid-template-columns:minmax(0,.47fr) minmax(0,.53fr);gap:clamp(36px,9vw,120px)}
+    .about-title{position:relative;padding-top:7px}
+    .about-title::after{content:"";display:block;margin-top:33px;width:52px;height:3px;background:var(--leaf)}
+    .about-copy{color:#385461;font-size:clamp(19px,2vw,23px);line-height:1.61}
+    .about-copy p:first-child{margin-top:0}
+    .about-copy p:last-child{margin-bottom:0}
+    .about-copy strong{color:var(--ink);font-weight:700}
+    .muted-area{background:var(--mist);border-block:1px solid #e7f0f2}
+    .discipline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .discipline{min-height:285px;padding:32px 29px 30px;border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 8px 25px #0d425204;position:relative;overflow:hidden}
+    .discipline::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--cyan)}
+    .discipline:nth-child(2)::before{background:#60ae82}
+    .discipline:nth-child(3)::before{background:#85c2cf}
+    .card-index{font:750 12px/1 var(--sans);color:#8ea5ac;letter-spacing:.12em;display:block;margin-bottom:42px}
+    .discipline p{margin:0;color:#516a74;line-height:1.64;font-size:18px}
+    .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+    .project{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;min-width:0;transition:box-shadow .18s ease,transform .18s ease}
+    .project:hover{transform:translateY(-3px);box-shadow:0 20px 48px #1c6a7917}
+    .project-visual{height:196px;display:grid;place-items:center;overflow:hidden;position:relative;border-bottom:1px solid #d9e9ee}
+    .project-visual svg{width:100%;height:100%}
+    .project-body{padding:28px 27px 29px;display:flex;flex:1;flex-direction:column}
+    .project-type{color:var(--leaf);font:760 10px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.17em;margin:0 0 11px}
+    .project h3{margin-bottom:11px}
+    .project p:not(.project-type){font-size:18px;line-height:1.55;color:#516a74;margin:0 0 22px}
+    .project .more{margin-top:auto;align-self:flex-start;text-decoration:none;font:750 13px/1.3 var(--sans);color:var(--cyan-deep);border-bottom:1px solid #81bdc8;padding:0 0 6px}
+    .project .more:hover{color:#064958}
+    .interest-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(38px,6vw,100px);align-items:start}
+    .interest-copy{font-size:21px;color:#45616c;max-width:530px}
+    .interest-copy p{margin:0 0 22px}
+    .interest-list{display:grid;gap:0;border-top:1px solid var(--line)}
+    .interest-line{padding:21px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:50px 1fr;gap:8px;align-items:start}
+    .interest-line span{color:var(--leaf);font:750 12px var(--sans);padding-top:3px}
+    .interest-line h3{font-size:18px;letter-spacing:-.03em;margin:0 0 6px}
+    .interest-line p{font-size:16px;color:var(--muted);margin:0;line-height:1.5}
+    .contact-section{background:linear-gradient(125deg,#eaf9fb,#f7fcfc 68%,#edf8f1);border-top:1px solid #d6ebef}
+    .contact-inner{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+    .contact-inner h2{max-width:750px}
+    .contact-inner p{max-width:690px;font-size:21px;color:#4a6570}
+    .mail-link{font:740 14px var(--sans);white-space:nowrap}
+    .footer{padding-block:30px;background:#fff;border-top:1px solid var(--line)}
+    .footer-row{display:flex;align-items:center;justify-content:space-between;gap:20px;color:#6b8590;font:500 12px/1.5 var(--sans)}
+    .footer a{text-decoration:none;color:var(--cyan-deep);font-weight:650}
+    .footer a:hover{text-decoration:underline}
+    @media(max-width:1080px){.nav a{padding-inline:9px}.hero-inner{grid-template-columns:minmax(0,1fr) minmax(310px,.85fr)}.discipline{padding:27px 24px}.project-body{padding:25px 22px}}
+    @media(max-width:860px){.wrap{width:min(100% - 36px,680px)}.header-row{min-height:70px;gap:10px}.brand{flex:1}.brand-sub{font-size:9px}.menu-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #c7e0e7;border-radius:100px;padding:10px 13px;background:white;color:var(--ink);font:700 12px var(--sans);cursor:pointer}.mobile-lab{display:inline-flex;text-decoration:none;font:700 12px var(--sans);padding:11px 14px;margin:0}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:white;border-bottom:1px solid var(--line);padding:12px 18px 21px;box-shadow:0 20px 35px #073b4416;flex-direction:column;align-items:stretch;gap:0}.nav[data-open="true"]{display:flex}.nav a{padding:14px 10px}.nav .lab-link{margin:8px 0 0;text-align:center;justify-content:center}.hero-inner{grid-template-columns:1fr;gap:26px;min-height:0;padding-block:78px 66px}.hero h1{max-width:780px}.hero-art{width:min(100%,470px);margin:0 auto}.about{grid-template-columns:1fr;gap:32px}.discipline-grid,.project-grid{grid-template-columns:1fr 1fr}.discipline:last-child,.project:last-child{grid-column:1/-1}.discipline{min-height:0}.interest-layout{grid-template-columns:1fr;gap:24px}.contact-inner{grid-template-columns:1fr;gap:12px}.section{padding-block:75px}}
+    @media(max-width:540px){.wrap{width:calc(100% - 34px)}.header-row{min-height:67px}.brand-mark{width:37px;height:37px;border-radius:11px;font-size:15px}.brand-name{font-size:15px}.brand-sub{letter-spacing:.10em;font-size:8px}.mobile-lab{font-size:11px;padding:10px 11px}.menu-toggle{padding:10px 11px;font-size:11px}.hero-inner{padding-block:55px 52px}.eyebrow{font-size:10px;letter-spacing:.15em}.hero h1{font-size:clamp(40px,10.9vw,58px);line-height:1.09;margin:17px 0 20px}.hero-copy{font-size:21px;line-height:1.5}.button{padding:14px 17px;font-size:12px}.hero-art{width:min(100%,375px);margin-top:5px}.art-label{font-size:10px;padding:9px 12px}.label-one{left:1%}.label-two{right:0}.label-three{left:4%}.section{padding-block:60px}.section-head{display:block;margin-bottom:26px}.section-text{margin-top:20px}.discipline-grid,.project-grid{grid-template-columns:1fr}.discipline:last-child,.project:last-child{grid-column:auto}.discipline{padding:25px;min-height:0}.card-index{margin-bottom:23px}.project-visual{height:180px}.about-copy{font-size:20px}.contact-inner p{font-size:19px}.footer-row{flex-wrap:wrap}.hero-meta{margin-top:27px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.project{transition:none}}
+
+    .contact-portrait{width:112px;height:142px;object-fit:cover;object-position:center 35%;border-radius:16px;border:1px solid #c9e3db;box-shadow:0 12px 30px #0a546012;flex:none}
+    .contact-identity{display:flex;align-items:center;gap:22px;min-width:0}
+    @media(max-width:680px){.contact-identity{align-items:flex-start;gap:15px}.contact-portrait{width:82px;height:110px}}
+  /* RD-EDITORIAL-ATLAS-V1: extensão da identidade visual existente. */
+.rd-editorial-section{background:linear-gradient(155deg,#f7fcfd,#edf8f6);border-block:1px solid #dcecec}
+.rd-editorial-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.rd-editorial-cards a{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid #cfe5e7;border-radius:16px;background:#fff;text-decoration:none;min-height:154px;box-shadow:0 8px 28px #196d780a}
+.rd-editorial-cards strong{font:740 19px/1.2 var(--sans);color:#123e4e}
+.rd-editorial-cards span{font:18px/1.45 var(--serif);color:#4d6c74}
+.rd-editorial-cards a:hover{border-color:#078fa7;transform:translateY(-1px)}
+.rd-editorial-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:30px 0 0;font:650 13px var(--sans);color:#176d7c}
+@media(max-width:860px){.rd-editorial-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.rd-editorial-cards{grid-template-columns:1fr}.rd-editorial-cards a{min-height:0}}
+
+\n  /* RD-ESTUDIO-SVG-V3-EXPERIMENTAL: edição independente */
+  .rd-studio-experiment{background:linear-gradient(135deg,#eaf8f8,#f6fbfc);border-block:1px solid #d6e8ea}
+  .rd-studio-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,4vw,56px);align-items:start}
+  .rd-studio-desc{color:#466370;max-width:48ch}
+  .rd-studio-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .rd-studio-iframe{display:block;width:100%;aspect-ratio:16/10;min-height:300px;border:1px solid #a9ccd3;border-radius:15px;background:#111923;box-shadow:0 18px 50px #0b536013}
+  .rd-studio-note{font:500 13px/1.5 var(--sans);color:#536f79;margin-top:12px}
+  @media(max-width:860px){.rd-studio-grid{grid-template-columns:1fr}.rd-studio-iframe{aspect-ratio:9/12;min-height:480px}}
+
+  /* RD-HOME-PROJETOS-YOUTUBE-V1: destaque acima da apresentação pessoal. */
+  .rd-home-feature{padding-block:42px 64px;background:linear-gradient(145deg,#f3fbfb,#fff 68%);border-bottom:1px solid var(--line)}
+  .rd-home-feature .section-head{margin-bottom:22px}
+  .rd-home-feature .project-grid{margin-top:25px}
+  .rd-home-media{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(245px,.82fr);gap:22px;align-items:stretch}
+  .rd-youtube-stage{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:18px;background:#102c39;border:1px solid #c0d8de;min-width:0;box-shadow:0 14px 36px #0d536018}
+  .rd-youtube-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .rd-youtube-trigger{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:linear-gradient(120deg,#142f3c,#285b65);color:#fff;text-align:center}
+  .rd-youtube-trigger:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+  .rd-youtube-image{display:block;width:100%;height:100%;object-fit:cover;opacity:.83}
+  .rd-youtube-mask{position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,20,32,.87),transparent 63%);pointer-events:none}
+  .rd-youtube-action{position:absolute;left:20px;bottom:19px;display:flex;align-items:center;gap:12px;text-align:left;font:700 15px/1.3 var(--sans);max-width:calc(100% - 40px)}
+  .rd-youtube-icon{width:47px;height:47px;flex:none;display:grid;place-items:center;border-radius:50%;background:#e33345;color:white;font:800 20px var(--sans)}
+  .rd-youtube-info{padding:22px 25px;border:1px solid #cfe5e7;background:#fff;border-radius:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .rd-youtube-info .kicker{font-size:10px;margin:0}
+  .rd-youtube-info h3{font-size:clamp(22px,2.5vw,28px);line-height:1.2;overflow-wrap:anywhere;margin:0}
+  .rd-youtube-info p{font:16px/1.5 var(--sans);color:#526f7b;margin:0}
+  .rd-youtube-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+  .rd-youtube-links a{font:700 13px/1.3 var(--sans);color:#075f73;text-decoration:none;border-bottom:1px solid #7fb7c2;padding:4px 0}
+  .rd-youtube-links a:hover{text-decoration:underline}
+  @media(max-width:860px){.rd-home-media{grid-template-columns:1fr}.rd-youtube-info{padding:21px}.rd-home-feature{padding-block:28px 48px}}
+  @media(prefers-reduced-motion:reduce){.rd-youtube-trigger{transition:none}}
+</style>
+<link rel="stylesheet" href=".././projetos/gil-notebook/home-gil/home.css"><style>#gb-project{max-width:1160px;margin:auto;padding:clamp(16px,4vw,48px);line-height:1.6}#gb-project h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1}#gb-project section{margin:2.5rem 0}#gb-project .gb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}#gb-project .gb-card{border:1px solid currentColor;border-radius:12px;overflow:hidden;min-width:0}#gb-project figure{margin:0}#gb-project figure img{width:100%;height:180px;object-fit:contain;background:#dde5e3;display:block}#gb-project figcaption{font-size:.75rem;padding:5px 12px}#gb-project .gb-info{padding:15px}#gb-project h3{margin:.5em 0}#gb-project .gb-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#gb-project button{font:inherit;padding:7px 10px;cursor:pointer}#gb-project iframe{width:100%;height:65vh;border:1px solid currentColor;background:white}#gb-project .gb-noimage{padding:55px 15px;text-align:center;border-bottom:1px solid currentColor}#gb-project .gb-lead{max-width:78ch}#gb-project [hidden]{display:none!important}</style></head><body><header class="site-header">
+    <div class="wrap header-row">
+      <a href=".././" class="brand" aria-label="Rogério Duarte, início">
+        <span class="brand-mark" aria-hidden="true">RD</span>
+        <span><span class="brand-name">Rogério Duarte</span><span class="brand-sub">Medicina · Ciência · Tecnologia</span></span>
+      </a>
+      <a class="mobile-lab" href=".././laboratorio/">Laboratório 3D <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true">☰</span></button>
+      <nav id="site-nav" class="nav" aria-label="Navegação principal">
+        <a href="../#sobre">Sobre</a><a href="../#atuacao">Atuação</a><a href="../#projetos">Projetos</a><!-- GAMEBRAS-MENU-V1 --><a href="../#gamebras">Gamebras</a><!-- /GAMEBRAS-MENU-V1 --><a href=".././conteudos/">Caderno</a><a href=".././projetos/">Portfólio</a><a href="../#interesses">Interesses</a><a href="../#contato">Contato</a>
+        <a class="lab-link" href=".././laboratorio/">Explorar laboratório 3D <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header><main id="gb-project"><p>Software experimental · Medicina · Educação · Tecnologia</p><h1>Gamebras</h1><p class="gb-lead">Uma plataforma brasileira de jogos e simulação educacional 2.5D. Investigamos como ambientes interativos e aprendizagem baseada em problemas (PBL) podem apoiar o raciocínio clínico, a exploração de hipóteses e a reflexão sobre decisões.</p><p class="gb-lead">O projeto combina desenvolvimento incremental, casos declarativos, testes automatizados e colaboração entre agentes especializados. Preservamos as distribuições anteriores para comparar resultados e rastrear mudanças. O simulador é experimental, não validado para decisões clínicas reais.</p><section><h2>Como estamos desenvolvendo</h2><p>Da <a href="versions/original/index.html">Gamebras original</a> à <a href="versions/codex/index.html">Diabetes PBL — Codex</a>, a prioridade passou da exploração espacial à simulação de atendimentos. Comparamos <a href="versions/ubs/index.html">UBS visual HD — procedural</a> e <a href="versions/ubs-arte/index.html">UBS — Arte semirrealista</a> para separar arte, geometria e comportamento. O <a href="studio/index.html">Build Studio M6.5</a> explora a composição de distribuições.</p><h2>Arquitetura em desenvolvimento</h2><svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitetura modular em desenvolvimento" style="width:100%;max-width:540px;height:auto;display:block;margin:auto"><g fill="#dcece7" stroke="#35685c"><rect x="10" y="10" width="100" height="50" rx="5"/><rect x="120" y="10" width="100" height="50" rx="5"/><rect x="230" y="10" width="100" height="50" rx="5"/><rect x="55" y="95" width="230" height="45" rx="5"/><rect x="15" y="178" width="150" height="62" rx="5"/><rect x="175" y="178" width="150" height="62" rx="5"/><rect x="55" y="280" width="230" height="55" rx="5"/></g><g stroke="#35685c" fill="none" stroke-width="2"><path d="M60 60V78H280V60 M170 60V95 M170 140V160H90V178 M170 160H250V178 M90 240V260H250V240 M170 260V280"/></g><g font-family="system-ui" font-size="12" text-anchor="middle" fill="#14382f"><text x="60" y="30">Three.js<tspan x="60" dy="16">atual</tspan></text><text x="170" y="30">SVG / Canvas<tspan x="170" dy="16">planejado</tspan></text><text x="280" y="30">Terminal<tspan x="280" dy="16">experimental</tspan></text><text x="170" y="122">API de comandos e eventos</text><text x="90" y="202">Núcleo clínico<tspan x="90" dy="17">estado e decisões</tspan></text><text x="250" y="202">Avaliação pedagógica<tspan x="250" dy="17">PBL e competências</tspan></text><text x="170" y="302">Relógio, casos e histórico<tspan x="170" dy="17">independentes da geometria</tspan></text></g></svg><p>O marco M7 inicia a extração do núcleo clínico para execução sem renderizador. A integração do novo núcleo nas versões gráficas e a separação integral da avaliação pedagógica ainda estão pendentes. O objetivo é testar o mesmo atendimento em ambientes e bibliotecas gráficas diferentes.</p><p><a href="https://github.com/livredopodervil/gamebras">Repositório e histórico do projeto ↗</a></p></section><section><h2>Versões e experimentos</h2><p>Abra qualquer versão pela imagem ou pelo título. Visualizar aqui carrega uma única versão real por vez, evitando executar várias engines simultaneamente no celular.</p><div class="gb-grid"><article class="gb-card"><figure><a href="versions/ubs-arte/index.html"><img loading="lazy" src="painel-assets/ubs-arte-asset.webp" alt="Recurso visual de UBS — Arte semirrealista"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Experimental visual e sonora · ddd80e1</small><h3><a href="versions/ubs-arte/index.html">UBS — Arte semirrealista</a></h3><p>Arte semirrealista e efeitos sonoros; comparação com o cenário procedural.</p><div class="gb-acts"><a href="versions/ubs-arte/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/ubs-arte/index.html" data-title="UBS — Arte semirrealista">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/ddd80e1b04a98235c682b85173dc414c870b17f2/gamebras-ubs-jogavel.html">Código ↗</a></div></div></article><article class="gb-card"><figure><div class="gb-noimage">Visualização disponível sob demanda</div><figcaption></figcaption></figure><div class="gb-info"><small>Desenvolvimento · 11b45ae</small><h3><a href="studio/index.html">Build Studio M6.5</a></h3><p>Compositor experimental e seleção de distribuições.</p><div class="gb-acts"><a href="studio/index.html">Abrir versão ↗</a><button type="button" data-preview="studio/index.html" data-title="Build Studio M6.5">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/tree/11b45ae/studio">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/usuario/index.html"><img loading="lazy" src="painel-assets/usuario-asset.webp" alt="Recurso visual de Diabetes PBL — usuário"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Distribuição reduzida · 11b45ae</small><h3><a href="versions/usuario/index.html">Diabetes PBL — usuário</a></h3><p>Menos recursos de desenvolvimento, com a campanha clínica preservada.</p><div class="gb-acts"><a href="versions/usuario/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/usuario/index.html" data-title="Diabetes PBL — usuário">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/11b45ae89c806f1ccc171f2eba4f06dde3329853/studio/versions/usuario.html">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/ubs/index.html"><img loading="lazy" src="painel-assets/ubs-asset.png" alt="Recurso visual de UBS visual HD — procedural"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Experimental visual · ccd32f1</small><h3><a href="versions/ubs/index.html">UBS visual HD — procedural</a></h3><p>Geometria interna da UBS e arte procedural de alta resolução.</p><div class="gb-acts"><a href="versions/ubs/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/ubs/index.html" data-title="UBS visual HD — procedural">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/ccd32f1d1b84680b289ef778ab0ae74c296de41d/index.html">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/codex/index.html"><img loading="lazy" src="painel-assets/codex-asset.webp" alt="Recurso visual de Diabetes PBL — Codex"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Experimental clínica · 8229954</small><h3><a href="versions/codex/index.html">Diabetes PBL — Codex</a></h3><p>Oito casos de diabetes e interface genérica de atendimento.</p><div class="gb-acts"><a href="versions/codex/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/codex/index.html" data-title="Diabetes PBL — Codex">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/82299540e8617ef0380c4a339fe08c9a5965bb3c/index.html">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/m641/index.html"><img loading="lazy" src="painel-assets/m641-asset.png" alt="Recurso visual de M6.4.1 otimizada"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Otimizada · 854a2d9</small><h3><a href="versions/m641/index.html">M6.4.1 otimizada</a></h3><p>Distribuição modular com redução dos recursos incorporados.</p><div class="gb-acts"><a href="versions/m641/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/m641/index.html" data-title="M6.4.1 otimizada">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/854a2d926315948dd8b0e746b87c72a64914567d/index.html">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/m64/index.html"><img loading="lazy" src="painel-assets/m64-asset.png" alt="Recurso visual de M6.4 modular"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Histórica · 2056232</small><h3><a href="versions/m64/index.html">M6.4 modular</a></h3><p>Regras clínicas declarativas e contexto de desenvolvimento portátil.</p><div class="gb-acts"><a href="versions/m64/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/m64/index.html" data-title="M6.4 modular">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/20562325c91233e59b96134524d50271e8c77d73/index.html">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/m44/index.html"><img loading="lazy" src="painel-assets/m44-asset.png" alt="Recurso visual de Medicina M4.4"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Histórica · 69ab842</small><h3><a href="versions/m44/index.html">Medicina M4.4</a></h3><p>Consolidação inicial do atendimento e biblioteca clínica offline.</p><div class="gb-acts"><a href="versions/m44/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/m44/index.html" data-title="Medicina M4.4">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/69ab84294086726e7bb5453e81e6639f37495c04/index.html">Código ↗</a></div></div></article><article class="gb-card"><figure><a href="versions/original/index.html"><img loading="lazy" src="painel-assets/original-asset.png" alt="Recurso visual de Gamebras original"></a><figcaption>Recurso gráfico incorporado · não é captura de tela</figcaption></figure><div class="gb-info"><small>Engine alfa · e272400</small><h3><a href="versions/original/index.html">Gamebras original</a></h3><p>Campanhas originais, exploração e edição de aventuras.</p><div class="gb-acts"><a href="versions/original/index.html">Abrir versão ↗</a><button type="button" data-preview="versions/original/index.html" data-title="Gamebras original">Visualizar aqui</button><a href="https://github.com/livredopodervil/gamebras/blob/e27240064aa0a4ecb75651efdce37e96de5bea18/index.html">Código ↗</a></div></div></article></div><div id="gb-preview" hidden><h2 id="gb-preview-title"></h2><p><a id="gb-open">Abrir em página inteira ↗</a> · <button id="gb-close">Fechar visualização</button></p><iframe id="gb-frame" title="Visualização jogável" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"></iframe></div></section></main><footer class="footer"><div class="wrap footer-row"><span>© <span id="year">2026</span> Rogério Duarte.</span><span><a href=".././laboratorio/">Laboratório 3D</a> · <a href=".././projetos/telemedicina/">Telemedicina</a> · <a href="../#conteudo">Voltar ao topo ↑</a></span></div></footer><script>const panel=document.querySelector('#gb-preview'),frame=document.querySelector('#gb-frame');document.querySelectorAll('[data-preview]').forEach(b=>b.addEventListener('click',()=>{panel.hidden=false;document.querySelector('#gb-preview-title').textContent=b.dataset.title;document.querySelector('#gb-open').href=b.dataset.preview;frame.src=b.dataset.preview;panel.scrollIntoView({block:'start'});}));document.querySelector('#gb-close').onclick=()=>{frame.src='about:blank';panel.hidden=true;};</script></body></html>
