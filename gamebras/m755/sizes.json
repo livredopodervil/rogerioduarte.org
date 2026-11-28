@@ -1,0 +1,12 @@
+{
+  "m71": {
+    "parent_sha256": "a4beccc899089f27c6cdb8c26b1b6c13753be385c32c3643a831750ff7b7694d",
+    "old_bytes": 5911669,
+    "new_bytes": 5934618
+  },
+  "m72": {
+    "parent_sha256": "72c25b203fa46dafc32e1638934443922e63e841374070f7c429f6cec61e1a21",
+    "old_bytes": 5939055,
+    "new_bytes": 5962004
+  }
+}
