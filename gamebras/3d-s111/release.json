@@ -1,0 +1,8 @@
+{
+  "version": "S1.11",
+  "status": "experimental",
+  "spatialseed_commit": "4896e1afd9489fb417b2a92112a6fde5ac21a1b6",
+  "parent_release": "../3d-s16/release.json",
+  "entry": "apps/gamebras-s110/index.html",
+  "validation": "Melhoria percebida em teste local; regress\u00e3o completa e Studio pendentes."
+}
