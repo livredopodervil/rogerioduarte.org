@@ -1,0 +1,58 @@
+[
+  {
+    "title": "Gamebras original",
+    "path": "versions/original/index.html",
+    "commit": "e27240064aa0a4ecb75651efdce37e96de5bea18",
+    "bytes": 6806113,
+    "source": "https://github.com/livredopodervil/gamebras/blob/e27240064aa0a4ecb75651efdce37e96de5bea18/index.html"
+  },
+  {
+    "title": "Medicina M4.4",
+    "path": "versions/m44/index.html",
+    "commit": "69ab84294086726e7bb5453e81e6639f37495c04",
+    "bytes": 6866608,
+    "source": "https://github.com/livredopodervil/gamebras/blob/69ab84294086726e7bb5453e81e6639f37495c04/index.html"
+  },
+  {
+    "title": "M6.4 modular",
+    "path": "versions/m64/index.html",
+    "commit": "20562325c91233e59b96134524d50271e8c77d73",
+    "bytes": 8321727,
+    "source": "https://github.com/livredopodervil/gamebras/blob/20562325c91233e59b96134524d50271e8c77d73/index.html"
+  },
+  {
+    "title": "M6.4.1 otimizada",
+    "path": "versions/m641/index.html",
+    "commit": "854a2d926315948dd8b0e746b87c72a64914567d",
+    "bytes": 3153390,
+    "source": "https://github.com/livredopodervil/gamebras/blob/854a2d926315948dd8b0e746b87c72a64914567d/index.html"
+  },
+  {
+    "title": "Diabetes PBL — Codex",
+    "path": "versions/codex/index.html",
+    "commit": "82299540e8617ef0380c4a339fe08c9a5965bb3c",
+    "bytes": 3427454,
+    "source": "https://github.com/livredopodervil/gamebras/blob/82299540e8617ef0380c4a339fe08c9a5965bb3c/index.html"
+  },
+  {
+    "title": "UBS visual HD — procedural",
+    "path": "versions/ubs/index.html",
+    "commit": "ccd32f1d1b84680b289ef778ab0ae74c296de41d",
+    "bytes": 4459000,
+    "source": "https://github.com/livredopodervil/gamebras/blob/ccd32f1d1b84680b289ef778ab0ae74c296de41d/index.html"
+  },
+  {
+    "title": "Diabetes PBL — usuário",
+    "path": "versions/usuario/index.html",
+    "commit": "11b45ae89c806f1ccc171f2eba4f06dde3329853",
+    "bytes": 3212436,
+    "source": "https://github.com/livredopodervil/gamebras/blob/11b45ae89c806f1ccc171f2eba4f06dde3329853/studio/versions/usuario.html"
+  },
+  {
+    "title": "UBS — Arte semirrealista",
+    "path": "versions/ubs-arte/index.html",
+    "commit": "ddd80e1b04a98235c682b85173dc414c870b17f2",
+    "bytes": 5917867,
+    "source": "https://github.com/livredopodervil/gamebras/blob/ddd80e1b04a98235c682b85173dc414c870b17f2/gamebras-ubs-jogavel.html"
+  }
+]
