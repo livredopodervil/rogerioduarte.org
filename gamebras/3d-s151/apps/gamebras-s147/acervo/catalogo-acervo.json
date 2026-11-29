@@ -1,0 +1,398 @@
+[
+  {
+    "original": "assets/visitante.png",
+    "path": "08 - Laboratorio de assets/visitante.png",
+    "bytes": 9660,
+    "sha256": "b33c55f4bf007577da24e93284fa049b11e5a1e95bd97e1371be8859146ed372"
+  },
+  {
+    "original": "assets/curadora.png",
+    "path": "08 - Laboratorio de assets/curadora.png",
+    "bytes": 10438,
+    "sha256": "232bd828ea3290fba64cdb33d518dac476913690c38b445df234dbd512626b7f"
+  },
+  {
+    "original": "assets/pesquisador.png",
+    "path": "08 - Laboratorio de assets/pesquisador.png",
+    "bytes": 9640,
+    "sha256": "bcd1b16d1ee2f539ce33a05c589c2397edafe92d4f70d226c679507ef91790b1"
+  },
+  {
+    "original": "assets/mediadora.png",
+    "path": "08 - Laboratorio de assets/mediadora.png",
+    "bytes": 10456,
+    "sha256": "2233433d3178bd88b8f054503e4ab4990da8bf03e5085c6bf50849626959efb7"
+  },
+  {
+    "original": "assets/tipografo.png",
+    "path": "08 - Laboratorio de assets/tipografo.png",
+    "bytes": 9669,
+    "sha256": "9046fcd7236ea58966e4788eef38d7290520ef31489bf904430982191a1f9c78"
+  },
+  {
+    "original": "assets/piso_1.png",
+    "path": "08 - Laboratorio de assets/piso_1.png",
+    "bytes": 1141,
+    "sha256": "36e5806bf7a03f93de682e9adecd85341d6e1c16c920b2762df7556233d19205"
+  },
+  {
+    "original": "assets/placa_1.png",
+    "path": "08 - Laboratorio de assets/placa_1.png",
+    "bytes": 11210,
+    "sha256": "7f93e903d4a7c8bc1dc84c5e0ff3a56a04586351a83b43e32fa6537d1c60cb7e"
+  },
+  {
+    "original": "acervo/retratos/rogerio-unb.jpg",
+    "path": "01 - Biografia/rogerio-unb.jpg",
+    "bytes": 55647,
+    "sha256": "a92dc713b2d7a976b5dced1e23345ede5b8a0fc4265d70e00c7336647f33acc0"
+  },
+  {
+    "original": "assets/piso_2.png",
+    "path": "08 - Laboratorio de assets/piso_2.png",
+    "bytes": 1127,
+    "sha256": "fbdf8381d533560a25ff79c5ae91061e6e5d147305b99643b04bb55beee72b11"
+  },
+  {
+    "original": "assets/placa_2.png",
+    "path": "08 - Laboratorio de assets/placa_2.png",
+    "bytes": 11323,
+    "sha256": "b936fef0b9bad4104fe9ddedbac1d39821f03be60cc2639d1c73297a7c00a9bc"
+  },
+  {
+    "original": "assets/piso_3.png",
+    "path": "08 - Laboratorio de assets/piso_3.png",
+    "bytes": 1120,
+    "sha256": "7d95530ea8725669ebc923a559f605a595857ce70dfded18364b7e1ecca2e159"
+  },
+  {
+    "original": "assets/placa_3.png",
+    "path": "08 - Laboratorio de assets/placa_3.png",
+    "bytes": 9705,
+    "sha256": "27d179e02284e4b838c5e39bc71a2cced7a7140664354faa02580053a9ca8145"
+  },
+  {
+    "original": "acervo/obras/deus-e-o-diabo.jpg",
+    "path": "02 - Cinema/deus-e-o-diabo.jpg",
+    "bytes": 114971,
+    "sha256": "16a716ebcadeacb5f20d5d06c40898b04a293ef2b4051a8b313325ccbd322f38"
+  },
+  {
+    "original": "acervo/obras/terra-em-transe.jpg",
+    "path": "02 - Cinema/terra-em-transe.jpg",
+    "bytes": 264227,
+    "sha256": "5ed369570384a470643be7a5d68230efd08be73f6701631cdf1b4c98862c227f"
+  },
+  {
+    "original": "assets/piso_4.png",
+    "path": "08 - Laboratorio de assets/piso_4.png",
+    "bytes": 1148,
+    "sha256": "7df9e43eb2b4d58c8d3066f9d2baa351633714c164c0b5d2833adf9c0e43ff72"
+  },
+  {
+    "original": "assets/placa_4.png",
+    "path": "08 - Laboratorio de assets/placa_4.png",
+    "bytes": 9512,
+    "sha256": "79a90ec0ef24f3d8b24f58770e04e85bf507586e3682600200facd19b48a537e"
+  },
+  {
+    "original": "acervo/obras/caetano-1968.jpg",
+    "path": "03 - Tropicalia/caetano-1968.jpg",
+    "bytes": 545749,
+    "sha256": "dad1eb004263b3264eefb7675af192335499301bde6510e9d34d27f4aed7dff3"
+  },
+  {
+    "original": "acervo/obras/gilberto-gil-1968.jpg",
+    "path": "03 - Tropicalia/gilberto-gil-1968.jpg",
+    "bytes": 414698,
+    "sha256": "d25c48f4c7418130835f24cfb988ae58a4c33632d893bce9b5d0000c852c4fdc"
+  },
+  {
+    "original": "assets/piso_5.png",
+    "path": "08 - Laboratorio de assets/piso_5.png",
+    "bytes": 1132,
+    "sha256": "7d446ddc61cdddc8755da57fa5bede44fda79c0a6349820a9340ac3d75877ec3"
+  },
+  {
+    "original": "assets/placa_5.png",
+    "path": "08 - Laboratorio de assets/placa_5.png",
+    "bytes": 10804,
+    "sha256": "548e15a7cd3b0a8dba0f7fe41f64330b89042de216abed47cbb70437c92255cc"
+  },
+  {
+    "original": "acervo/retratos/rogerio-documentario-01.jpg",
+    "path": "01 - Biografia/rogerio-documentario-01.jpg",
+    "bytes": 84485,
+    "sha256": "490f04d1914bd583fdbb1ec555b4c6621eca603997f8161fe3850857319d54b3"
+  },
+  {
+    "original": "assets/piso_6.png",
+    "path": "08 - Laboratorio de assets/piso_6.png",
+    "bytes": 1145,
+    "sha256": "fd2c1cd0aaddd7edc234bf81e64c2bb29c315c2fda399152ee500cfb1ffd47c1"
+  },
+  {
+    "original": "assets/placa_6.png",
+    "path": "08 - Laboratorio de assets/placa_6.png",
+    "bytes": 11102,
+    "sha256": "f3377c4a77f407791fd58624bcae4e95e645b46ab2e6aa018fd86025e9ad828a"
+  },
+  {
+    "original": "acervo/obras/jorge-mautner-1974.jpg",
+    "path": "04 - Musica/jorge-mautner-1974.jpg",
+    "bytes": 269046,
+    "sha256": "966629fd7457bc86a155d4d1071e697c87da33908d940eee78da67e0546af14d"
+  },
+  {
+    "original": "acervo/obras/gal-costa-cantar-1974.jpg",
+    "path": "04 - Musica/gal-costa-cantar-1974.jpg",
+    "bytes": 117420,
+    "sha256": "5e821dd6a3f7e4fee024886d81d5060fb04b6c05a0f837615a0fcb4320fe1a64"
+  },
+  {
+    "original": "acervo/obras/a-idade-da-terra.jpg",
+    "path": "02 - Cinema/a-idade-da-terra.jpg",
+    "bytes": 45963,
+    "sha256": "d3c7e224e57698416010967c4cccabec700a013564f55ae84fcd0ac4965e4887"
+  },
+  {
+    "original": "assets/piso_7.png",
+    "path": "08 - Laboratorio de assets/piso_7.png",
+    "bytes": 1156,
+    "sha256": "afdb8f98fbda6cac8585ab1cadc3c1e7b0685473d1c247b0e83734ea689efc69"
+  },
+  {
+    "original": "assets/placa_7.png",
+    "path": "08 - Laboratorio de assets/placa_7.png",
+    "bytes": 10332,
+    "sha256": "549b98fe157fea22532ea21bc73e657323e8a9e4e488a78100f9fe110a8c20cf"
+  },
+  {
+    "original": "acervo/retratos/rogerio-documentario-02.jpg",
+    "path": "01 - Biografia/rogerio-documentario-02.jpg",
+    "bytes": 29298,
+    "sha256": "21f07fbc482714307001fdcab7700e1c9a6af7c27f1caf1be9fb40d6e9c8dde9"
+  },
+  {
+    "original": "assets/piso_8.png",
+    "path": "08 - Laboratorio de assets/piso_8.png",
+    "bytes": 1112,
+    "sha256": "c6c888704fb00894296596e78e7bda0433f7d0592fbf43aa7f57f22b2421480d"
+  },
+  {
+    "original": "assets/placa_8.png",
+    "path": "08 - Laboratorio de assets/placa_8.png",
+    "bytes": 10079,
+    "sha256": "a6014caabbad896bb0fdc08b63e2af633c4295e43fe7d1a9b38ece9e010a11c2"
+  },
+  {
+    "original": "acervo/referencias/marginalia-jumex.jpg",
+    "path": "06 - Geometria e estetica/marginalia-jumex.jpg",
+    "bytes": 211151,
+    "sha256": "1cca4445dac9e1f4932df0dbd91cf141b94f18ac367f6e42953bf18c95b1bcda"
+  },
+  {
+    "original": "documentacao/biografia.txt",
+    "path": "09 - Documentacao/biografia.txt",
+    "bytes": 6343,
+    "sha256": "2afbb4e4af2f525d589ddc8c1b442a41ccc9c813bb955f2bd690dea1baab37c7"
+  },
+  {
+    "original": "documentacao/roteiro.txt",
+    "path": "09 - Documentacao/roteiro.txt",
+    "bytes": 352,
+    "sha256": "2c69ff9a4edf05279a1662de785a34421e62c46c2228d0543e9566baf76421dc"
+  },
+  {
+    "original": "documentacao/fontes.txt",
+    "path": "09 - Documentacao/fontes.txt",
+    "bytes": 2758,
+    "sha256": "23ff7e7811485769fe5ddd20c6c257aa36192a244a39ea7c9074747d60e405c5"
+  },
+  {
+    "original": "documentacao/catalogo-imagens.txt",
+    "path": "09 - Documentacao/catalogo-imagens.txt",
+    "bytes": 4431,
+    "sha256": "87b537f2d88f790ca79343ee5dcce12ca9fedaf6f1102ce10e1663b8a7eaef86"
+  },
+  {
+    "original": "documentacao/referencias/estetica.txt",
+    "path": "09 - Documentacao/estetica.txt",
+    "bytes": 429,
+    "sha256": "ec92c51f8abbcecb8f82e9e2320d744e7cd4171d8f8b46696b5488abd32ce928"
+  },
+  {
+    "original": "acervo/referencias/colagem-capas.jpg",
+    "path": "06 - Geometria e estetica/colagem-capas.jpg",
+    "bytes": 289589,
+    "sha256": "64691cde51df33c76d8df73a7e9dc2ac9c27df12dfdd6d33e834d29502a75d28"
+  },
+  {
+    "original": "acervo/referencias/paleta-editorial.png",
+    "path": "06 - Geometria e estetica/paleta-editorial.png",
+    "bytes": 1056,
+    "sha256": "a6468dd15b13e7180a3e6ecd59fa4abbafbc8e2adf448512f4cd3f84a8da15a5"
+  },
+  {
+    "original": "acervo/referencias/textura-papel-sintetica.png",
+    "path": "06 - Geometria e estetica/textura-papel-sintetica.png",
+    "bytes": 290975,
+    "sha256": "8026993ebbf4c9836e185346d7e29da1948e8cbf06e0137ed8fae1c96dd8c8ad"
+  },
+  {
+    "original": "LEIA-ME.txt",
+    "path": "09 - Documentacao/LEIA-ME.txt",
+    "bytes": 317,
+    "sha256": "497c5d57fda36c9cac58079d6224dbe30b1eb36ca3485f845bc840bc4a8dc13a"
+  },
+  {
+    "original": "assets/mosaico_tropical.png",
+    "path": "00 - Atrio/mosaico_tropical.png",
+    "bytes": 11708,
+    "sha256": "c3f050e5cb92ac3f2beb31bd3b1f35db4ceae6c2f7d3167efc2939325c146577"
+  },
+  {
+    "original": "acervo/novas/1000191317.jpg",
+    "path": "05 - Galeria/1000191317.jpg",
+    "bytes": 242824,
+    "sha256": "99c26636d3438322bbfa12fea543db7354cb5bcc7341807e158c9096676fe494"
+  },
+  {
+    "original": "acervo/novas/1000191318.jpg",
+    "path": "05 - Galeria/1000191318.jpg",
+    "bytes": 158402,
+    "sha256": "2ed76610da72f1efb2ce53e93eae5245355dd2eb7bcfda9a08fb9da419c8607e"
+  },
+  {
+    "original": "acervo/novas/1000191319.jpg",
+    "path": "05 - Galeria/1000191319.jpg",
+    "bytes": 190326,
+    "sha256": "495671add71b8a98fd02c7a37501513b0337bf3a9c2f528c295ee02286a4b523"
+  },
+  {
+    "original": "acervo/novas/1000191320.jpg",
+    "path": "05 - Galeria/1000191320.jpg",
+    "bytes": 197190,
+    "sha256": "ca57a0180fcd97687e24a4fa7e2a64fe8dbadb5f678912f6ee6c7d686acad0a3"
+  },
+  {
+    "original": "acervo/novas/1000191321.jpg",
+    "path": "05 - Galeria/1000191321.jpg",
+    "bytes": 101022,
+    "sha256": "5a3cce7499d549ec0e3a2c06c551705589494491cd97295228658cf3c1885d09"
+  },
+  {
+    "original": "acervo/novas/1000191322.jpg",
+    "path": "05 - Galeria/1000191322.jpg",
+    "bytes": 118672,
+    "sha256": "6cec7df3edebad3517b18a5ddb9c625e95e58bdb8f65989bea0d5efe48e93003"
+  },
+  {
+    "original": "acervo/novas/1000191323.jpg",
+    "path": "05 - Galeria/1000191323.jpg",
+    "bytes": 133376,
+    "sha256": "febf8f0fb21a14bdd9884715921b2eeb07884db1504b7f19f762779b701b8698"
+  },
+  {
+    "original": "acervo/novas/1000191325.jpg",
+    "path": "05 - Galeria/1000191325.jpg",
+    "bytes": 84846,
+    "sha256": "8c937a4c0b8e1d80f0bea76555f57a8c609d5d74770d92f079deb5a3fb2d5c58"
+  },
+  {
+    "original": "acervo/novas/1000191326.jpg",
+    "path": "05 - Galeria/1000191326.jpg",
+    "bytes": 98990,
+    "sha256": "12ac3696ec2ecd2d608ff6324c9836561b7f248f71e347a4adf2804c0d937036"
+  },
+  {
+    "original": "acervo/novas/1000191327.webp",
+    "path": "05 - Galeria/1000191327.webp",
+    "bytes": 216390,
+    "sha256": "d9399d3a114b036a10c316479225c71d9f8fcfc4d60c04d90c017eb848b03128"
+  },
+  {
+    "original": "assets/anim_arara.png",
+    "path": "07 - Animacao/anim_arara.png",
+    "bytes": 3636,
+    "sha256": "e9d7401264848616449e06921a7539fcb2c16de01697e7f827ce55e58eb34d81"
+  },
+  {
+    "original": "assets/anim_folha.png",
+    "path": "07 - Animacao/anim_folha.png",
+    "bytes": 5546,
+    "sha256": "b75c900257255d03e74086d2c73adfe5ff1caf94b3095d0d8a6e29dd8eb12e7d"
+  },
+  {
+    "original": "assets/anim_flor.png",
+    "path": "07 - Animacao/anim_flor.png",
+    "bytes": 8739,
+    "sha256": "e9e48ae75abd244a20c1d92d882d263bfb73f6bc199b4b2eeba2f8872bc4dfe6"
+  },
+  {
+    "original": "assets/anim_sol.png",
+    "path": "07 - Animacao/anim_sol.png",
+    "bytes": 8794,
+    "sha256": "3c43e63b36b8fc2bce819a79db00daa822e2eac3f9332f1534bab8e809dc6603"
+  },
+  {
+    "original": "assets/zona_0.png",
+    "path": "08 - Laboratorio de assets/zona_0.png",
+    "bytes": 3835,
+    "sha256": "310d9f50c4fc76e167eb8e11b71f591d4c3b4f95ea6b78bf181f0cab9458e04a"
+  },
+  {
+    "original": "assets/zona_1.png",
+    "path": "08 - Laboratorio de assets/zona_1.png",
+    "bytes": 4630,
+    "sha256": "8689ca685e7312fe8c2cc723343d5747f369f48c83365487887b982752f7c5d6"
+  },
+  {
+    "original": "assets/zona_2.png",
+    "path": "08 - Laboratorio de assets/zona_2.png",
+    "bytes": 5903,
+    "sha256": "c1009d564d1f9c1ae3d93f9e1eca277e71b6f108ac1d53de90700692526aed79"
+  },
+  {
+    "original": "assets/zona_3.png",
+    "path": "08 - Laboratorio de assets/zona_3.png",
+    "bytes": 5070,
+    "sha256": "cb1fb67f4e7795c7ae98ea16ae7b336d52737ded4f49dfdb10c3b20562dc347d"
+  },
+  {
+    "original": "assets/zona_4.png",
+    "path": "08 - Laboratorio de assets/zona_4.png",
+    "bytes": 4337,
+    "sha256": "002f225cbc6632c047406034c1e960ade35c79e6b7ecf90115765051965c5b50"
+  },
+  {
+    "original": "assets/zona_5.png",
+    "path": "08 - Laboratorio de assets/zona_5.png",
+    "bytes": 4481,
+    "sha256": "fd4e4a18f50737f9b186623e1fc7d35a1222fb56d0b6002b01057de3e20e0b64"
+  },
+  {
+    "original": "assets/zona_6.png",
+    "path": "08 - Laboratorio de assets/zona_6.png",
+    "bytes": 5722,
+    "sha256": "5594c205ad0795bf2710359f93a455186df7423a5f405e8e03bbc879480ddff8"
+  },
+  {
+    "original": "assets/zona_7.png",
+    "path": "08 - Laboratorio de assets/zona_7.png",
+    "bytes": 4494,
+    "sha256": "a18efbc6df0efe52adf30b776e4f735e0f9e89d09adf102a18ef6634f3733da6"
+  },
+  {
+    "original": "documentacao/novas-imagens.txt",
+    "path": "09 - Documentacao/novas-imagens.txt",
+    "bytes": 481,
+    "sha256": "386cd20520c9e6a0124fe426b7aaa7e61cf9bc2dab00a0147bf56edd239e994c"
+  },
+  {
+    "original": "rogerio-duarte.json",
+    "path": "09 - Documentacao/rogerio-duarte.json",
+    "bytes": 131716,
+    "sha256": "44c8fa6fbc0a132ca2f2d2beb3472967ff68a2e005b5ce7943e21c23ef95e3ca"
+  }
+]

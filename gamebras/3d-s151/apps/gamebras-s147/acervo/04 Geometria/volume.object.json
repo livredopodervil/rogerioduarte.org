@@ -1,0 +1,16 @@
+{
+  "schema": "gamebras-object-v2",
+  "kind": "box",
+  "position": [
+    0,
+    0.75,
+    0
+  ],
+  "size": [
+    1,
+    1.5,
+    1
+  ],
+  "yaw": 45,
+  "collision": "solid"
+}

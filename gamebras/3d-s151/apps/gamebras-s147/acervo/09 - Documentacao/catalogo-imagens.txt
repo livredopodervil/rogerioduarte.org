@@ -1,0 +1,86 @@
+[
+  {
+    "arquivo": "obras/deus-e-o-diabo.jpg",
+    "titulo": "Deus e o Diabo na Terra do Sol (1964; reimpressão 2006)",
+    "fonte": "https://www.bcc.org.br/cartazes/453095",
+    "url": "https://media.bcc.org.br/imagem/cartaz/jpg/CN_1895.jpg",
+    "creditos": "Rogério Duarte; reprodução Cinemateca/BCC, Cosac Naify 2006"
+  },
+  {
+    "arquivo": "obras/caetano-1968.jpg",
+    "titulo": "Caetano Veloso (1968)",
+    "fonte": "https://www.artsy.net/artwork/rogerio-duarte-caetano-veloso-caetano-veloso",
+    "url": "https://d7hftxdivxxvm.cloudfront.net/?height=1907&quality=80&resize_to=fit&src=https%3A%2F%2Fd32dm0rphc51dk.cloudfront.net%2FF-s4a1dCvjDdI8dLqj1rdA%2Flarge.jpg&width=1920",
+    "creditos": "Rogério Duarte; demais créditos a conferir"
+  },
+  {
+    "arquivo": "obras/gilberto-gil-1968.jpg",
+    "titulo": "Gilberto Gil (1968)",
+    "fonte": "https://conteudo.ebc.com.br/portal/projetos/2017/tropicalia/",
+    "url": "https://conteudo.ebc.com.br/portal/projetos/2017/tropicalia/img/gilbertogil1968.jpg",
+    "creditos": "Rogério Duarte, Antonio Dias e David Drew Zingg; reprodução EBC"
+  },
+  {
+    "arquivo": "obras/terra-em-transe.jpg",
+    "titulo": "Terra em Transe (1967)",
+    "fonte": "https://x.com/cinematecabr/status/1852466462738264513",
+    "url": "https://pbs.twimg.com/media/GbVIQ5sWEAAfvnA.jpg",
+    "creditos": "Rogério Duarte; reprodução divulgada pela Cinemateca"
+  },
+  {
+    "arquivo": "obras/jorge-mautner-1974.jpg",
+    "titulo": "Jorge Mautner (1974)",
+    "fonte": "https://discografia.discosdobrasil.com.br/discos/jorge-mautner-1974",
+    "url": "https://discografia.discosdobrasil.com.br/storage/capas/DI01293.jpg",
+    "creditos": "Rogério Duarte; Discografia Brasileira"
+  },
+  {
+    "arquivo": "obras/gal-costa-cantar-1974.jpg",
+    "titulo": "Cantar (1974)",
+    "fonte": "https://www.ismo.mov/rogerio-duarte-o-arquiteto-da-tropicalia/",
+    "url": "https://www.ismo.mov/content/images/2025/08/cantar-cd-gal-costa-00731451022227-2673145102222.jpg",
+    "creditos": "Rogério Duarte; demais créditos a conferir; reprodução de edição em CD"
+  },
+  {
+    "arquivo": "obras/a-idade-da-terra.jpg",
+    "titulo": "A Idade da Terra (1980), versão a conferir",
+    "fonte": "https://www.adorocinema.com/filmes/filme-186413/",
+    "url": "https://br.web.img3.acsta.net/medias/nmedia/18/95/97/67/20437362.jpg",
+    "creditos": "Cartaz atribuído ao artista; confirmar esta versão específica"
+  },
+  {
+    "arquivo": "retratos/rogerio-unb.jpg",
+    "titulo": "Retrato divulgado pela UnB",
+    "fonte": "https://noticias.unb.br/545-morre-rogerio-duarte-artista-grafico-e-ex-professor-da-unb",
+    "url": "https://noticias.unb.br/images/Noticias/2016/04-Abr/18_RogerioDuarte_Divulgacao.jpg",
+    "creditos": "Foto: divulgação; fotógrafo não identificado na página"
+  },
+  {
+    "arquivo": "retratos/rogerio-documentario-01.jpg",
+    "titulo": "Fotograma do documentário",
+    "fonte": "https://www.adorocinema.com/filmes/filme-249879/fotos/detalhe/?cmediafile=21498528",
+    "url": "https://br.web.img3.acsta.net/r_1280_720/pictures/18/04/03/20/24/3474468.jpg",
+    "creditos": "Rogério Duarte, o Tropikaoslista, direção José Walter Lima; direitos do filme/fotografia a conferir"
+  },
+  {
+    "arquivo": "retratos/rogerio-documentario-02.jpg",
+    "titulo": "Fotograma do teaser",
+    "fonte": "https://www.adorocinema.com/filmes/filme-249879/trailer-19551738/",
+    "url": "https://br.web.img3.acsta.net/videothumbnails/16/09/02/18/31/233399.jpg",
+    "creditos": "Documentário de José Walter Lima; direitos do filme a conferir"
+  },
+  {
+    "arquivo": "referencias/marginalia-jumex.jpg",
+    "titulo": "Vista da exposição Marginália 1",
+    "fonte": "https://www.fundacionjumex.org/es/exposiciones/100-rogerio-duarte-marginalia-1",
+    "url": "https://cdn.filepicker.io/api/file/6wRCUsRv68IxCSyCscw0/convert?compress=true&fit=max&w=1600",
+    "creditos": "Museo Jumex; fotógrafo a conferir"
+  },
+  {
+    "arquivo": "referencias/colagem-capas.jpg",
+    "titulo": "Montagem de capas para referência",
+    "fonte": "https://cardapiosonoro.blogspot.com/2015/03/capas-de-discos-indispensaveis-o-mundo.html",
+    "url": "https://1.bp.blogspot.com/-lyYs7V4aY_I/VRcvbfQ1iZI/AAAAAAAACOg/RQslaZkJH2U/w1200-h630-p-k-no-nu/A%2Barte%2Bdas%2Bcapas%2Bde%2Bdiscos%2Bde%2BRog%C3%A9rio%2BDuarte.jpg",
+    "creditos": "Obras de Duarte e colaboradores; montagem de terceiros"
+  }
+]
