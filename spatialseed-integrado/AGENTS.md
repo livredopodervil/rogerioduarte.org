@@ -1,0 +1,141 @@
+# Colaboração assistida no SpatialSeed
+
+O ciclo de planejamento e revisão está em
+[`docs/project/AGENT_WORKFLOW.md`](docs/project/AGENT_WORKFLOW.md).
+Comece com `bash tools/seedctl context` e `bash tools/seedctl roadmap check`.
+`docs/project/milestones.json` gera o roadmap; o template durável gera a seed.
+Não edite as projeções para esconder divergências. Nenhum resultado automático
+substitui a observação humana exigida pelo marco.
+
+Prepare e corrija localmente o trabalho já autorizado. Peça revisão sobre um
+candidato concreto; registre autorização existente sem solicitá-la novamente.
+Não preencha aceitação ou observação humana por inferência. Uma regressão
+relatada reabre a fatia, mesmo com testes verdes. Mantenha comunicação curta e
+evidências detalhadas nos arquivos. Esta governança não autoriza push/merge.
+
+Este arquivo é a entrada operacional para assistentes de código e LLMs. Ele
+complementa, sem substituir:
+
+- [`PROJECT_SEED.md`](PROJECT_SEED.md), a semente curta de continuidade;
+- [`docs/project/CHATGPT_PROJECT_INSTRUCTIONS.md`](docs/project/CHATGPT_PROJECT_INSTRUCTIONS.md),
+  o contrato detalhado de colaboração;
+- [`docs/project/WORKFLOW.md`](docs/project/WORKFLOW.md), o fluxo canônico de
+  branches, patches, testes e integração;
+- [`docs/project/DECISIONS.md`](docs/project/DECISIONS.md), as decisões
+  arquiteturais vigentes.
+
+## Antes de agir
+
+1. Confirme `pwd`, branch, `HEAD`, status e remoto; não use estado lembrado.
+2. Leia `apps/web/build-info.json` e os arquivos realmente envolvidos.
+3. Preserve alterações do usuário e não toque em arquivos fora do escopo.
+4. Diferencie código implementado, comportamento testado, decisão, requisito,
+   opção e horizonte.
+5. Não altere código antes de localizar o comando, registro, serviço ou contrato
+   que já implementa a operação.
+
+## Invariantes
+
+- Three.js, DOM, painéis e gizmos são projeções ou superfícies, não autoridade.
+- Toda mutação persistente passa por comando público.
+- Interface, Inspector, console, procedimentos, experimentos e futuras
+  automações reutilizam os mesmos serviços de domínio.
+- Preview, animação efêmera, seleção, câmera de navegação e estado de painel não
+  entram no documento nem no histórico editorial. Objetos câmera são nós
+  persistentes distintos.
+- Viewers podem compartilhar uma sessão efêmera de animação por definição e
+  época comum; matrizes por quadro nunca atravessam essa fronteira.
+- Previews de gestos manuais podem transmitir matrizes temporárias limitadas
+  porque não possuem definição temporal reproduzível; o término continua
+  produzindo no máximo um comando persistente.
+- Operações em lote são completamente resolvidas, avaliadas e validadas antes
+  da primeira mutação.
+- Grupos mantêm transformações locais; expandir um grupo em alvos renderizáveis
+  precisa ser uma escolha explícita.
+- Programas e experimentos recebem capabilities mínimas, produzem planos
+  revisáveis e não acessam DOM, renderer ou sandbox.
+- Recursos equivalentes permanecem compartilhados enquanto a semântica permitir.
+
+## Paridade operacional da linguagem SpatialSeed
+
+- Toda operação de domínio oferecida pela GUI (inclusive gestos, lotes,
+  parâmetros de materiais, distribuição procedural e simulação) deve ter
+  equivalente na CLI nativa e em scripts/procedimentos SpatialSeed. Abrir o
+  console ou copiar uma string não é comprovação dessa paridade.
+- Use o registro público de comandos e consultas, schemas e serviços de
+  domínio compartilhados. A GUI é uma projeção desses contratos. Gestos
+  devem produzir parâmetros explícitos; scripts não podem depender de DOM,
+  estado de formulário ou renderer. Configurações de interface efêmeras
+  permanecem separadas do documento autoritativo.
+- Preserve o encapsulamento e dependências públicas dos módulos. Cada
+  capacidade deve ter fronteiras explícitas, testes e documentação que
+  permitam substituir um módulo independentemente; não duplique a lógica de
+  domínio na interface, no console ou em outro interpretador.
+- Não amplie permissões do sandbox de scripts por delegação arbitrária ao
+  runtime. Registre capacidades autorizadas, valide argumentos/planos,
+  mantenha revisão, histórico e atomicidade. Quando uma operação ainda não
+  tiver equivalente na linguagem, registre a lacuna como pendência; não a
+  apresente como concluída. Verifique execução real pela CLI e pelo caminho
+  de scripts/procedimentos, não somente presença em um menu ou registro.
+
+## Interação assistida por LLM
+
+- Consultas de contexto devem ser explícitas, limitadas por escopo, IDs, campos,
+  revisão e orçamento; não transmitir o documento completo automaticamente.
+- LLMs produzem comandos ou procedimentos nativos revisáveis. A execução de
+  scripts mantém o Worker SES, as capabilities autorizadas e a confirmação do
+  plano; não introduzir um segundo interpretador ou acesso direto ao DOM.
+- Grupos, subgrupos e ocorrências devem ser resolvidos pelos contratos de
+  hierarquia existentes. Alterações locais de aparência não modificam todas
+  as instâncias da definição sem autorização explícita.
+- A validação de um subconjunto da cena deve distinguir alterações observadas
+  de alterações fora do escopo. A integração não autoriza envio externo de
+  contexto, credenciais, comandos ou publicação remota.
+
+## Forma de entrega
+
+- Para trabalho novo, use o `main` confirmado. Quando o pedido continuar um
+  patch anterior, use seu commit confirmado e informe essa base explicitamente;
+  não troque silenciosamente de árvore nem declare o patch já integrado ao main.
+- Prefira incremento pequeno, testável, reversível e documentado.
+- No ambiente principal Android/Termux, forneça comandos completos e evite
+  edição manual extensa.
+- Para patches canônicos, use `git format-patch` e aplicação por `git am`;
+  informe hash da base, SHA-256 do arquivo e hash esperado do commit quando
+  estes forem reproduzíveis.
+- Autoria principal:
+  `Rogerio Duarte <rd@rogerioduarte.org>`.
+- Registre assistência, quando aplicável, com:
+  `Assisted-by: OpenAI Codex`.
+- Não faça push, merge, rebase ou publicação remota sem autorização explícita.
+
+## Validação
+
+Execute validação proporcional ao risco:
+
+```bash
+git diff --check
+python3 tools/audit_architecture.py
+python3 tools/audit_web_entrypoints.py
+python3 tools/generate_pwa_precache.py --check
+```
+
+No aplicativo, abra o perfil `?application=diagnostics`, consulte primeiro
+`runtime test help`, execute a suíte afetada e depois:
+
+```text
+runtime test all
+```
+
+Mudanças visuais exigem roteiro visual. Mudanças de desempenho exigem benchmark
+comparável com build, dispositivo, navegador, cenário e amostras registrados.
+Uma regressão observada pelo usuário continua sendo regressão mesmo com a suíte
+automática verde.
+
+## Documentação
+
+Ao concluir uma capacidade pública, revise README, documento técnico da
+feature, decisões, roadmap, ajuda do runtime e testes. Não copie para documentos
+vivos contagens, listas ou hashes que devem ser consultados em Git, no manifesto
+de build ou no próprio runtime. Snapshots históricos marcados como obsoletos
+permanecem preservados.
