@@ -1,0 +1,101 @@
+# Continuidade e recuperação — SpatialSeed P4A/P2P-02
+
+Data de início: 2026-12-02. Objetivo: composição de mundos completos por linguagem e simulação modular local/distribuída. Leia primeiro `AGENTS.md`, `docs/project/DISTRIBUTED_WORLDS.md` e este arquivo. Use `git log -5 --oneline`, `git status --short`, `git remote -v`, `bash tools/seedctl context`, `bash tools/seedctl roadmap check`. Não use um HEAD lembrado como verdade atual. A base fixada do pacote é `e1f27f1dcac2689de9c1168964721514267e9d12` (0.2.0 R12/P3 PWA). A R12 permanece no commit `ed52066b450c51b7a1ce40e9fd8b536d92a77d9c` e na tag `gamebras-j2.1b-r12`. A main e o site não devem ser alterados nesta etapa.
+
+## Arquivos e execução
+
+`apps/distributed-lab-p4a/index.html`: interface P2P-01 adaptada, versão de rede P2P-02. `AgentPolicy.mjs`: validação e observação; `PolicyWorker.mjs`: adaptador para o Worker/Controller existentes. `test-policy.mjs`: invariantes puros. `test-ses.mjs`: teste do kernel e SES vendorizado. Sem bibliotecas externas novas. O código novo é um laboratório no mesmo repositório; ainda não está conectado ao documento ou GameRuntime 3D.
+
+Instalador cria checkout independente em `$HOME/spatialseed-p4a-<timestamp>/candidato`, branch `experiment/distributed-worlds-p4a`; usa o mesmo commit-base, audita e testa, cria commit local se todos os gates passarem. Relatório em Downloads e patch de recuperação incremental na pasta do candidato (fora do repositório). A base deve estar disponível para reaplicar o patch. Nenhum push, merge, reset ou exclusão. Se a main remota divergir, interromper e revisar o novo HEAD; não forçar a base antiga. Se falhar, manter diretório e logs, não repetir aplicação às cegas.
+
+```bash
+# Execute no checkout candidato indicado no relatório.
+python -m http.server 8932 --bind 127.0.0.1
+# Em outra sessão Termux:
+termux-open-url 'http://127.0.0.1:8932/apps/distributed-lab-p4a/?client=A'
+termux-open-url 'http://127.0.0.1:8932/apps/distributed-lab-p4a/?client=B'
+```
+
+Se a porta estiver ocupada, selecione outra livre e use a mesma porta nas duas URLs. Abra abas distintas (ou navegadores diferentes). Aplique convite A, resposta B, resposta em A. Teste chat e movimento original. Com Auto desligado, no cliente A clique Calcular proposta e Aplicar passo; B deve mostrar o movimento. Faça o mesmo em B. Altere a posição em B antes de aplicar uma proposta de A; a proposta deve ficar obsoleta. Teste `return {dx:2,dy:0};` (rejeição). Envie texto semelhante a código no chat; não deve ser executado. Teste `return {dx:0,dy:0};` sem mutação. Repita com dois celulares quando possível. Registre dispositivo, rede, resultado de cada teste, rota ICE e RTT, sem compartilhar SDP ou credenciais. Se o navegador suspender aba em segundo plano, retorne a ela; não alegar simulação contínua.
+
+## Recuperação e integração futura
+
+O diretório experimental é descartável após preservar relatório, commit e patch. A recuperação não exige desfazer main. Para reproduzir, use clone isolado da base registrada e aplique o patch com `git am` após verificar SHA-256 e cabeçalho; nunca aplique sobre árvore suja. Se ainda não houver patch, pacote original e relatório reproduzem o incremento. Não se deve afirmar commit remoto ou aprovação visual só pela existência do patch. Após os gates, atualizar o status oficial em docs e roadmap usando o workflow existente (não editar projeções para esconder divergência). Próximo passo concreto: auditar o caminho real `SpatialPlanCommitService` → reducer → persistência, contratos de `parentId`, grupos e instâncias, e testes de regressão; planejar P4B com referências simbólicas e uma transação. Não introduzir um segundo grafo de cena nem um novo interpretador. Antes de uma promoção: regressões do editor, Gamebras R12/P3 e PWA; autorização explícita para push.
+
+## Referências estáveis
+
+Editor publicado: https://rogerioduarte.org/spatialseed-integrado/apps/web/ ; Gamebras: https://rogerioduarte.org/spatialseed-integrado/apps/gamebras-s147/?avatar=universal&domains185=0&room=demo:estacao . O laboratório desta etapa não foi publicado. Estado observado em conversa: usuário relatou teste P2P-01; critérios detalhados e testes móveis do P4A permanecem pendentes. O relatório gerado no Termux é a fonte de verdade para o estado do candidato, testes e commit.
+
+## Atualização P4B1 (02/12/2026)
+
+Base exata `c71705d69590ec50bb30263aab515ad263eebd3d`; build experimental `0.2.1 / 20261202-p4b1-peer-r1`. Leia seção 9 do documento principal. Candidato isolado com `git apply --check`, gates e commit local. O relatório do instalador indica o caminho, HEAD e testes reais; se algum falhar, não criar commit. O pacote fonte omitiu vendor e mídias, então o teste integral no checkout real é obrigatório. O teste `tools/test_distributed_p4b_contract.mjs` verifica compilação e transformações com fixture de registro e envelope; `tools/test_distributed_p4b.mjs` usa SES, registro de geometria, Sandbox, reducer, serializer e validator reais, incluindo projeção de instâncias após salvar. O instalador lê importmap para Three.js local. Os marcos canônicos existentes M0–M8 não são alterados; P4B1 é uma fatia experimental, não aceitação humana.
+
+URLs: `http://127.0.0.1:8933/apps/gamebras-s147/?room=demo:estacao&avatar=universal&domains185=0&p2p=1&client=A` e a mesma com `client=B`. Abra dois navegadores/abas; clique P2P, gere convite A, importe e responda B, importe resposta e conclua A, volte ao jogo. Mova A e veja B; repita ao contrário; envie chat e teste desconexão. Para comparar a versão normal remova `p2p` e `client`. Não envie SDP em relatórios.
+
+Autoria: abrir `http://127.0.0.1:8933/apps/web/?project=new`, console SpatialSeed. Executar em uma linha `program const g=spatial.group({name:"Sala",position:[3,0,0]}); spatial.create("box",{parent:g,position:[0,-0.1,0],scale:[5,0.2,4],collisionMode:"solid"}); spatial.create("box",{parent:g,position:[0,0.05,1],collisionMode:"sensor"});` e `plan commit`. Verificar filhos, mover grupo, salvar e reabrir. Em caso de dúvida consultar ajuda do console. O modo P2P não autoriza mutações do documento por rede.
+
+Recuperação: preservar ZIP, relatório, patch e bundle incremental. Bundle exige o commit P4A local; este não está em main, por isso manter também o bundle P4A e sua base. Nenhum push automático. Próximos: testar navegadores, corrigir eventuais falhas; autoria P4B2 (domínios/semântica/instâncias), controle de agentes 3D via SES, autoridade compartilhada e transporte independente; manter PWA Gamebras adiada.
+
+### P4B2 — retomada da linguagem
+
+Base: P4B1 `ac10d048579b26f4e63cd43a60b0d9f1b149a777`. Build experimental `20261202-p4b2-language-r1` (0.2.2). WebRTC suspenso por decisão do usuário; presença 3D observada inicialmente em duas abas, handshake posterior não diagnosticado. Não reabrir investigação de rede sem solicitação. Foco atual: autoria de mundos. Instalação isolada, sem push. Consultório em `examples/procedures/consultorio-p4b2.ss`; abrir script no console, executar, `plan status`, `plan commit` separadamente. Verificar piso, paredes, abertura, mesa, mover grupo, salvar/reabrir. Consultar `runtime query scene.context.inspect {"scope":"roots","expandDescendants":true,"fields":["identity","hierarchy","semantic"],"limit":100}`. Teste de fixture `node tools/test_room_language_p4b2.mjs`; teste integral em `tools/test_distributed_p4b.mjs` com loader Three.js e SES locais. Próximo: contrato de domínios persistentes, contenção geométrica e portais; depois componentes funcionais e GameRuntime. Registrar resultado humano antes de promover à main.
+
+### P4B3 — autoria espacial e distribuição experimental
+
+Base humana validada P4B2 `83cb0edf490d7370323bbd23506e4212d55de282`, 28/28 gates e execução visual confirmada pelo usuário. P4B3 build `20261202-p4b3-authoring-r1`, versão 0.2.3, branch `experiment/distributed-worlds-p4b3`. Instalação isolada, patch e bundle incremental; relatório registra HEAD real. Prioridade explícita: entregar kit para outro agente autor de cenas/stages. Leia `docs/authoring/LANGUAGE_SPEC.md`, `LANGUAGE_API.json`, `AUTHORING_GUIDE.md`, `AGENT_AUTHORING.md` e `examples/procedures/ubs-p4b3.ss`. Domínio é volume local persistido em assembly do InstanceGraph; contenção de ponto/origem via `scene.domain.contains`, não colisão nem ocupação. Não há portal funcional ainda. Próximos: portais, consultas de ocupação, recursos reutilizáveis, depois autoria de comportamento e fases. WebRTC preservado, investigação suspensa (presença inicial observada, erro JSON/handshake posterior sem causa confirmada). O teste visual do P4B3 é pendente até confirmação explícita do usuário.
+
+Publicação opcional separada: fonte em `experiment/distributed-worlds-p4b2` ou `experiment/distributed-worlds-p4b3`, site em prefixo novo e imutável `spatialseed-experimental/p4b2/` ou `spatialseed-experimental/p4b3/`. Não alterar a main do SpatialSeed nem `spatialseed-integrado/` ou Gamebras R12. A main do site recebe apenas arquivos no prefixo novo; backup antes do push. A publicação precisa ser autorizada explicitamente por `--publish`; o relatório deve confirmar os dois pushes e verificação HTTP, que pode demorar por deploy Pages. Não divulgar SDP. HTTPS permite testar clientes em dispositivos distintos; não resolve sinalização ou NAT automaticamente. Se push parcial, inspecione refs e proveniência antes de repetir. Para recuperar, clone a branch experimental publicada, ou use base + bundle incremental preservado. A versão estável não exige rollback para abandonar um experimento.
+
+### P4C — checkpoint interno de fundação
+
+Base canônica confirmada: P4B3 `e7cd804febbaf4c6fbf6e7db7eca99388577f63e` (34 gates no relatório do Termux; validação visual não confirmada). Aplicar somente no checkout limpo existente, sem novo clone, bundle completo, publicação, push ou troca de branch. O commit local e o pequeno patch são suficientes para recuperar a alteração; conservar os backups anteriores. Não promover ou publicar o checkpoint isolado: conservar a identificação pública de P4B3 até o marco funcional P4C. Usar porta nova 8936 na eventual prévia local para não misturar caches de PWA da porta 8935. As medições antes/depois e todos os gates serão registrados pelo instalador. Se um gate falhar, manter a alteração staged e relatório; não repetir nem resetar automaticamente.
+
+Primitivas: `DependencyIndex` (adjacência reversa comum), `DependencyVersions`, `IncrementalPropertyGraph`, `EvolutionResult`, `TemporalRuntime`, `TemporalExecutionController.step(t)`, `WorldDelta`, `WorldSnapshot`. Teste `node tools/test_p4c_foundation.mjs`; verificar também `node tools/test_event_driven_temporal_runtime.mjs` e a suíte de regressão com vendor. Próximo passo dentro do mesmo marco: expor entidades abstratas e componentes opcionais, estado inicial e evolutivo, operadores descritos serializavelmente e eventos ao interpretador SES, com sessão independente de `game.start`. Identificar explicitamente papel e controlador de personagem quando existir. Critério P4C: modelos logístico e de filas pela linguagem sem renderer, e regressão do jogo com personagem. Não criar outra linguagem, scheduler ou esquema paralelo. WebRTC e publicação continuam suspensos. Mudanças grandes de escopo exigem decisão explícita do usuário com implicações. Kit de autoria atual não anuncia `system.*` ainda.
+
+### P4C — sistemas dinâmicos, CLI experimental
+
+Base real confirmada pelo autor: `5792067153146272a0a494306f751a7d197c0186`,
+branch `experiment/distributed-worlds-p4b3`, 30/30 gates; checkout limpo.
+Próximo checkpoint local: `system.define` autorizado no CLI SES dedicado,
+`SimulationSessionState` compartilhada com o GameRuntime e `DynamicSystem`
+como composição de temporal, interações e grafo incremental. Casos de aceitação:
+população, fila e oito modelos clínicos originais Gamebras. Consulte
+`docs/authoring/DYNAMIC_SYSTEMS.md`. Integração gráfica e persistência no
+projeto pendentes; não promover a versão pública ou alterar WebRTC. Aplique no
+mesmo checkout, compare benchmarks, não crie clone ou bundle intermediário.
+
+## P4C — sistemas dinâmicos e bancada visual
+Checkpoint Termux confirmado: `8f2d6354cecf46cebb0ef035e23d80ea616d5dcd`, branch `experiment/distributed-worlds-p4b3`, 37/37 gates, 11 trajetórias/81 comparações com SES real. Benchmark ARM64: lote 32 campos 1,755396 → 0,054240 ms; consulta 200 objetos 7,132899 → 7,157934 ms; WorldDelta 10000 729,809010 → 748,434427 ms; 10000 operadores ativos 147,643750 → 140,403959 ms. Baseline 11 rotas: preparação 191,55 ms; execução 177,11 ms; RSS final 193634304 bytes, não pico.
+Bancada visual candidata: botão Sistemas no editor, Worker SES e DynamicSystem compartilhados; exportação Markdown consolidada. Sem persistência conjunta no projeto, sem geometria associada ao personagem e sem stage completo. Validação humana pendente. Nenhuma publicação. Para continuidade, consultar também AGENTS.md e os contratos de autoria.
+
+## P4C — projeções dinâmicas e Wilson
+
+Base confirmada em relatório Termux: `1878f40a80b6101bee0f5489fa8ca7a5bb23805d`,
+32/32 gates, branch experimental existente, árvore limpa. Bancada anterior:
+preparação clínica 177,78 → 176,06 ms; execução 172,35 → 173,21 ms; lote de
+32 campos 0,053948 → 0,050927 ms. O usuário confirmou renderização da câmara
+estática de autoria externa, não seus testes de contenção/persistência.
+PWA local falhou ao abrir sem servidor e voltou a funcionar com servidor;
+não houve diagnóstico de causa nem teste offline completo. Usar nova porta
+8939 para prévia, sem limpar caches ou dados do usuário. Não publicar.
+
+Incremento candidato: `examples/systems/wilson.ss`, projeção genérica de
+histórico e controle de reprodução/pausa na bancada. Nenhuma mudança no núcleo
+matemático ou no contrato system.define. Testar com SES real e verificar no
+navegador. Próxima convergência: vincular propriedades evolutivas a ocorrências
+geométricas por projeções declarativas, persistir a associação no documento
+canônico, testar hospital/diabetes e Wilson. Não criar outro grafo de cena.
+A autoria de um modelo científico mais quantitativo exige referência física,
+unidades, parâmetros e critérios de validação; manter isso fora da engine.
+
+## P5A candidato — integração de ambiente interativo
+
+Base Termux confirmada `3b6dd04d99c51e452c0b731431635a6ad14b07a5`, 36/36 gates,
+Wilson SES real (120 passos em mediana 94,65 ms no Android, sem renderer).
+Primeiro incremento P5A: `docs/authoring/INTERACTIVE_STAGES.md`. Reutiliza
+`program.plan.prepare/commit`, `DynamicSystem`, `game.start/stop` e visual
+transitório nativo; vincula estado a controles e projeções. O Wilson da bancada
+continua independente. Não alterar main, WebRTC ou publicação estável; não
+confundir teste de contrato com validação do modo jogo e gestos no navegador.
+Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
+handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
