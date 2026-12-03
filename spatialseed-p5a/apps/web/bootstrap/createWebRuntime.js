@@ -65,7 +65,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261202-p4b3-authoring-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -1029,13 +1029,15 @@ export async function createWebRuntime({
     "custom",
     "original"
   ]);
+  const defaultAvatarUrl = new URL("../assets/characters/kinemiq-locomotion.glb", import.meta.url);
+  defaultAvatarUrl.searchParams.set("characterComposition", new URL("../../gamebras-s147/personagem-j2.json", import.meta.url).href);
   const DEFAULT_CHARACTER_VISUAL_ASSET = Object.freeze({
-    src: "assets/characters/Fox.glb",
-    filename: "Fox.glb"
+    src: defaultAvatarUrl.href,
+    filename: "Gamebras · Universal Character + UAL2"
   });
   const DEFAULT_CHARACTER_VISUAL_OPTIONS = Object.freeze({
-    fit: "none",
-    scale: 0.01,
+    fit: "height",
+    scale: 1,
     anchor: "feet",
     hover: 0,
     previewInEditor: false
@@ -1137,9 +1139,15 @@ export async function createWebRuntime({
       source,
       {
         visual: Object.freeze({ ...visualDefaults, ...persistedVisual }),
+        ...(mode === "default" ? {bindings:{idle:"Idle",walk:"Walk",run:"Run",jump:"Jump",fall:"Fall",land:"Land"}} : {}),
         rootMotion: "in-place-horizontal"
       }
     );
+    if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") {
+      await characterAnimation.unload(id);
+      loadedCharacterSourceModes.delete(id);
+      return characterAnimation.status(id);
+    }
     loadedCharacterSourceModes.set(id, mode);
     return status;
   };
@@ -1148,6 +1156,7 @@ export async function createWebRuntime({
     if (!id) throw new TypeError("Personagem obrigatório.");
     const object = sandbox.getObject(id);
     if (!object) throw new Error(`Personagem inexistente: ${id}.`);
+    if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") return characterSourceStatus(id);
     const mode = storedCharacterSourceMode(object);
     const current = characterAnimation.status(id);
     const loadedMode = loadedCharacterSourceModes.get(id) ?? null;
@@ -1417,6 +1426,7 @@ export async function createWebRuntime({
       } = {}) => {
         const id = resolveCharacterId(characterId);
         if (!id) throw new Error("Selecione o objeto que receberá o personagem animado.");
+        if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") throw Error("Modo direto não admite avatar animado.");
         const object = sandbox.getObject(id);
         const persisted = storedCharacterVisual(object);
         const effectiveVisual = Object.freeze({
@@ -1429,6 +1439,10 @@ export async function createWebRuntime({
           source,
           { bindings, visual: effectiveVisual, rootMotion }
         );
+        if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") {
+          await characterAnimation.unload(id);
+          throw Error("Sessão de controle direto iniciada durante carregamento do avatar.");
+        }
         const portableAsset = data == null
           ? null
           : persistCharacterBinary({ data, filename });
@@ -1870,7 +1884,7 @@ export async function createWebRuntime({
     )
     .register(
       "game.start",
-      async ({ characterId = null, config = {}, camera = {}, controls = {} } = {}) => {
+      async ({ characterId = null, config = {}, camera = {}, controls = {}, direct = false } = {}) => {
         const selection = editor.selection.snapshot();
         const selectedId = characterId ??
           selection.activeMember?.objectId ??
@@ -1881,14 +1895,19 @@ export async function createWebRuntime({
             "Selecione a geometria que será usada como personagem."
           );
         }
+        // Commit dispatch is synchronous; the scene projection is deferred.
+        // Start a game only after its visual targets have been materialized.
+        sceneProjection.flushPending();
         await retainOnlyCharacterVisual(selectedId);
-        await ensureCharacterVisual(selectedId);
+        if (!direct) await ensureCharacterVisual(selectedId);
+        else { const o=sandbox.getObject(selectedId);if(!o||o.kind==="group"||!o.position)throw Error("Entidade direta inválida");await unloadCharacterVisual(selectedId); }
         resetTransientAuthoring({ operation: "game.start" });
         commands.execute("tool.set", { mode: "navigate" });
         gameSessionAnimationPlaybackIds.clear();
         gameSessionState.start(sandbox.getSnapshot().dataObjects);
         gamePresentation.start({ worldText: authoredWorldText() });
         try {
+          if(direct)return gameRuntime.startDirect({characterId:selectedId,position:sandbox.getObject(selectedId).position});
           return gameRuntime.start({
             characterId: selectedId,
             config,
@@ -2671,7 +2690,13 @@ export async function createWebRuntime({
     return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
   },{category:"procedures",mutates:false,asynchronous:true});
   const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
-    createVisual: presentation=>createStageVisual(renderer,presentation),
+    createVisual: presentation=>{
+      // Game startup may itself enqueue visual updates. Drain those before
+      // capturing the canonical targets, including direct-control stages.
+      sceneProjection.flushPending();
+      return createStageVisual(renderer,presentation);
+    },
+    presentCamera: (position,target,fov)=>cameraController.execute("viewer.camera.look-at",{position,target,fov}),
     validateGeometry: plan=>spatialPlanCommitService.validate(plan),
     onChange: status=>runtime.emit("stage.changed",status)});
   commands.register("stage.prepare",args=>stageRuntime.prepare(args),{category:"game",mutates:false,asynchronous:true})
@@ -2944,7 +2969,11 @@ export async function createWebRuntime({
   scatterTimeChangedS2=()=>{surfaceScatterS1.tick(true);renderer.invalidateRender("surface-scatter-domain-change");};
   commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
   const queries = new RuntimeQueryRegistry();
-  queries.register("stage.status",()=>stageRuntime.status());
+  queries.register("stage.status",()=>stageRuntime.status()).register("stage.svg",()=>stageRuntime.svg());
+  queries.register("scene.svg.preview",()=>{
+    const c=cameraController.snapshot();
+    return renderer.renderSceneSvg(sandbox.getSnapshot().objects.map(o=>o.id),{camera:{eye:c.position,look:c.target},title:"SpatialSeed"});
+  });
   const sceneContext = new SceneContextQuery({sandbox,appearanceRuntime,selection:()=>editor.selection.snapshot()});
   queries.register("appearance.maps.m4.inspect",args=>materialMapBatch.inspect(args));
   queries.register("scene.context.inspect",args=>sceneContext.inspect(args));

@@ -99,3 +99,24 @@ continua independente. Não alterar main, WebRTC ou publicação estável; não
 confundir teste de contrato com validação do modo jogo e gestos no navegador.
 Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
 handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
+
+### P5B-1
+
+Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, branch local `experiment/distributed-worlds-p4b3`, checkout `~/spatialseed-p4b3-20261202-111511-661176/candidato`. Patch incremental verifica HEAD, hashes e árvore limpa; sem clone, push ou merge. Teste na porta local 8942 para evitar confundir cache P5A. `apps/web/systems/orbital.stage.json` e Wilson demonstram controle direto e SVG. Verifique contrato `INTERACTIVE_STAGES.md`, regressões, medição antes/depois, `stage.svg` e touch no Android. Atualize documentação de capacidades e aceite visual antes de nova promoção. Estado candidato; não declarar validação de navegador.
+
+### P5B-R2 (candidato)
+
+Relatórios reais P5B: HEAD e7aebac1a9ef35bc76bc2343770473387f23d856; 51/51 gates; hashes e servidor local 8942 corretos. Falhas humanas: PWA antiga, offline import dinâmico, SVG difícil de localizar e raposa em jogo. R2 corrige identidade de build, política de cache e acesso SVG, muda avatar padrão para receita existente e bloqueia avatar em sessão direta. Não confundir correções com aceitação visual. Não apagar dados, PWA ou projetos, não publicar sem teste. Convergência completa do editor ainda não implementada.
+
+
+### P5B-R3 — barreira de projeção (correção candidata)
+
+A confirmação da geometria agenda projeções incrementais. Antes de iniciar o jogo e capturar alvos do stage, o host drena a fila existente pelo `SceneProjectionScheduler.flushPending()`, sem reconstrução forçada da cena, relógio adicional ou alteração de autoridade. O diagnóstico de alvos ausentes informa IDs. A geometria confirmada continua no documento em caso de falha; não repetir a importação sobre a mesma cena sem verificar duplicações. Build `20261202-p5b-stability-r3`, mesma versão de linguagem. Validação humana em Android pendente.
+
+### O1/O2 — cache de poses do ambiente interativo
+
+Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local de transformações por alvo. Os valores resolvidos de translação, rotação, escala e origem determinam a reutilização da matriz; alterações apenas de visibilidade reutilizam a mesma matriz. As referências continuam sendo lidas e validadas a cada amostra; não se trata ainda de invalidação O(k) dirigida pelo grafo. As poses são tratadas como somente leitura pelos consumidores internos. O reset limpa o cache e o encerramento libera a sessão. Nenhuma alteração de semântica, física, relógio ou contrato de autoria. O relógio de passo fixo, a interpolação visual e a otimização interna de camadas do renderer continuam planejados. Medição pareada: `tools/benchmark_stage_pose_cache_o2.mjs` (9/69/128 vínculos, diferentes frações ativas), mais o benchmark P5B anterior. Teste humano Android pendente.
+
+### O4 — agendamento de passos por prazos monotônicos
+
+Candidato experimental `20261202-p5b-o4-r1`. O adaptador de ambientes interativos usa `performance.now()` para programar prazos absolutos de `intervalMs`; o tempo do modelo continua avançando apenas por `DynamicSystem.advance(1)`. Um passo por callback, sem sobreposição, com recuperação limitada: dívida de quatro intervalos ou mais é descartada; após quatro callbacks consecutivos atrasados, o próximo prazo é reancorado. Pausa/reset/stop invalidam callbacks antigos; retomada começa em um novo prazo. A execução manual mantém sua semântica. Sob sobrecarga, suspensão ou throttling, não há garantia de sincronismo com o tempo real, e não se saltam estados do modelo. Nenhuma mudança de contrato, colisão, física, renderer, grafo ou núcleo temporal; O5 interpolação continua adiada. Benchmark `tools/test_stage_clock_o4.mjs --benchmark` usa os mesmos 20 passos de Wilson e carga artificial de apresentação de 8 ms, antes/depois, sem WebGL. Aceitação visual Android pendente.
