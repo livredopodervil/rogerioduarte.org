@@ -7,6 +7,7 @@ from __future__ import annotations
 import json, html, re, sys
 from pathlib import Path
 from urllib.parse import urlsplit
+from configurar_analytics import TAG as ANALYTICS_TAG
 ROOT=Path(__file__).resolve().parent.parent
 SRC=ROOT/'content-src'; OUT=ROOT/'conteudos'
 DATA=json.loads((SRC/'catalog.json').read_text(encoding='utf-8'))
@@ -77,7 +78,7 @@ h1,h2,h3{font-family:var(--sans);letter-spacing:-.045em}h1{font-size:clamp(37px,
 '''
 
 STYLE=f'<style>{CSS}</style>'
-HEAD='''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8fcfd"><meta name="robots" content="index,follow"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'''
+HEAD='''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8fcfd"><meta name="robots" content="index,follow"><link rel="icon" href="/favicon.svg" type="image/svg+xml">''' + ANALYTICS_TAG
 TOP='''<header><div class="top"><a class="brand" href="/">RD · Rogério Duarte</a><nav aria-label="Navegação principal"><a href="/">Início</a><a href="/conteudos/">Caderno</a><a href="/projetos/">Projetos</a><a href="/laboratorio/">Laboratório 3D</a><a href="mailto:rd@rogerioduarte.org">Contato</a></nav></div></header>'''
 FOOT='''<footer class="footer">Rogério Duarte · Medicina, ciência e tecnologia · Conteúdos de caráter editorial e educativo. As páginas de saúde não substituem atendimento individual.</footer>'''
 

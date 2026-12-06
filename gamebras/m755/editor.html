@@ -12,4 +12,5 @@ const c=$('paint'),ctx=c.getContext('2d');let erasing=false,drawing=false;let ma
 $('live').onclick=()=>parent.postMessage({type:'gb-svg-apply',data:{kinematics:'approved-m751',textures,colors}},'*');
 window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='gb-svg-load')return;for(let id of Object.keys(parts)){setTexture(id,e.data.data.textures[id]);colors[id]=e.data.data.colors[id]||specs[id][1];parts[id].bg.setAttribute('fill',colors[id]);}edit()});
 requestAnimationFrame(tick);
-</script></html>
+</script><script defer src="/js/analytics.js" data-rd-analytics="ga4"></script>
+</html>
