@@ -8,7 +8,18 @@
 | `/laboratorio/` | Portal 3D existente, com seis dodecaedros interconectados |
 | `/projetos/telemedicina/` | Projeto técnico de Telemedicina, biblioteca de 8 documentos e simuladores |
 
-A página inicial usa CSS e JavaScript inline, SVG inline e `assets/home-mark.svg` como ícone; **não exige conexão de rede para a interface**. Fontes de título são sem serifa. Textos corridos priorizam EB Garamond/Garamond e recorrem a Baskerville, Palatino ou Georgia quando não instaladas; nenhuma fonte é baixada.
+A página inicial aprovada em 06/12/2026 usa CSS, JavaScript e SVG inline,
+fontes locais Nimbus Sans/Narrow e fotografias fornecidas pelo autor. A abertura
+integra título em perspectiva e fotografia sangrante; seis seções são acessadas
+pelo índice com miniaturas. A retícula tonal AM reconstrói uma fotografia a partir
+da cobertura de tinta, sem textura uniforme sobreposta. Há fallback para a foto
+original quando Canvas não estiver disponível.
+
+A interface usa recursos locais. Vídeos e demonstrações externas carregam apenas
+após um clique. O Analytics central carrega somente em HTTPS no domínio público;
+ver `ANALYTICS.md`. A licença das fontes fica em `assets/fontes-previa/LICENCA.txt`.
+A página aprovada está em `index.html`; os geradores antigos de prévia não devem
+sobrescrevê-la como parte de uma atualização editorial.
 
 ## Adaptação do portal original
 

@@ -1,0 +1,37 @@
+{
+  "gesto": {
+    "arquivo": "gesto.jpg",
+    "origem": "1000062651.jpg",
+    "sha256": "cdca5d9c621063f9a75e34794ac2154b788dd28c4a62ab718705964c207516b5"
+  },
+  "ceu": {
+    "arquivo": "ceu.jpg",
+    "origem": "1000068659.jpg",
+    "sha256": "a1d187deecd20bba2745ef51a0c5b0ef77e21bad59c775f8a88dd1c3c699826f"
+  },
+  "sorriso": {
+    "arquivo": "sorriso.jpg",
+    "origem": "1000082018.jpg",
+    "sha256": "910cf671e5d61d31e13c5099d7f64bbfe13ac9b687d597a0ca7af145cbcf5597"
+  },
+  "camisa-azul": {
+    "arquivo": "camisa-azul.jpg",
+    "origem": "1000180723.jpg",
+    "sha256": "e6d8af0415ac32686a327a095f6e5931834574816e89cbcd0d1340267685a3a1"
+  },
+  "perfil": {
+    "arquivo": "perfil.jpg",
+    "origem": "1000068660.jpg",
+    "sha256": "cec614dbe38042acde687416cf6f56549d6e056b92f506bdba4030c904d0b7a7"
+  },
+  "retrato": {
+    "arquivo": "retrato.jpg",
+    "origem": "1000193484.jpg",
+    "sha256": "355cc0f7704670df8b36cddb849018d551d34abcf3f1aa21cc165f3b1b028470"
+  },
+  "olhar": {
+    "arquivo": "olhar.jpg",
+    "origem": "1000068658.jpg",
+    "sha256": "40c5b94bcd035d274dfc78aec0fa4a757c7c8619b4368f20bc37c80ae3783e81"
+  }
+}
