@@ -1,3 +1,21 @@
+# Miniatura social — correção incremental
+
+Publicação principal confirmada: main remoto em c69c18bb6db39161ae60a135267352bfa024c05f.
+HTML servido pelo domínio conferido diretamente com parâmetro de atualização;
+a página nova está publicada. O índice do mecanismo de busca ainda retornava
+uma versão anterior e não foi usado como estado da publicação.
+
+Ajuste limitado ao head da home e à imagem social: JPEG 1200 × 630 capturado
+da própria composição HTML/CSS aprovada, preservando as fotografias. Imagem em
+assets/rogerio-duarte-home-v2-20261206.jpg, URL nova; Open Graph com tipo,
+dimensões e secure_url; Twitter card com título, descrição, imagem e alt próprios.
+Nenhuma alteração no body, GIL, TTS ou demais páginas.
+A prévia foi renderizada e inspecionada no navegador. A correção será publicada
+pelo Termux do autor; caches de redes sociais não foram purgados nem verificados.
+Pacote incremental deve conferir main na base c69c18b e recusar divergências.
+
+---
+
 # Retomada — publicação pelo Termux, GIL e leitura
 
 O autor reiterou a autorização de publicar e escolheu executar no próprio
