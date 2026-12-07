@@ -1,3 +1,33 @@
+# Retomada — publicação pelo Termux, GIL e leitura
+
+O autor reiterou a autorização de publicar e escolheu executar no próprio
+aparelho, usando sua autenticação. Não solicitar novamente aprovação de conteúdo
+nem credenciais no chat. A uniformização visual das subpáginas, tradução e
+avaliação de consumo ficaram para depois.
+
+Restaurados na nova home: stylesheet e módulo originais de home-gil, quatro
+cartões de projetos animados e 34 botões de leitura dos parágrafos em pt-BR.
+A fotografia da abertura foi mantida. A leitura para ao trocar de seção.
+O backup index-anterior-20261206.html preserva exatamente os bytes da home remota
+1fd26bf8b79bee03bde94ef28d766b3e8fb99f89 (antes de Analytics), SHA-256
+ d5cb292d37cf124fce6b72b3159b5e2c18cf07c9ad70b54ecdc099ffd1c9573b.
+O instalador Analytics preserva esse arquivo histórico deliberadamente.
+
+Validação: cenas compiladas/renderizadas em tempos distintos, teste funcional de
+TTS com sintetizador controlado, testes de Analytics, retícula e integridade.
+Navegador: quatro SVG GIL montados, animação observada nos cartões visíveis,
+pausa/retomada funcionando e botões de leitura presentes. Não foi possível
+confirmar áudio audível no navegador cloud; verificar a voz no Android.
+
+Publicador para o aparelho: scripts/publicar_home_v2_termux.py.
+Testado em Git local descartável: push atômico de main e backup, repetição segura,
+recusa de main que avançou. Não altera checkouts existentes, não usa force/reset/
+merge e não coleta credenciais. Pacote contém bundle Git e prévia autocontida.
+A versão só estará publicada após o script do usuário confirmar o push e Pages.
+Até esta anotação, main remoto continuava em 1fd26bf; nenhum push teve sucesso.
+
+---
+
 # Estado atual — publicação autorizada em 06/12/2026
 
 O autor aprovou explicitamente a prévia 2 e autorizou a publicação no GitHub Pages.

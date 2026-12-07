@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7fbfc">
+  <meta name="description" content="Rogério Duarte — médico e desenvolvedor de sistemas. Medicina, computação, ciência e projetos interdisciplinares.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rogério Duarte — Medicina, ciência e tecnologia">
+  <meta property="og:description" content="Trajetória, interesses e projetos em saúde, computação e investigação científica.">
+  <meta property="og:url" content="https://rogerioduarte.org/">
+  <meta property="og:image" content="https://rogerioduarte.org/assets/og-preview.jpg">
+  <meta property="og:image:secure_url" content="https://rogerioduarte.org/assets/og-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Prévia do site Rogério Duarte e caricatura em laboratório com plantas e computador Linux">
+  <meta property="og:site_name" content="Rogério Duarte">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rogério Duarte — Medicina, ciência e tecnologia">
+  <meta name="twitter:description" content="Projetos em medicina, computação, ciência e tecnologia.">
+  <meta name="twitter:image" content="https://rogerioduarte.org/assets/og-preview.jpg">
+  <link rel="canonical" href="https://rogerioduarte.org/">
+  <link rel="icon" type="image/svg+xml" href="./assets/home-mark.svg">
+  <title>Rogério Duarte · Medicina, ciência e tecnologia</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink:#103d4d;
+      --muted:#536f79;
+      --cyan:#078fa7;
+      --cyan-deep:#06748b;
+      --cyan-light:#e5f7fa;
+      --leaf:#387951;
+      --leaf-light:#e6f3e9;
+      --paper:#ffffff;
+      --mist:#f6fafb;
+      --line:#dbe9ed;
+      --sans:Inter,"Aptos",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      --serif:"EB Garamond",Garamond,"Baskerville","Palatino Linotype","Book Antiqua",Georgia,serif;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:94px}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.64;text-rendering:optimizeLegibility}
+    a{color:inherit}
+    a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:4px;border-radius:4px}
+    ::selection{background:#bbeaf1;color:#073746}
+    .skip{position:absolute;top:-150px;left:16px;padding:9px 16px;background:white;z-index:30;font:600 14px var(--sans)}
+    .skip:focus{top:12px}
+    .wrap{width:min(1168px,calc(100% - 56px));margin-inline:auto}
+    .site-header{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .header-row{min-height:80px;display:flex;align-items:center;gap:24px}
+    .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:1;min-width:0}
+    .brand-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:var(--cyan-light);border:1px solid #c4e8ef;color:var(--cyan-deep);font:800 18px/1 var(--sans);letter-spacing:-.06em}
+    .brand-name{font:750 18px/1.1 var(--sans);letter-spacing:-.035em;white-space:nowrap}
+    .brand-sub{display:block;margin-top:4px;color:#71909a;font:500 10px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.16em}
+    .nav{display:flex;align-items:center;gap:4px}
+    .nav a{padding:11px 13px;color:#496571;text-decoration:none;font:600 13px/1.2 var(--sans);transition:color .15s ease}
+    .nav a:hover{color:var(--cyan-deep)}
+    .nav .lab-link,.mobile-lab{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--cyan-deep);border-radius:100px;padding:13px 17px;margin-left:7px;white-space:nowrap}
+    .nav .lab-link:hover,.mobile-lab:hover{background:#075b6e;color:#fff}
+    .mobile-lab,.menu-toggle{display:none}
+    .hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(123deg,#ffffff 0%,#f5fbfd 56%,#e9f8fa 100%);border-bottom:1px solid var(--line)}
+    .hero::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 79% 33%,rgba(28,184,208,.10),transparent 30%);pointer-events:none}
+    .hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr);align-items:center;gap:clamp(30px,4vw,70px);min-height:660px;padding-block:85px 92px}
+    .eyebrow{font:760 11px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--leaf)}
+    .hero h1{margin:24px 0 26px;font:780 clamp(46px,5.3vw,76px)/1.07 var(--sans);letter-spacing:-.063em;max-width:800px;text-wrap:balance}
+    .hero h1 em{font-style:normal;color:var(--cyan-deep)}
+    .hero-copy{max-width:610px;margin:0 0 33px;color:#445f6a;font:400 clamp(21px,2.1vw,26px)/1.52 var(--serif)}
+    .hero-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font:700 13px/1.3 var(--sans);border-radius:100px;padding:16px 21px;border:1px solid transparent;transition:transform .15s,background .15s,color .15s}
+    .button:hover{transform:translateY(-2px)}
+    .button-primary{background:var(--cyan-deep);color:#fff}
+    .button-primary:hover{background:#07566a}
+    .button-outline{color:var(--ink);border-color:#bad9e0;background:#fff}
+    .button-outline:hover{background:var(--cyan-light)}
+    .hero-meta{margin-top:45px;padding-top:20px;border-top:1px solid #d9e9ec;display:flex;align-items:center;gap:15px;color:#637f89;font:600 12px/1.5 var(--sans)}
+    .hero-meta i{display:block;width:8px;height:8px;flex:none;border-radius:50%;background:#63a87b;box-shadow:0 0 0 4px #e4f3e7}
+    .hero-art{min-width:0;position:relative;aspect-ratio:1/1;display:grid;place-items:center}
+    .art-panel{width:min(100%,512px);aspect-ratio:1/1;position:relative;border-radius:46% 54% 47% 53% / 51% 43% 57% 49%;background:radial-gradient(ellipse at 40% 40%,#fff 4%,#e9f7fa 56%,#cceef4 100%);box-shadow:inset 0 0 0 1px #d4eef2,0 30px 80px #0c65730b;transform:rotate(-4deg)}
+    .art-panel svg{width:100%;height:100%;overflow:visible}
+    .art-label{position:absolute;padding:10px 15px;border:1px solid #cfe7ed;border-radius:100px;background:#ffffffea;color:var(--cyan-deep);box-shadow:0 10px 35px #23667913;font:700 12px/1 var(--sans);letter-spacing:.01em;transform:rotate(4deg)}
+    .label-one{top:19%;left:-5%}.label-two{top:33%;right:-3%}.label-three{bottom:17%;left:0}
+    .art-note{position:absolute;bottom:5%;right:4%;font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.15em;color:#8aa8b0;transform:rotate(4deg)}
+    section[id]{scroll-margin-top:85px}
+    .section{padding-block:105px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:39px}
+    .kicker{display:flex;align-items:center;gap:12px;color:var(--leaf);font:750 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+    .kicker::before{content:"";width:28px;height:2px;background:#6fb08a}
+    h2,h3{font-family:var(--sans);letter-spacing:-.047em}
+    h2{font-size:clamp(34px,4.2vw,54px);line-height:1.13;margin:15px 0 0;font-weight:750;text-wrap:balance}
+    h3{font-size:23px;line-height:1.23;font-weight:720;margin:0 0 13px}
+    .section-text{max-width:425px;margin:0;color:var(--muted);font:400 19px/1.58 var(--serif)}
+    .about{display:grid;grid-template-columns:minmax(0,.47fr) minmax(0,.53fr);gap:clamp(36px,9vw,120px)}
+    .about-title{position:relative;padding-top:7px}
+    .about-title::after{content:"";display:block;margin-top:33px;width:52px;height:3px;background:var(--leaf)}
+    .about-copy{color:#385461;font-size:clamp(19px,2vw,23px);line-height:1.61}
+    .about-copy p:first-child{margin-top:0}
+    .about-copy p:last-child{margin-bottom:0}
+    .about-copy strong{color:var(--ink);font-weight:700}
+    .muted-area{background:var(--mist);border-block:1px solid #e7f0f2}
+    .discipline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .discipline{min-height:285px;padding:32px 29px 30px;border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 8px 25px #0d425204;position:relative;overflow:hidden}
+    .discipline::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--cyan)}
+    .discipline:nth-child(2)::before{background:#60ae82}
+    .discipline:nth-child(3)::before{background:#85c2cf}
+    .card-index{font:750 12px/1 var(--sans);color:#8ea5ac;letter-spacing:.12em;display:block;margin-bottom:42px}
+    .discipline p{margin:0;color:#516a74;line-height:1.64;font-size:18px}
+    .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+    .project{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;min-width:0;transition:box-shadow .18s ease,transform .18s ease}
+    .project:hover{transform:translateY(-3px);box-shadow:0 20px 48px #1c6a7917}
+    .project-visual{height:196px;display:grid;place-items:center;overflow:hidden;position:relative;border-bottom:1px solid #d9e9ee}
+    .project-visual svg{width:100%;height:100%}
+    .project-body{padding:28px 27px 29px;display:flex;flex:1;flex-direction:column}
+    .project-type{color:var(--leaf);font:760 10px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.17em;margin:0 0 11px}
+    .project h3{margin-bottom:11px}
+    .project p:not(.project-type){font-size:18px;line-height:1.55;color:#516a74;margin:0 0 22px}
+    .project .more{margin-top:auto;align-self:flex-start;text-decoration:none;font:750 13px/1.3 var(--sans);color:var(--cyan-deep);border-bottom:1px solid #81bdc8;padding:0 0 6px}
+    .project .more:hover{color:#064958}
+    .interest-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(38px,6vw,100px);align-items:start}
+    .interest-copy{font-size:21px;color:#45616c;max-width:530px}
+    .interest-copy p{margin:0 0 22px}
+    .interest-list{display:grid;gap:0;border-top:1px solid var(--line)}
+    .interest-line{padding:21px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:50px 1fr;gap:8px;align-items:start}
+    .interest-line span{color:var(--leaf);font:750 12px var(--sans);padding-top:3px}
+    .interest-line h3{font-size:18px;letter-spacing:-.03em;margin:0 0 6px}
+    .interest-line p{font-size:16px;color:var(--muted);margin:0;line-height:1.5}
+    .contact-section{background:linear-gradient(125deg,#eaf9fb,#f7fcfc 68%,#edf8f1);border-top:1px solid #d6ebef}
+    .contact-inner{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+    .contact-inner h2{max-width:750px}
+    .contact-inner p{max-width:690px;font-size:21px;color:#4a6570}
+    .mail-link{font:740 14px var(--sans);white-space:nowrap}
+    .footer{padding-block:30px;background:#fff;border-top:1px solid var(--line)}
+    .footer-row{display:flex;align-items:center;justify-content:space-between;gap:20px;color:#6b8590;font:500 12px/1.5 var(--sans)}
+    .footer a{text-decoration:none;color:var(--cyan-deep);font-weight:650}
+    .footer a:hover{text-decoration:underline}
+    @media(max-width:1080px){.nav a{padding-inline:9px}.hero-inner{grid-template-columns:minmax(0,1fr) minmax(310px,.85fr)}.discipline{padding:27px 24px}.project-body{padding:25px 22px}}
+    @media(max-width:860px){.wrap{width:min(100% - 36px,680px)}.header-row{min-height:70px;gap:10px}.brand{flex:1}.brand-sub{font-size:9px}.menu-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #c7e0e7;border-radius:100px;padding:10px 13px;background:white;color:var(--ink);font:700 12px var(--sans);cursor:pointer}.mobile-lab{display:inline-flex;text-decoration:none;font:700 12px var(--sans);padding:11px 14px;margin:0}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:white;border-bottom:1px solid var(--line);padding:12px 18px 21px;box-shadow:0 20px 35px #073b4416;flex-direction:column;align-items:stretch;gap:0}.nav[data-open="true"]{display:flex}.nav a{padding:14px 10px}.nav .lab-link{margin:8px 0 0;text-align:center;justify-content:center}.hero-inner{grid-template-columns:1fr;gap:26px;min-height:0;padding-block:78px 66px}.hero h1{max-width:780px}.hero-art{width:min(100%,470px);margin:0 auto}.about{grid-template-columns:1fr;gap:32px}.discipline-grid,.project-grid{grid-template-columns:1fr 1fr}.discipline:last-child,.project:last-child{grid-column:1/-1}.discipline{min-height:0}.interest-layout{grid-template-columns:1fr;gap:24px}.contact-inner{grid-template-columns:1fr;gap:12px}.section{padding-block:75px}}
+    @media(max-width:540px){.wrap{width:calc(100% - 34px)}.header-row{min-height:67px}.brand-mark{width:37px;height:37px;border-radius:11px;font-size:15px}.brand-name{font-size:15px}.brand-sub{letter-spacing:.10em;font-size:8px}.mobile-lab{font-size:11px;padding:10px 11px}.menu-toggle{padding:10px 11px;font-size:11px}.hero-inner{padding-block:55px 52px}.eyebrow{font-size:10px;letter-spacing:.15em}.hero h1{font-size:clamp(40px,10.9vw,58px);line-height:1.09;margin:17px 0 20px}.hero-copy{font-size:21px;line-height:1.5}.button{padding:14px 17px;font-size:12px}.hero-art{width:min(100%,375px);margin-top:5px}.art-label{font-size:10px;padding:9px 12px}.label-one{left:1%}.label-two{right:0}.label-three{left:4%}.section{padding-block:60px}.section-head{display:block;margin-bottom:26px}.section-text{margin-top:20px}.discipline-grid,.project-grid{grid-template-columns:1fr}.discipline:last-child,.project:last-child{grid-column:auto}.discipline{padding:25px;min-height:0}.card-index{margin-bottom:23px}.project-visual{height:180px}.about-copy{font-size:20px}.contact-inner p{font-size:19px}.footer-row{flex-wrap:wrap}.hero-meta{margin-top:27px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.project{transition:none}}
+
+    .contact-portrait{width:112px;height:142px;object-fit:cover;object-position:center 35%;border-radius:16px;border:1px solid #c9e3db;box-shadow:0 12px 30px #0a546012;flex:none}
+    .contact-identity{display:flex;align-items:center;gap:22px;min-width:0}
+    @media(max-width:680px){.contact-identity{align-items:flex-start;gap:15px}.contact-portrait{width:82px;height:110px}}
+  /* RD-EDITORIAL-ATLAS-V1: extensão da identidade visual existente. */
+.rd-editorial-section{background:linear-gradient(155deg,#f7fcfd,#edf8f6);border-block:1px solid #dcecec}
+.rd-editorial-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.rd-editorial-cards a{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid #cfe5e7;border-radius:16px;background:#fff;text-decoration:none;min-height:154px;box-shadow:0 8px 28px #196d780a}
+.rd-editorial-cards strong{font:740 19px/1.2 var(--sans);color:#123e4e}
+.rd-editorial-cards span{font:18px/1.45 var(--serif);color:#4d6c74}
+.rd-editorial-cards a:hover{border-color:#078fa7;transform:translateY(-1px)}
+.rd-editorial-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:30px 0 0;font:650 13px var(--sans);color:#176d7c}
+@media(max-width:860px){.rd-editorial-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.rd-editorial-cards{grid-template-columns:1fr}.rd-editorial-cards a{min-height:0}}
+
+\n  /* RD-ESTUDIO-SVG-V3-EXPERIMENTAL: edição independente */
+  .rd-studio-experiment{background:linear-gradient(135deg,#eaf8f8,#f6fbfc);border-block:1px solid #d6e8ea}
+  .rd-studio-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,4vw,56px);align-items:start}
+  .rd-studio-desc{color:#466370;max-width:48ch}
+  .rd-studio-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .rd-studio-iframe{display:block;width:100%;aspect-ratio:16/10;min-height:300px;border:1px solid #a9ccd3;border-radius:15px;background:#111923;box-shadow:0 18px 50px #0b536013}
+  .rd-studio-note{font:500 13px/1.5 var(--sans);color:#536f79;margin-top:12px}
+  @media(max-width:860px){.rd-studio-grid{grid-template-columns:1fr}.rd-studio-iframe{aspect-ratio:9/12;min-height:480px}}
+
+  /* RD-HOME-PROJETOS-YOUTUBE-V1: destaque acima da apresentação pessoal. */
+  .rd-home-feature{padding-block:42px 64px;background:linear-gradient(145deg,#f3fbfb,#fff 68%);border-bottom:1px solid var(--line)}
+  .rd-home-feature .section-head{margin-bottom:22px}
+  .rd-home-feature .project-grid{margin-top:25px}
+  .rd-home-media{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(245px,.82fr);gap:22px;align-items:stretch}
+  .rd-youtube-stage{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:18px;background:#102c39;border:1px solid #c0d8de;min-width:0;box-shadow:0 14px 36px #0d536018}
+  .rd-youtube-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .rd-youtube-trigger{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:linear-gradient(120deg,#142f3c,#285b65);color:#fff;text-align:center}
+  .rd-youtube-trigger:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+  .rd-youtube-image{display:block;width:100%;height:100%;object-fit:cover;opacity:.83}
+  .rd-youtube-mask{position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,20,32,.87),transparent 63%);pointer-events:none}
+  .rd-youtube-action{position:absolute;left:20px;bottom:19px;display:flex;align-items:center;gap:12px;text-align:left;font:700 15px/1.3 var(--sans);max-width:calc(100% - 40px)}
+  .rd-youtube-icon{width:47px;height:47px;flex:none;display:grid;place-items:center;border-radius:50%;background:#e33345;color:white;font:800 20px var(--sans)}
+  .rd-youtube-info{padding:22px 25px;border:1px solid #cfe5e7;background:#fff;border-radius:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .rd-youtube-info .kicker{font-size:10px;margin:0}
+  .rd-youtube-info h3{font-size:clamp(22px,2.5vw,28px);line-height:1.2;overflow-wrap:anywhere;margin:0}
+  .rd-youtube-info p{font:16px/1.5 var(--sans);color:#526f7b;margin:0}
+  .rd-youtube-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+  .rd-youtube-links a{font:700 13px/1.3 var(--sans);color:#075f73;text-decoration:none;border-bottom:1px solid #7fb7c2;padding:4px 0}
+  .rd-youtube-links a:hover{text-decoration:underline}
+  @media(max-width:860px){.rd-home-media{grid-template-columns:1fr}.rd-youtube-info{padding:21px}.rd-home-feature{padding-block:28px 48px}}
+  @media(prefers-reduced-motion:reduce){.rd-youtube-trigger{transition:none}}
+</style>
+
+  <!-- RD-HOME-GIL-V3 -->
+  <link rel="stylesheet" href="./projetos/gil-notebook/home-gil/home.css">
+  <script type="module" src="./projetos/gil-notebook/home-gil/home.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para conteúdo</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a href="./" class="brand" aria-label="Rogério Duarte, início">
+        <span class="brand-mark" aria-hidden="true">RD</span>
+        <span><span class="brand-name">Rogério Duarte</span><span class="brand-sub">Medicina · Ciência · Tecnologia</span></span>
+      </a>
+      <a class="mobile-lab" href="./laboratorio/">Laboratório 3D <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true">☰</span></button>
+      <nav id="site-nav" class="nav" aria-label="Navegação principal">
+        <a href="#sobre">Sobre</a><a href="#atuacao">Atuação</a><a href="#projetos">Projetos</a><!-- GAMEBRAS-MENU-V1 --><a href="#gamebras">Gamebras</a><!-- /GAMEBRAS-MENU-V1 --><a href="./conteudos/">Caderno</a><a href="./projetos/">Portfólio</a><a href="#interesses">Interesses</a><a href="#contato">Contato</a>
+        <a class="lab-link" href="./laboratorio/">Explorar laboratório 3D <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="conteudo">
+<!-- SPATIALSEED-P5A-FEATURE -->
+<section id="spatialseed-p5a" aria-labelledby="spatialseed-p5a-title" style="padding:clamp(22px,4vw,48px) 0;background:#e9f5f6;border-bottom:1px solid #c4dee3">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:center;gap:clamp(16px,4vw,38px)">
+<div><p class="kicker">Versão principal · SpatialSeed P5B/O4 experimental</p><h2 id="spatialseed-p5a-title" style="font-size:clamp(27px,4vw,40px);line-height:1.15;margin:.25em 0">SpatialSeed — ambientes que evoluem</h2><p>Geometria 3D, sistemas dinâmicos e jogos programáveis. Explore a Câmara de Wilson e o Corredor Orbital, com controle direto, projeção SVG, reaproveitamento de matrizes e relógio de simulação de passo fixo. Autoria aberta a programadores e agentes de IA.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="button button-primary" href="/spatialseed-p5a/apps/web/?project=new&amp;profile=runtime">Abrir editor e jogar ↗</a><a class="button button-outline" href="/projetos/spatialseed-p5a/">Como funciona</a></div>
+<p style="font:600 14px/1.8 var(--sans,system-ui)"><a href="/spatialseed-p5a/apps/web/systems/agent-handbook.md" download>Capacidades para agentes</a> · <a href="/projetos/spatialseed-p5a/diagramas.html">Diagramas SVG interativos</a> · <a href="/projetos/spatialseed-p5a/#history">Histórico</a></p></div>
+<a href="/projetos/spatialseed-p5a/" aria-label="Conhecer SpatialSeed P5A"><img src="/projetos/spatialseed-p5a/poster.svg" width="1200" height="630" alt="Esquema conceitual de ambiente 3D interativo e dinâmica de partículas" style="display:block;width:100%;height:auto;border-radius:12px"></a></div></section>
+<!-- /SPATIALSEED-P5A-FEATURE -->
+    <section class="section rd-home-feature" id="projetos" aria-labelledby="projetos-title">
+      <div class="wrap"><div class="section-head"><div><div class="kicker">Projetos e experimentos</div><h2 id="projetos-title">Ideias em desenvolvimento.</h2></div><p class="section-text">Alguns trabalhos são ferramentas abertas; outros são estudos e protótipos. Cada um explora uma maneira de organizar conhecimento e criar novas interfaces.</p></div>
+        <!-- RD-HOME-PROJETOS-YOUTUBE-V1: vídeo mais recente via catálogo GitHub Actions -->
+        <div class="rd-home-media" aria-label="Projetos e vídeo do canal">
+          <div class="rd-youtube-stage" id="rd-latest-youtube">
+            <button class="rd-youtube-trigger" id="rd-youtube-play" type="button" aria-label="Reproduzir vídeo mais recente do YouTube">
+              <img class="rd-youtube-image" id="rd-youtube-thumb" loading="eager" decoding="async" alt="Miniatura do vídeo mais recente do canal" src="https://i.ytimg.com/vi/Dqk5ZLn7mkU/hqdefault.jpg">
+              <span class="rd-youtube-mask" aria-hidden="true"></span>
+              <span class="rd-youtube-action"><span class="rd-youtube-icon" aria-hidden="true">▶</span> Reproduzir vídeo</span>
+            </button>
+          </div>
+          <div class="rd-youtube-info">
+            <div class="kicker">Vídeo mais recente · YouTube</div>
+            <h3 id="rd-youtube-title">Carregando último vídeo do canal…</h3>
+            <p id="rd-youtube-date" aria-live="polite">Catálogo atualizado automaticamente pelo site.</p>
+            <p>Assista aqui ou abra o vídeo diretamente no YouTube. O player só é carregado após um toque, inclusive em dispositivos móveis.</p>
+            <div class="rd-youtube-links">
+              <a id="rd-youtube-direct" href="https://www.youtube.com/watch?v=Dqk5ZLn7mkU" target="_blank" rel="noopener noreferrer">Abrir no YouTube ↗</a>
+              <a href="./projetos/estudio-svg/">Estúdio SVG ↗</a>
+              <a href="./laboratorio/">Laboratório 3D ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="project-grid">
+          <!-- RD-GIL-NOTEBOOK-V1 -->
+          <article class="project" id="gil-notebook-card">
+            <a class="project-visual" href="./projetos/gil-notebook/" aria-label="Abrir caderno executável GIL" style="background:#102329">
+              <img src="./projetos/gil-notebook/poster.svg" alt="Ornamento procedural produzido pela GIL" width="960" height="540" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+            </a>
+            <div class="project-body">
+              <p class="project-type">Linguagem · software experimental</p>
+              <h3>GIL · Caderno executável</h3>
+              <p>Geometria, matemática e animação em oito experiências com código editável, incluindo roteiros e eventos em tempo real.</p>
+              <a class="more" href="./projetos/gil-notebook/">Executar os exemplos ↗</a>
+            </div>
+          </article>
+
+          <article class="project">
+            <div class="project-visual" aria-hidden="true" style="background:#e9f7fa"><svg viewBox="0 0 360 196" fill="none"><circle cx="180" cy="97" r="78" stroke="#B8DCE5"/><circle cx="180" cy="97" r="57" stroke="#B8DCE5" stroke-dasharray="3 7"/><g stroke="#087F96" stroke-width="1.7"><path d="M180 35L237 65V130L180 161L123 130V65Z"/><path d="M180 35V100L123 65M180 100L237 65M180 100L237 130M180 100L123 130M180 100V161"/></g><g fill="#2C9CB0"><circle cx="180" cy="35" r="4"/><circle cx="123" cy="130" r="4"/><circle cx="237" cy="65" r="4"/></g><g fill="#82B99A"><circle cx="47" cy="45" r="4"/><circle cx="310" cy="148" r="4"/></g></svg></div>
+            <div class="project-body"><p class="project-type">Ambiente interativo · 3D</p><h3>Laboratório visual</h3><p>Um portal tridimensional de dodecaedros conectados, dedicado à exploração de assuntos, ferramentas, estudos e projetos.</p><a class="more" href="./laboratorio/">Explorar o ambiente <span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="project">
+            <div class="project-visual" aria-hidden="true" style="background:#f1f9f6"><svg viewBox="0 0 360 196" fill="none"><rect x="91" y="23" width="178" height="150" rx="15" fill="white" stroke="#C1DBD0"/><path d="M113 49H202M113 65H232" stroke="#C7DDD5" stroke-width="6" stroke-linecap="round"/><path d="M120 112H144L156 89L173 132L189 98L203 112H240" stroke="#3C9369" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="241" cy="49" r="9" fill="#D7F2E5"/><path d="M237 49H245M241 45V53" stroke="#3C9369" stroke-width="1.5" stroke-linecap="round"/><path d="M114 146H224" stroke="#D9EAE1" stroke-width="4" stroke-linecap="round"/></svg></div>
+            <div class="project-body"><p class="project-type">Estudo de produto · Saúde digital</p><h3>Telemedicina e prontuário</h3><p>Estudo técnico e econômico de uma plataforma de teleconsulta e registros clínicos, com atenção a segurança, requisitos e sustentabilidade. Projeto em estudo, não apresentado como serviço certificado.</p><a class="more" href="./projetos/telemedicina/">Conhecer o estudo <span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="project">
+            <div class="project-visual" aria-hidden="true" style="background:#edf5f9"><svg viewBox="0 0 360 196" fill="none"><g stroke="#8FB8CC" stroke-width="1.4"><path d="M77 139L147 54L213 111L285 47M77 139L190 154L285 47M147 54L190 154M213 111L147 54M213 111L190 154"/></g><g fill="white" stroke="#087F96" stroke-width="2.2"><circle cx="77" cy="139" r="11"/><circle cx="147" cy="54" r="11"/><circle cx="213" cy="111" r="11"/><circle cx="285" cy="47" r="11"/><circle cx="190" cy="154" r="11"/></g><g fill="#47996A"><circle cx="77" cy="139" r="4"/><circle cx="147" cy="54" r="4"/><circle cx="213" cy="111" r="4"/><circle cx="285" cy="47" r="4"/><circle cx="190" cy="154" r="4"/></g></svg></div>
+            <div class="project-body"><p class="project-type">Software experimental · Código aberto</p><h3>SpatialSeed</h3><p>Projeto de edição e experimentação espacial, explorando estruturas geométricas, interação tridimensional e ferramentas de criação computacional.</p><a class="more" href="https://github.com/livredopodervil/SpatialSeed" target="_blank" rel="noopener noreferrer">Ver repositório <span aria-hidden="true">↗</span></a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+<!-- GAMEBRAS-SECTION -->
+<section class="section" id="gamebras" aria-labelledby="gamebras-title"><div style="max-width:1100px;margin:auto;padding:clamp(18px,4vw,40px)"><p>Versão anterior · Mundos multiescala</p><h2>Gamebras / SpatialSeed — Mundos multiescala</h2><a href="/gamebras/"><img src="/gamebras/og-s191.jpg" width="1200" height="630" loading="lazy" alt="Gamebras S1.91 — ilustração de ambientes aninhados" style="width:100%;max-width:850px;height:auto;border-radius:12px"></a><p>Engine 3D para exploração de espaços recursivos, gravidade regional, transformação de escala e autoria de ambientes. S1.91 em teste; próximos ciclos de jogabilidade, animação e iluminação.</p><p><a href="/gamebras/">Conhecer e jogar Gamebras S1.91 ↗</a> · <a href="/gamebras/experimentos.html">Arquivo histórico</a></p></div></section>
+<!-- /GAMEBRAS-SECTION -->
+
+
+
+
+
+
+
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-content">
+          <div class="eyebrow">Medicina · Computação · Investigação</div>
+          <h1 id="hero-title">Conhecimento que conecta <em>pessoas, ciência e sistemas.</em></h1>
+          <p class="hero-copy">Sou Rogério Duarte, médico e desenvolvedor de sistemas. Trabalho nas interfaces entre cuidado, raciocínio científico e tecnologia, buscando transformar problemas complexos em soluções compreensíveis e úteis.</p>
+          <div class="hero-actions"><a class="button button-primary" href="#projetos">Conhecer os projetos <span aria-hidden="true">↗</span></a><a class="button button-outline" href="./laboratorio/">Entrar no laboratório 3D <span aria-hidden="true">↗</span></a></div>
+          <div class="hero-meta"><i aria-hidden="true"></i><span>Pesquisa, desenvolvimento e aplicações interdisciplinares</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-panel">
+            <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="250" cy="246" r="168" stroke="#B9DEE7" stroke-width="1.3"/>
+              <circle cx="250" cy="246" r="125" stroke="#B1DCE6" stroke-dasharray="4 9" stroke-width="1.5"/>
+              <circle cx="250" cy="246" r="83" stroke="#9DD5E3" stroke-width="1.3"/>
+              <path d="M250 75V417M81 246H418M129 122L371 370M370 120L127 370" stroke="#D2E9EF" stroke-width="1"/>
+              <g stroke="#238BA3" stroke-width="2.3" stroke-linejoin="round"><path d="M250 142L343 190L343 300L250 350L158 300L158 190Z"/><path d="M250 142L250 244L343 190M250 244L343 300M250 244L158 300M250 244L158 190M250 244L250 350"/><path d="M158 190L250 350M343 190L250 350" opacity=".25"/></g>
+              <circle cx="250" cy="244" r="8" fill="#057E94"/><circle cx="250" cy="142" r="6" fill="#057E94"/><circle cx="343" cy="300" r="6" fill="#057E94"/><circle cx="158" cy="300" r="6" fill="#057E94"/>
+              <g stroke="#448E5E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M359 364C380 337 395 307 401 270"/><path d="M380 339C350 332 344 312 344 301C372 308 384 324 380 339Z" fill="#85BD97" fill-opacity=".55"/><path d="M396 296C426 298 439 277 437 262C415 264 399 276 396 296Z" fill="#85BD97" fill-opacity=".55"/><path d="M387 318C418 324 432 309 434 296C414 295 392 302 387 318Z" fill="#85BD97" fill-opacity=".55"/>
+              </g>
+              <circle cx="106" cy="350" r="4" fill="#79AE89"/><circle cx="387" cy="139" r="4" fill="#79AE89"/>
+            </svg>
+            <span class="art-label label-one">Saúde</span><span class="art-label label-two">Computação</span><span class="art-label label-three">Pesquisa</span>
+            <span class="art-note">Conexões &amp; estruturas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sobre" aria-labelledby="sobre-title">
+      <div class="wrap about">
+        <div class="about-title"><div class="kicker">Sobre</div><h2 id="sobre-title">Uma trajetória entre diferentes formas de compreender o mundo.</h2></div>
+        <div class="about-copy"><p>Minha formação e experiência reúnem <strong>medicina e computação</strong>. Na prática clínica, o ponto de partida são as pessoas, suas circunstâncias e as decisões que afetam o cuidado. Na programação, são os sistemas, as relações entre componentes e a construção de instrumentos capazes de ampliar possibilidades.</p><p>Esses campos se encontram na investigação científica: formular perguntas, examinar evidências, construir modelos e reconhecer os limites do que sabemos. Interesso-me especialmente pelo diálogo entre ciências naturais, matemática, tecnologia e humanidades.</p></div>
+      </div>
+    </section>
+    <section class="section muted-area" id="atuacao" aria-labelledby="atuacao-title">
+      <div class="wrap"><div class="section-head"><div><div class="kicker">Campos de atuação</div><h2 id="atuacao-title">Três perspectivas complementares.</h2></div><p class="section-text">A experiência profissional e o estudo contínuo orientam projetos que combinam rigor, praticidade e atenção ao contexto.</p></div>
+        <div class="discipline-grid">
+          <article class="discipline"><span class="card-index">01 / CUIDADO</span><h3>Medicina e saúde</h3><p>Prática clínica, atenção primária, urgências e assistência hospitalar. Interesse em sistemas que melhorem o acesso, a continuidade e a qualidade da informação em saúde.</p></article>
+          <article class="discipline"><span class="card-index">02 / CONSTRUÇÃO</span><h3>Software e sistemas</h3><p>Programação, automação, aplicações web e interfaces interativas. Projetos que integram arquitetura de software, visualização de informação e inteligência artificial.</p></article>
+          <article class="discipline"><span class="card-index">03 / CONHECIMENTO</span><h3>Ciência e métodos</h3><p>Matemática, física, fundamentos da ciência e modelagem. Interesse pelo raciocínio formal, pela análise crítica e pelas conexões entre diferentes disciplinas.</p></article>
+        </div>
+      </div>
+    </section>
+    <!-- RD-ESTUDIO-SVG-V3-EXPERIMENTAL -->
+    <section class="section rd-studio-experiment" id="experimentos" aria-labelledby="studio-experiment-title">
+      <div class="wrap rd-studio-grid">
+        <div>
+          <div class="kicker">Laboratório experimental · Código aberto</div>
+          <h2 id="studio-experiment-title">Estúdio SVG V3</h2>
+          <p class="rd-studio-desc">Editor de apresentações e vídeos desenvolvido para o Termux. Esta demonstração usa SVG e animações espaciais calculadas no navegador, com narração e controles de reprodução.</p>
+          <p class="rd-studio-desc"><strong>Versão experimental:</strong> ainda há diferenças entre o Player Web e a exportação MP4. Não se trata da versão estável do editor.</p>
+          <div class="rd-studio-actions">
+             <!-- RD-ESTUDIO-SKILL-V1: links de descoberta e contrato -->
+             <a class="button button-outline" href="./projetos/estudio-svg/">Sobre o Estúdio</a>
+             <a class="button button-outline" href="./projetos/estudio-svg/skill/">Skill para LLMs · v1.0.0</a>
+            <a class="button button-primary" href="./projetos/estudio-svg/vetorial-v3/">Abrir demonstração <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" href="https://github.com/livredopodervil/estudio-svg/tree/release/v3-alpha4-rc1" target="_blank" rel="noopener noreferrer">Código no GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div>
+          <iframe class="rd-studio-iframe" title="Demonstração experimental do Estúdio SVG V3" loading="lazy" src="./projetos/estudio-svg/vetorial-v3/" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          <p class="rd-studio-note">A narração começa após interação com o player. Esta apresentação é um exemplo, não um sistema clínico.</p>
+        </div>
+      </div>
+    </section>
+    <!-- ESTUDIO_SVG_HOWTO_ANIMADO_V1 -->
+    <section class="section" id="estudio-como-funciona" aria-labelledby="rd-howto-title" style="background:#102634;color:#e9f5fa;padding-block:36px">
+      <div class="wrap"><div class="kicker" style="color:#8ce0d1">Visualização interativa · Projeto aberto</div>
+      <h2 id="rd-howto-title" style="color:#e9f5fa">Como funciona o Estúdio SVG</h2>
+      <p style="color:#c4dce4;max-width:62ch">Do roteiro aos vetores animados, à narração e à publicação. Escolha um exemplo: educação, ciência ou divulgação.</p>
+      <iframe title="Explicação animada do Estúdio SVG V3" loading="lazy" src="./projetos/estudio-svg/como-funciona/" style="width:100%;min-height:610px;border:1px solid #40677b;border-radius:14px;background:#101b27" allow="fullscreen" allowfullscreen></iframe>
+      <p style="color:#c5dce3;font-size:14px"><a style="color:#b9eddf" href="./projetos/estudio-svg/como-funciona/">Abrir explicação em página inteira</a></p></div>
+    </section>
+
+    <section class="section muted-area" id="interesses" aria-labelledby="interesses-title">
+      <div class="wrap interest-layout">
+        <div><div class="kicker">Interesses e investigação</div><h2 id="interesses-title">Questões que atravessam disciplinas.</h2><div class="interest-copy"><p>O interesse pelo conhecimento não se limita à aplicação imediata. Também envolve compreender os fundamentos das teorias, a história de sua formação e as relações entre linguagem, método e realidade.</p><p>São temas que orientam leituras, reflexões e experimentos, mesmo quando não fazem parte de um projeto formal.</p></div></div>
+        <div class="interest-list">
+          <div class="interest-line"><span>01</span><div><h3>Matemática e teoria dos números</h3><p>Estruturas, demonstrações, lógica e fundamentos matemáticos.</p></div></div>
+          <div class="interest-line"><span>02</span><div><h3>Física e ciências naturais</h3><p>Modelos, fenômenos e relações entre diferentes escalas da natureza.</p></div></div>
+          <div class="interest-line"><span>03</span><div><h3>Computação e inteligência artificial</h3><p>Programação, representação do conhecimento e sistemas interativos.</p></div></div>
+          <div class="interest-line"><span>04</span><div><h3>Linguística e história da ciência</h3><p>Origens das palavras, evolução das ideias e transformação dos métodos.</p></div></div>
+          <div class="interest-line"><span>05</span><div><h3>Filosofia e epistemologia</h3><p>Os limites do conhecimento, da argumentação e das explicações científicas.</p></div></div>
+        </div>
+      </div>
+    </section>
+        <!-- RD-EDITORIAL-ATLAS-V1: índice de conteúdo separado dos aplicativos. -->
+    <section class="section rd-editorial-section" id="caderno" aria-labelledby="caderno-title">
+      <div class="wrap">
+        <div class="kicker">Caderno de estudos</div>
+        <div class="section-head"><h2 id="caderno-title">Ideias que podem ser examinadas em profundidade.</h2><p class="section-text">Textos completos, exemplos, limites e ligações entre saúde, computação e ciência. O acervo pode ser explorado por lista ou no laboratório tridimensional.</p></div>
+        <div class="rd-editorial-cards">
+          <a href="./conteudos/#nucleo"><strong>Fundamentos interdisciplinares</strong><span>Medicina, lógica, investigação e representação do conhecimento · 12 textos</span></a>
+          <a href="./conteudos/#saude"><strong>Saúde e cuidado</strong><span>Raciocínio clínico, APS, evidência e sistemas assistenciais · 12 textos</span></a>
+          <a href="./conteudos/#sistemas"><strong>Ferramentas e software</strong><span>Aplicações, código aberto, formatos e produção digital · 12 guias</span></a>
+          <a href="./conteudos/#conhecimento"><strong>Leitura crítica de fontes</strong><span>Notícias, ciência e análise comparada de informações · 12 guias</span></a>
+          <a href="./conteudos/#futuro"><strong>Comunicação e publicações</strong><span>Escrita, vídeo, arquivos, comunidades e rastreabilidade · 12 textos</span></a>
+          <a href="./conteudos/#telemedicina"><strong>Telemedicina em estudo</strong><span>Produto, arquitetura, segurança, custos e certificação · 12 capítulos</span></a>
+        </div>
+        <p class="rd-editorial-foot"><a class="button button-outline" href="./conteudos/">Explorar os 72 textos completos <span aria-hidden="true">↗</span></a> <a href="./laboratorio/">Ou navegar pelo atlas espacial</a></p>
+      </div>
+    </section>
+<section class="section contact-section" id="contato" aria-labelledby="contato-title">
+      <div class="wrap contact-inner"><div class="contact-identity"><img class="contact-portrait" src="./assets/caricatura-contato.jpg" width="112" height="142" loading="lazy" decoding="async" alt="Caricatura de Rogério Duarte em um laboratório com vegetação e computador Linux"><div><div class="kicker">Contato</div><h2 id="contato-title">Projetos relevantes começam com uma boa pergunta.</h2><p>Para conversar sobre ciência, tecnologia, desenvolvimento de software e iniciativas interdisciplinares, o contato pode ser feito diretamente por e-mail.</p></div></div><a class="button button-primary mail-link" href="mailto:rd@rogerioduarte.org">rd@rogerioduarte.org <span aria-hidden="true">↗</span></a></div>
+    </section>
+
+</main>
+  <footer class="footer"><div class="wrap footer-row"><span>© <span id="year">2026</span> Rogério Duarte.</span><span><a href="./laboratorio/">Laboratório 3D</a> · <a href="./projetos/telemedicina/">Telemedicina</a> · <a href="#conteudo">Voltar ao topo ↑</a></span></div></footer>
+  <script>
+    (()=>{
+      const toggle=document.getElementById('menu-toggle');
+      const nav=document.getElementById('site-nav');
+      const close=()=>{nav.removeAttribute('data-open');toggle.setAttribute('aria-expanded','false');};
+      toggle.addEventListener('click',()=>{const open=nav.getAttribute('data-open')==='true';if(open)close();else {nav.setAttribute('data-open','true');toggle.setAttribute('aria-expanded','true');}});
+      nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+      document.getElementById('year').textContent=new Date().getFullYear();
+    })();
+  </script>
+<script data-estudio-showcase-v2>
+/* ESTUDIO_SHOWCASE_V2_AUTOHEIGHT: ajuste do iframe de mesma origem. */
+(()=>{'use strict';
+ const f=document.querySelector('iframe[src="./projetos/estudio-svg/como-funciona/"]');
+ if(!f)return;
+ const adapt=()=>{
+  try{
+   const doc=f.contentDocument;if(!doc || !doc.documentElement)return;
+   const height=doc.documentElement.scrollHeight+16;
+   if(height>600 && height<9000)f.style.height=height+'px';
+  }catch(_){}
+ };
+ f.addEventListener('load',()=>{
+  adapt();
+  try{if(typeof ResizeObserver!=='undefined')new ResizeObserver(adapt).observe(f.contentDocument.documentElement)}catch(_){}
+ });
+ adapt();window.addEventListener('resize',adapt);
+})();
+</script>
+
+<script data-rd-home-youtube-v1>
+(() => {
+  'use strict';
+  const holder = document.getElementById('rd-latest-youtube');
+  const play = document.getElementById('rd-youtube-play');
+  const thumb = document.getElementById('rd-youtube-thumb');
+  const title = document.getElementById('rd-youtube-title');
+  const date = document.getElementById('rd-youtube-date');
+  const link = document.getElementById('rd-youtube-direct');
+  if (!holder || !play || !thumb || !title || !date || !link) return;
+  const isId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v);
+  let id = 'Dqk5ZLn7mkU'; // fallback da última versão conferida do catálogo
+  let started = false;
+  const useVideo = (v, stamp) => {
+    if (!v || !isId(v.id)) return;
+    id = v.id;
+    title.textContent = (typeof v.title === 'string' && v.title.trim()) ? v.title : 'Vídeo mais recente do canal';
+    thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    link.href = 'https://www.youtube.com/watch?v=' + id;
+    const published = Date.parse(v.published || '');
+    if (Number.isFinite(published)) {
+      try { date.textContent = 'Publicado em ' + new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium',timeStyle:'short'}).format(published) + ' · seleção automática'; }
+      catch (_) { date.textContent = 'Publicação registrada no catálogo do canal.'; }
+    } else if (stamp) { date.textContent = 'Selecionado pelo catálogo atualizado automaticamente.'; }
+  };
+  // Não usar dangerouslySetInnerHTML/HTML remoto: metadados externos viram apenas texto.
+  fetch('./data/social-latest.json', {cache:'no-store'})
+    .then(r => { if (!r.ok) throw new Error('catálogo indisponível'); return r.json(); })
+    .then(data => {
+      const y = data && data.youtube;
+      if (!y || !Array.isArray(y.videos)) throw new Error('catálogo inválido');
+      const valid = y.videos.filter(v => v && isId(v.id));
+      valid.sort((a,b) => (Date.parse(b.published || '') || 0) - (Date.parse(a.published || '') || 0));
+      const preferred = valid[0]; // data de publicação mais recente validada
+      if (!preferred) throw new Error('catálogo vazio');
+      useVideo(preferred, y.updated);
+    })
+    .catch(() => {
+      title.textContent = 'Último vídeo identificado do canal';
+      date.textContent = 'Não foi possível atualizar o catálogo agora. Use o link para conferir no YouTube.';
+    });
+  play.addEventListener('click', () => {
+    if (started) return;
+    started = true;
+    const frame = document.createElement('iframe');
+    frame.title = 'Vídeo do YouTube: ' + title.textContent;
+    frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+    holder.replaceChildren(frame);
+  });
+})();
+</script>
+</body>
+</html>

@@ -52,3 +52,22 @@ Abra:
 ## Publicação
 
 Não foi realizado commit ou push. O ZIP contém a árvore do site para validação. Faça backup da versão atual e só então substitua o conteúdo do repositório de publicação, preservando `CNAME` e `.nojekyll`.
+
+## GIL, leitura e backup da home anterior
+
+A home carrega o componente existente em
+`projetos/gil-notebook/home-gil/home.mjs` e sua folha de estilos. Quatro cartões
+recebem cenas GIL; a abertura mantém a fotografia aprovada. Os botões de leitura
+usam a síntese de voz do navegador em pt-BR. A reprodução depende de suporte e
+voz disponíveis no dispositivo. Pausa das animações e preferência por movimento
+reduzido são respeitadas.
+
+`index-anterior-20261206.html` é uma cópia íntegra da home remota anterior,
+conservada na raiz para que seus caminhos relativos continuem válidos. Os
+geradores de prévia estática são históricos: não devem sobrescrever a home de
+produção e remover os hooks GIL/TTS.
+
+Verificação: `node scripts/testar_home_gil.mjs`,
+`python scripts/testar_publicacao_home_v2.py` e os testes de Analytics.
+O pacote Termux executa a publicação já autorizada com o acesso do próprio
+aparelho. A confirmação de implantação ocorre por hashes dos arquivos públicos.

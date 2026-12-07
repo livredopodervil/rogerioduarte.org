@@ -11,6 +11,7 @@ import subprocess
 TAG = '<script defer src="/js/analytics.js" data-rd-analytics="ga4"></script>'
 MARKER = 'data-rd-analytics="ga4"'
 IGNORED = {'.git', '.venv', '.preview', 'node_modules', '__pycache__'}
+PRESERVED = {'index-anterior-20261206.html'}  # cópia íntegra da home publicada anterior
 
 
 class Positions(HTMLParser):
@@ -56,6 +57,7 @@ def main():
     # Resolve todo o lote antes de escrever: um conflito não deixa aplicação parcial.
     pages = sorted(path for path in root.rglob('*')
                    if path.is_file() and path.suffix.lower() in ('.html', '.htm')
+                   and path.relative_to(root).as_posix() not in PRESERVED
                    and not any(part in IGNORED for part in path.relative_to(root).parts))
     changes = []
     for path in pages:
