@@ -1,0 +1,8 @@
+{
+  "schema": "spatialseed.distribution/3",
+  "project": "Cordas desenháveis · Harpa geométrica",
+  "source_sha256": "5b0499ced6447e52da00b5f6274a047f8439b791bb3cddca6d9a1cf61bf3d373",
+  "engine": "0872f8c4d03295d77d7e2b10b2b73336f6b3ff62",
+  "status": "EXPERIMENTAL_CANDIDATE",
+  "license_status": "REVIEW_REQUIRED"
+}

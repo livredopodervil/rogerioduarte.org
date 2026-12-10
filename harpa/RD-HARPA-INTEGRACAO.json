@@ -1,0 +1,40 @@
+{
+  "source_zip_sha256": "37dfb43a16089e8ad23f0b5affd6eb86a261be219c3fe987a1c087462f238fed",
+  "base_build": {
+    "version": "0.2.4",
+    "build": "20261208-audio-a2b3a-d142a-candidate",
+    "channel": "candidate/a2b3a",
+    "revision": "20261208-audio-a2b3a-d142a-candidate",
+    "base_commit": "0872f8c4d03295d77d7e2b10b2b73336f6b3ff62"
+  },
+  "modified": {
+    "orbita-em-la-menor.svg": {
+      "before": null,
+      "after": "9e66dbc0c45d51aaed9740cbc9d3d76cf31fc54ec9e9e88127a8a7cbc74ea99c"
+    },
+    "apps/web/player/strings-panel.mjs": {
+      "before": "259ecd0589213dfbf111681db575913e7e3e46ec0305bbece57295f0a7502658",
+      "after": "595e28ddd8928b607b1690e26fbd732af0065e7b63dc441a8064c2693842c76e"
+    },
+    "apps/web/player/frame.mjs": {
+      "before": "cff93d487bdce995cc83d8068a5912fc8baa3e40726c2743820f53187f5e8fdc",
+      "after": "c77c8159d1f224331544c7f94978e96f41fbd46901a38ec489a255b4feec1bfe"
+    },
+    "apps/web/player/orbita-em-la-menor.harpa.json": {
+      "before": null,
+      "after": "8ff89bc5f986188639eaf9fd583a0a0925e7d9114a1c6a85ad0643aff46c3d9b"
+    },
+    "apps/web/player/trajectory-panel.mjs": {
+      "before": "bdbc9ec6081047bf7f6649a48008bc5a996294a15362928222e97b51c50b4238",
+      "after": "1708ec48505cde4dddb63373c34948d25b2ad2cbbc59fc9959922c692e8973c5"
+    },
+    "apps/web/player/player.mjs": {
+      "before": "1e1516a97573a648e3508d93513bf128a6c236b946bc10f8dfe326ffb858bc73",
+      "after": "25957fc905825fdf0dc232a4d3abb92d95bfb6bee1b01a2e8b3f24bf274458aa"
+    }
+  },
+  "license_status": "REVIEW_REQUIRED",
+  "publication": "LOCAL_CANDIDATE",
+  "interface_revision": "rd-harpa-r4-direct-context",
+  "interface_change": "Desbloqueio direto do contexto acústico no gesto, sem aguardar promessa compartilhada; limite e diagnóstico de estado. Motor e editor preservados."
+}
