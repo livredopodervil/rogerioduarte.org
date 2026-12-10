@@ -1,0 +1,66 @@
+{
+  "retrato-jornal": {
+    "source": "grafico/composicao/retrato-jornal.webp",
+    "paper": "#e5bd6a",
+    "ink": "#78252c",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "5440be72f389387b82da4c3ad862a145354e46f4955038acfb19dd1983203c72"
+  },
+  "retrato-grafite": {
+    "source": "grafico/composicao/retrato-grafite.webp",
+    "paper": "#edce6a",
+    "ink": "#182f2a",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "70da620093ae9393e32a97d4180003642d201623b2b1084481fb4aebee2487cf"
+  },
+  "retrato-vermelho": {
+    "source": "grafico/composicao/retrato-vermelho.webp",
+    "paper": "#efc9ad",
+    "ink": "#9e273d",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "3b470439044285f32347bd0ee3fa20846840db951d15b990aeb39a62e259373d"
+  },
+  "estudos-figura": {
+    "source": "grafico/composicao/estudos-figura.webp",
+    "paper": "#c4d6b3",
+    "ink": "#253c35",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "fe3e2c382cb1d402b40dd3735867c8742fb33671b49125431c757ae9d8b376d9"
+  },
+  "retrato-verde": {
+    "source": "grafico/composicao/retrato-verde.webp",
+    "paper": "#ecdcc2",
+    "ink": "#285747",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "34c40f86ce1276a06466c55dd6f80e787ad7bd3e9049effcd869dd6d05ee3037"
+  },
+  "composicao-mente": {
+    "source": "grafico/composicao/composicao-mente.webp",
+    "paper": "#edcf4f",
+    "ink": "#322046",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "15605325ec4f9983a9a1103d5b4aac9c0490877d4bc86e2906944ba82fa4f9b8"
+  },
+  "estudo-tres-rostos": {
+    "source": "grafico/composicao/estudo-tres-rostos.webp",
+    "paper": "#d9d8b9",
+    "ink": "#254638",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "b2f395c1534e1018aae464036de58e16447e3f6fed6cf3399356dfddc9fce718"
+  },
+  "traco-vermelho": {
+    "source": "grafico/composicao/traco-vermelho.webp",
+    "paper": "#eebf4d",
+    "ink": "#972f40",
+    "screen_angle": 27,
+    "pitch_px": 7.2,
+    "sha256": "41e45c843ac7996b7223cd51b7fec9fcd21c1b399e304a4a50dd1c51e1e873bf"
+  }
+}

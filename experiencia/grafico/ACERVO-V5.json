@@ -1,0 +1,105 @@
+{
+  "originais_preservados": true,
+  "derivadas": "WebP, recorte apenas de faixa preta inferior contínua; filtros CSS na página; sem reconstrução de imagens.",
+  "imagens": {
+    "10584": {
+      "name": "estudo-tres-rostos",
+      "original": "experiencia/grafico/originais/estudo-tres-rostos.jpg",
+      "sha256": "b0143615968f5b6f2d6d9d243a407e5ece62bd7dddf26c66b66abf64b1c1df89",
+      "display": "experiencia/grafico/composicao/estudo-tres-rostos.webp",
+      "size": [
+        1500,
+        1125
+      ],
+      "removed_bottom": 0
+    },
+    "10717": {
+      "name": "composicao-mente",
+      "original": "experiencia/grafico/originais/composicao-mente.jpg",
+      "sha256": "b23b73efa971714e0c8014ce8b6bf7f1b54283bcd92d095f502dd4002e7e5fc7",
+      "display": "experiencia/grafico/composicao/composicao-mente.webp",
+      "size": [
+        1500,
+        1125
+      ],
+      "removed_bottom": 0
+    },
+    "10876": {
+      "name": "retrato-grafite",
+      "original": "experiencia/grafico/originais/retrato-grafite.jpg",
+      "sha256": "df8e27864d8ec6c589d799de6218a3adf5ba38cafe0379bbb42b27ce07e6db1a",
+      "display": "experiencia/grafico/composicao/retrato-grafite.webp",
+      "size": [
+        1149,
+        1536
+      ],
+      "removed_bottom": 0
+    },
+    "11547": {
+      "name": "estudos-figura",
+      "original": "experiencia/grafico/originais/estudos-figura.jpg",
+      "sha256": "3693d2984fcdee71daf6426edf20f22124a4b79e105b63623e64583fb7847e13",
+      "display": "experiencia/grafico/composicao/estudos-figura.webp",
+      "size": [
+        1024,
+        1232
+      ],
+      "removed_bottom": 304
+    },
+    "11570": {
+      "name": "retrato-jornal",
+      "original": "experiencia/grafico/originais/retrato-jornal.jpg",
+      "sha256": "650f5ec37da076360c0566897eb73e285b9142595dcd18ad8eaaf17026399b73",
+      "display": "experiencia/grafico/composicao/retrato-jornal.webp",
+      "size": [
+        1500,
+        1023
+      ],
+      "removed_bottom": 105
+    },
+    "11574": {
+      "name": "retrato-vermelho",
+      "original": "experiencia/grafico/originais/retrato-vermelho.jpg",
+      "sha256": "af5b9d953900424b0d37e59cc627b070d6975e6541b47d117cb4149198046d31",
+      "display": "experiencia/grafico/composicao/retrato-vermelho.webp",
+      "size": [
+        1480,
+        736
+      ],
+      "removed_bottom": 800
+    },
+    "12073": {
+      "name": "fragmento-grafico",
+      "original": "experiencia/grafico/originais/fragmento-grafico.png",
+      "sha256": "33866daae68d52570412fdcc603d88d5bedad5abdda3c5efe00bbbb6fa5f6f25",
+      "display": "experiencia/grafico/composicao/fragmento-grafico.webp",
+      "size": [
+        1500,
+        86
+      ],
+      "removed_bottom": 680
+    },
+    "12074": {
+      "name": "traco-vermelho",
+      "original": "experiencia/grafico/originais/traco-vermelho.png",
+      "sha256": "37384e2016c50f38972aabc65d90f64fd369693771db014d74697f1843d08a1c",
+      "display": "experiencia/grafico/composicao/traco-vermelho.webp",
+      "size": [
+        1500,
+        750
+      ],
+      "removed_bottom": 0
+    },
+    "9052": {
+      "name": "retrato-verde",
+      "original": "experiencia/grafico/originais/retrato-verde.png",
+      "sha256": "04dc61717e7b83023249d7ef005eb1f292e0327f0f6dfba6024e67d1af8b0fd1",
+      "display": "experiencia/grafico/composicao/retrato-verde.webp",
+      "size": [
+        900,
+        1600
+      ],
+      "removed_bottom": 0
+    }
+  }
+}
