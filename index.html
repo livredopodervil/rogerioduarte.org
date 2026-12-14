@@ -97,6 +97,39 @@ h1,h2,h3,p{overflow-wrap:break-word}h1,h2,h3{font-synthesis:none}img{filter:none
 .project-visual.rd-gil-card-target{min-height:0;height:220px}
 @media(max-width:640px){.rd-gil-speak{width:44px;height:44px;min-width:44px}.project-visual.rd-gil-card-target{height:200px}.rd-gil-motion{margin-bottom:20px}}
 </style>
+
+<style id="rd-apps-style">
+.rd-app-grid .project:last-child {
+  display:block;
+  grid-column:auto;
+  border-top-width:8px;
+  padding-top:0;
+}
+.rd-app-grid .project:last-child .project-body {
+  padding:24px 0 10px;
+}
+.rd-app-grid .project-visual {
+  height:auto;
+  aspect-ratio:1200/630;
+}
+.rd-app-grid .project-visual img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transition:transform .35s ease;
+}
+.rd-app-grid .project-visual:hover img,
+.rd-app-grid .project-visual:focus-visible img {
+  transform:scale(1.035);
+}
+@media(prefers-reduced-motion:reduce) {
+  .rd-app-grid .project-visual img {
+    transition:none;
+    transform:none !important;
+  }
+}
+</style>
 </head><body data-rd-home="20261206-v2">
 <a class="skip" href="#conteudo">Ir para conteúdo</a><header class="site-header"><div class="wrap header-row"><a class="brand" href="#apresentacao">Rogério Duarte<small>Medicina · Sistemas · Artes</small></a><nav id="site-nav" class="nav" aria-label="Navegação principal"><a href="#apresentacao">Apresentação</a><a href="#secoes">Seções</a><a href="https://rogerioduarte.org/laboratorio/">Laboratório 3D</a><!-- RD-SERVICOS-V1 --><a href="./servicos/">Serviços</a> <a href="#contato">Contato</a></nav><button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><span class="top-note">Página pessoal</span></div></header>
 <main id="conteudo"><section class="intro" id="apresentacao" aria-labelledby="intro-title">
@@ -158,7 +191,17 @@ h1,h2,h3,p{overflow-wrap:break-word}h1,h2,h3{font-synthesis:none}img{filter:none
 <strong>Gamebras</strong>
 <small>Simulação clínica e ambientes interativos.</small>
 </a>
-<a class="section-link" href="#sobre" data-section="sobre" style="--tile:#ee7436"><span class="thumb"><img src="./assets/retratos-pessoais/ceu.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">01</span></span><strong>Trajetória</strong><small>Medicina, sistemas e experiências acadêmicas.</small></a><a class="section-link" href="#atuacao" data-section="atuacao" style="--tile:#edbd32"><span class="thumb"><img src="./assets/retratos-pessoais/camisa-azul.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">02</span></span><strong>Atuação</strong><small>Prática clínica e desenvolvimento de sistemas.</small></a><a class="section-link" href="#projetos" data-section="projetos" style="--tile:#35a8ab"><span class="thumb"><svg viewBox="-115 -115 230 230" aria-hidden="true"><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(0.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(22.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(45.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(67.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(90.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(112.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(135.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(157.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(180.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(202.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(225.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(247.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(270.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(292.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(315.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(337.5)"/></svg><span class="tile-no" aria-hidden="true">03</span></span><strong>Projetos</strong><small>SpatialSeed, Gamebras e Estúdio SVG.</small></a><a class="section-link" href="#caderno" data-section="caderno" style="--tile:#edbd32"><span class="thumb"><svg viewBox="-115 -115 230 230" aria-hidden="true"><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(0.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(22.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(45.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(67.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(90.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(112.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(135.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(157.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(180.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(202.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(225.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(247.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(270.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(292.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(315.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(337.5)"/></svg><span class="tile-no" aria-hidden="true">04</span></span><strong>Caderno</strong><small>Textos, estudos e ferramentas por assunto.</small></a><a class="section-link" href="#interesses" data-section="interesses" style="--tile:#cf5181"><span class="thumb"><img src="./assets/retratos-pessoais/olhar.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">05</span></span><strong>Artes e ideias</strong><small>Literatura, matemática e filosofia.</small></a><a class="section-link" href="#contato" data-section="contato" style="--tile:#ee7436"><span class="thumb"><img src="./assets/retratos-pessoais/sorriso.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">06</span></span><strong>Contato</strong><small>Correspondência por e-mail.</small></a></div></div></nav> <p class="sr-only" id="section-status" aria-live="polite"></p><div class="view" data-view="rd-gamebras-destaque" style="--tone:#35a8ab" hidden><section id="rd-gamebras-destaque" class="section">
+<a class="section-link" href="#sobre" data-section="sobre" style="--tile:#ee7436"><span class="thumb"><img src="./assets/retratos-pessoais/ceu.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">01</span></span><strong>Trajetória</strong><small>Medicina, sistemas e experiências acadêmicas.</small></a><a class="section-link" href="#atuacao" data-section="atuacao" style="--tile:#edbd32"><span class="thumb"><img src="./assets/retratos-pessoais/camisa-azul.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">02</span></span><strong>Atuação</strong><small>Prática clínica e desenvolvimento de sistemas.</small></a><a class="section-link" href="#projetos" data-section="projetos" style="--tile:#35a8ab"><span class="thumb"><svg viewBox="-115 -115 230 230" aria-hidden="true"><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(0.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(22.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(45.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(67.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(90.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(112.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(135.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(157.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(180.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(202.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(225.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(247.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(270.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(292.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(315.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(337.5)"/></svg><span class="tile-no" aria-hidden="true">03</span></span><strong>Projetos</strong><small>SpatialSeed, Gamebras e Estúdio SVG.</small></a>
+<a class="section-link" href="#aplicativos"
+   data-section="aplicativos" style="--tile:#edbd32">
+  <span class="thumb">
+    <img src="./SpriteBras/thumbnail.jpg"
+         alt="" loading="lazy">
+  </span>
+  <strong>Aplicativos</strong>
+  <small>Hábitos, PixelBras e SpriteBras.</small>
+</a>
+<a class="section-link" href="#caderno" data-section="caderno" style="--tile:#edbd32"><span class="thumb"><svg viewBox="-115 -115 230 230" aria-hidden="true"><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(0.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(22.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(45.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(67.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(90.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(112.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(135.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(157.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(180.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(202.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(225.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(247.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(270.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(292.5)"/><path class="" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(315.0)"/><path class="alternate" d="M0 0 C18 -20 50 -112 105 -16 C61 -43 39 18 0 0Z" transform="rotate(337.5)"/></svg><span class="tile-no" aria-hidden="true">04</span></span><strong>Caderno</strong><small>Textos, estudos e ferramentas por assunto.</small></a><a class="section-link" href="#interesses" data-section="interesses" style="--tile:#cf5181"><span class="thumb"><img src="./assets/retratos-pessoais/olhar.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">05</span></span><strong>Artes e ideias</strong><small>Literatura, matemática e filosofia.</small></a><a class="section-link" href="#contato" data-section="contato" style="--tile:#ee7436"><span class="thumb"><img src="./assets/retratos-pessoais/sorriso.jpg" alt="" loading="lazy"><span class="tile-no" aria-hidden="true">06</span></span><strong>Contato</strong><small>Correspondência por e-mail.</small></a></div></div></nav> <p class="sr-only" id="section-status" aria-live="polite"></p><div class="view" data-view="rd-gamebras-destaque" style="--tone:#35a8ab" hidden><section id="rd-gamebras-destaque" class="section">
 <div style="max-width:1100px;margin:auto;
 padding:24px;border:1px solid currentColor;
 border-radius:12px">
@@ -282,7 +325,78 @@ entre o motor de simulação e a apresentação gráfica.</p>
       <p style="color:#c4dce4;max-width:62ch">Do roteiro aos vetores animados, à narração e à publicação. Escolha um exemplo: educação, ciência ou divulgação.</p>
       <div class="embed-launch"><button type="button" data-load-frame="https://rogerioduarte.org/projetos/estudio-svg/como-funciona/" data-title="Explicação animada do Estúdio SVG V3">Abrir demonstração</button></div><p class="embed-note">Demonstração online · abre ao tocar.</p>
       <p style="color:#c5dce3;font-size:14px"><a style="color:#b9eddf" href="https://rogerioduarte.org/projetos/estudio-svg/como-funciona/">Abrir explicação em página inteira</a></p></div>
-    </section></div><div class="view" data-view="caderno" style="--tone:#edbd32" hidden><section class="section rd-editorial-section" id="caderno" aria-labelledby="caderno-title">
+    </section></div>
+<!-- RD-APLICATIVOS-V2 -->
+<div class="view" data-view="aplicativos"
+     style="--tone:#edbd32" hidden>
+  <section id="aplicativos"
+           aria-labelledby="aplicativos-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Software e programação</div>
+          <h2 id="aplicativos-title">
+            Aplicativos e ferramentas.
+          </h2>
+        </div>
+        <p class="section-text">
+          Ferramentas interativas para criação,
+          organização e acompanhamento da rotina.
+        </p>
+      </div>
+      <div class="project-grid rd-app-grid">
+
+<article class="project">
+  <a class="project-visual" href="./habitos/">
+    <img src="./habitos/og-image.jpg" alt="Hábitos"
+         width="1200" height="630" loading="lazy">
+  </a>
+  <div class="project-body">
+    <p class="project-type">Saúde e bem-estar</p>
+    <h3>Hábitos</h3>
+    <p>Registre sua rotina, acompanhe conquistas e visualize sua evolução.</p>
+    <a class="more" href="./habitos/">
+      Abrir aplicativo ↗
+    </a>
+  </div>
+</article>
+
+<article class="project">
+  <a class="project-visual" href="./PixelBras/">
+    <img src="./PixelBras/thumbnail.jpg" alt="PixelBras"
+         width="1200" height="630" loading="lazy">
+  </a>
+  <div class="project-body">
+    <p class="project-type">Criação digital</p>
+    <h3>PixelBras</h3>
+    <p>Crie desenhos, personagens e animações em pixel art diretamente no navegador.</p>
+    <a class="more" href="./PixelBras/">
+      Abrir aplicativo ↗
+    </a>
+  </div>
+</article>
+
+<article class="project">
+  <a class="project-visual" href="./SpriteBras/">
+    <img src="./SpriteBras/thumbnail.jpg" alt="SpriteBras"
+         width="1200" height="630" loading="lazy">
+  </a>
+  <div class="project-body">
+    <p class="project-type">Animação e jogos</p>
+    <h3>SpriteBras</h3>
+    <p>Recorte, organize, alinhe e anime sprites. Exporte pranchas e animações em PNG, GIF e WebP.</p>
+    <a class="more" href="./SpriteBras/">
+      Abrir aplicativo ↗
+    </a>
+  </div>
+</article>
+
+      </div>
+    </div>
+  </section>
+</div>
+<!-- /RD-APLICATIVOS-V2 -->
+<div class="view" data-view="caderno" style="--tone:#edbd32" hidden><section class="section rd-editorial-section" id="caderno" aria-labelledby="caderno-title">
       <div class="wrap">
         <div class="kicker">Caderno de estudos</div>
         <div class="section-head"><h2 id="caderno-title">Caderno<br>de estudos.</h2><p class="section-text">Textos completos, exemplos, limites e ligações entre saúde, computação e ciência. O acervo pode ser explorado por lista ou no laboratório tridimensional.</p></div>

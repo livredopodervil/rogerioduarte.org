@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SpriteBras — Fatiador e animador de sprites</title>
+<style>
+  :root {
+    --bg: #121518;
+    --panel: #1b2026;
+    --border: #2e3640;
+    --accent: #d49b35;
+    --accent-hover: #eab148;
+    --text: #e2e6ea;
+    --muted: #8a94a0;
+    --cut-x: #ff4d4d;
+    --cut-y: #38bdf8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  }
+
+  /* Barra Superior Principal */
+  .top-header {
+    background: var(--panel); padding: 8px 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; z-index: 10;
+  }
+  .header-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+
+  /* Abas para Mobile */
+  .mobile-tabs {
+    display: none; background: #161a1f; border-bottom: 1px solid var(--border);
+  }
+  .mobile-tabs button {
+    flex: 1; padding: 10px; background: transparent; border: none; color: var(--muted);
+    font-weight: 600; font-size: 13px; border-bottom: 2px solid transparent; cursor: pointer;
+  }
+  .mobile-tabs button.active {
+    color: var(--accent); border-bottom-color: var(--accent); background: rgba(212, 155, 53, 0.08);
+  }
+
+  /* Layout Desktop vs Mobile */
+  .main-layout {
+    flex: 1; display: grid; grid-template-columns: 1fr 370px; overflow: hidden;
+  }
+  @media (max-width: 900px) {
+    .mobile-tabs { display: flex; }
+    .main-layout { display: block; position: relative; }
+    .workspace, .sidebar {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+    }
+    .panel-hidden { display: none !important; }
+  }
+
+  .btn, label.btn {
+    background: #28303a; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 5px; position: relative; overflow: hidden; user-select: none;
+  }
+  .btn:hover { background: #343e4b; }
+  .btn.primary { background: var(--accent); color: #111; font-weight: 600; border-color: var(--accent); }
+  .btn.active-mode { background: #2563eb; border-color: #60a5fa; color: #fff; font-weight: 600; }
+
+  input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
+  }
+  input[type="number"] {
+    width: 46px; background: #121518; color: var(--text); border: 1px solid var(--border);
+    padding: 4px; border-radius: 4px; text-align: center; font-size: 12px;
+  }
+
+  /* Área Esquerda: Viewport Interativo com Pan & Zoom */
+  .workspace {
+    display: flex; flex-direction: column; border-right: 1px solid var(--border); overflow: hidden;
+  }
+  .sub-toolbar {
+    background: #171b20; padding: 6px 10px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; font-size: 12px;
+  }
+  .canvas-viewport {
+    flex: 1; position: relative; overflow: hidden; touch-action: none;
+    background-color: #0e1013;
+    background-image: radial-gradient(#242a32 1px, transparent 1px); background-size: 16px 16px;
+  }
+  #sheetCanvas {
+    display: block; width: 100%; height: 100%; touch-action: none;
+  }
+  #emptyHint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 14px; pointer-events: none; text-align: center; padding: 20px;
+  }
+  .floating-zoom {
+    position: absolute; bottom: 12px; right: 12px; display: flex; gap: 6px;
+    background: rgba(27, 32, 38, 0.92); padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .floating-zoom button {
+    width: 34px; height: 34px; background: #28303a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer;
+  }
+  .status-pill {
+    position: absolute; top: 10px; left: 10px; background: rgba(18, 21, 24, 0.85);
+    border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* Área Direita: Preview & Reposicionamento */
+  .sidebar {
+    background: var(--panel); display: flex; flex-direction: column; overflow-y: auto; padding: 12px; gap: 12px;
+  }
+  h2 { margin: 0 0 8px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+  .card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+  }
+  /* Preview e Nudge lado a lado no mobile para nunca sumir da tela */
+  .preview-align-row {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center;
+  }
+  #animCanvas {
+    background-image:
+      linear-gradient(45deg, #1d2228 25%, transparent 25%),
+      linear-gradient(-45deg, #1d2228 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1d2228 75%),
+      linear-gradient(-45deg, transparent 75%, #1d2228 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    border: 1px solid var(--border); border-radius: 4px; touch-action: none; cursor: grab;
+  }
+  #animCanvas:active { cursor: grabbing; }
+  .controls-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px;
+  }
+  .control-item { display: flex; flex-direction: column; gap: 4px; }
+  select, input[type="range"] {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 5px; border-radius: 4px;
+  }
+  .nudge-pad {
+    display: grid; grid-template-columns: repeat(3, 38px); gap: 5px; justify-content: center;
+  }
+  .nudge-pad button {
+    height: 36px; background: #28303a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; cursor: pointer; font-size: 14px;
+  }
+  .nudge-pad button:active { background: var(--accent); color: #111; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin: 0 0 8px 0; }
+
+  .sidebar{min-width:0}.main-layout{min-height:0;grid-template-columns:minmax(0,1fr) 370px}
+  .sequence{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:5px 0;touch-action:pan-x}
+  .framecard{flex:0 0 70px;background:#28303a;color:var(--text);border:2px solid transparent;border-radius:6px;padding:4px;cursor:pointer}
+  .framecard.active{border-color:var(--accent)}.framecard canvas{width:58px;height:58px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+  .framecard span{display:block;font-size:11px;text-align:center}.btn{min-height:36px}.tools{display:flex;flex-wrap:wrap;gap:6px}.rectfields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.rectfields label{font-size:11px}.rectfields input{width:100%;min-width:0}.hint{overflow-wrap:anywhere}#animCanvas{max-width:100%;height:auto;image-rendering:pixelated}details summary{cursor:pointer;color:var(--accent);font-size:13px;padding:6px 0}.exportgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.exportgrid button{justify-content:center}.top-header{flex-shrink:0}
+</style>
+
+<meta name="description" content="Recorte, organize, alinhe e anime sprites. Exporte pranchas e animações em PNG, GIF e WebP.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="SpriteBras — Fatiador e animador de sprites">
+<meta property="og:description" content="Recorte, organize, alinhe e anime sprites. Exporte pranchas e animações em PNG, GIF e WebP.">
+<meta property="og:url" content="https://rogerioduarte.org/SpriteBras/">
+<meta property="og:image" content="https://rogerioduarte.org/SpriteBras/thumbnail.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SpriteBras">
+<meta name="twitter:description" content="Recorte, organize, alinhe e anime sprites. Exporte pranchas e animações em PNG, GIF e WebP.">
+<meta name="twitter:image" content="https://rogerioduarte.org/SpriteBras/thumbnail.jpg">
+</head>
+<body>
+
+<div class="top-header">
+  <div class="header-group">
+    <label class="btn primary">
+      📁 Abrir Prancha
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/*">
+    </label>
+    <span>Cols: <input type="number" id="colsInput" value="4" min="1" max="32"></span>
+    <span>Lins: <input type="number" id="rowsInput" value="8" min="1" max="32"></span>
+  </div>
+  <div class="header-group">
+    <button class="btn" id="autoDetectBtn">Auto-Enquadrar</button>
+    <button class="btn" id="resetGridBtn">Redistribuir</button>
+  </div>
+</div>
+
+<div class="mobile-tabs">
+  <button id="tabSliceBtn" class="active" onclick="switchMobileTab('slice')">✂️ 1. Cortar Prancha</button>
+  <button id="tabAnimBtn" onclick="switchMobileTab('anim')">🎬 2. Animar & Alinhar</button>
+</div>
+
+<div class="main-layout">
+  <!-- ÁREA 1: EDITOR DE GRADE COM PAN & ZOOM -->
+  <div class="workspace" id="workspacePanel">
+    <div class="sub-toolbar">
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn active-mode" id="modeEditBtn" onclick="setToolMode('edit')">✂️ Ajustar Linhas</button>
+        <button class="btn" id="modePanBtn" onclick="setToolMode('pan')">✋ Só Mover Tela</button>
+      </div>
+      <button class="btn" id="modeRectBtn" onclick="setToolMode('rect')">▧ Recorte livre</button><span style="color:var(--muted); font-size:11px;">Pinça: zoom/pan</span>
+    </div>
+
+    <div class="canvas-viewport" id="canvasViewport">
+      <div id="emptyHint">Toque em <b>📁 Abrir Prancha</b> para carregar sua imagem</div>
+      <canvas id="sheetCanvas"></canvas>
+      <div class="status-pill" id="zoomLabel">Zoom: 100%</div>
+      <div class="floating-zoom">
+        <button onclick="zoomBy(1.25)" title="Aumentar Zoom">+</button>
+        <button onclick="zoomBy(0.8)" title="Diminuir Zoom">−</button>
+        <button onclick="fitView()" title="Ajustar à Tela">⊡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA 2: PREVIEW & ALINHAMENTO -->
+  <div class="sidebar panel-hidden" id="sidebarPanel">
+    <div class="card">
+      <h2>1. Preview & Alinhamento do Frame (<span id="currentFrameLabel">1</span>)</h2>
+      <div class="preview-align-row">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+          <canvas id="animCanvas" width="180" height="180"></canvas>
+          <div style="display:flex; gap:6px;">
+            <button class="btn primary" id="playPauseBtn">▶ Play</button>
+            <button class="btn" id="prevFrameBtn">◀</button>
+            <button class="btn" id="nextFrameBtn">▶</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+          <div class="nudge-pad">
+            <div></div>
+            <button onclick="nudge(0, -1)">▲</button>
+            <div></div>
+            <button onclick="nudge(-1, 0)">◀</button>
+            <button onclick="resetOffset()" title="Zerar Offset">●</button>
+            <button onclick="nudge(1, 0)">▶</button>
+            <div></div>
+            <button onclick="nudge(0, 1)">▼</button>
+            <div></div>
+          </div>
+          <div style="font-size:11px; color:var(--accent);" id="offsetDisplay">X: 0px | Y: 0px</div>
+          <span style="font-size:10px; color:var(--muted); text-align:center; max-width:130px;">Arraste o boneco no quadro ou use as setas</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Direção & Ritmo</h2>
+      <div class="controls-grid">
+        <div class="control-item">
+          <label>Linha de origem:</label>
+          <select id="rowSelect"></select>
+        </div>
+        <div class="control-item">
+          <label>FPS: <span id="fpsVal">6</span></label>
+          <input type="range" id="fpsRange" min="1" max="24" value="6">
+        </div>
+        <div class="control-item">
+          <label>Escala Preview: <span id="scaleVal">1.5x</span></label>
+          <input type="range" id="scaleRange" min="0.5" max="4" step="0.25" value="1.5">
+        </div>
+        <div class="control-item" style="justify-content:center;">
+          <label><input type="checkbox" id="onionSkinCheck" checked> Papel Vegetal</label>
+          <label><input type="checkbox" id="crosshairCheck" checked> Eixo Central</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Sequência de animação</h2>
+      <p class="hint">Adicione quadros de qualquer linha ou desenhe recortes livres na prancha. Toque numa miniatura para selecionar; use as setas para reordenar.</p>
+      <div class="tools"><button class="btn" id="addCell">+ Célula atual</button><button class="btn" id="addRow">+ Linha</button><button class="btn" id="addAll">+ Prancha</button><button class="btn" id="clearSeq">Limpar</button></div>
+      <div id="sequence" class="sequence"></div><div class="tools"><button class="btn" id="moveLeft">← Mover</button><button class="btn" id="moveRight">Mover →</button><button class="btn" id="duplicate">Duplicar</button><button class="btn" id="remove">Excluir</button></div>
+      <details><summary>Editar recorte selecionado</summary><div class="rectfields"><label>X<input type="number" id="rx"></label><label>Y<input type="number" id="ry"></label><label>Largura<input type="number" id="rw" min="1"></label><label>Altura<input type="number" id="rh" min="1"></label></div><button class="btn" id="applyRect">Aplicar recorte</button></details>
+      <details><summary>Automação de recortes e alinhamento</summary>
+<p class="hint">Detecta faixas e colunas separadas por fundo. Revise os recortes antes de exportar.</p>
+<div class="tools"><button class="btn" id="detectSprites">Detectar sprites</button><button class="btn" id="alignBottom">Pela base</button><button class="btn" id="alignCenter">Centro</button><button class="btn" id="alignTop">Pelo topo</button></div>
+<p class="hint">Fundo: escolha a cor ou use o conta-gotas na prancha. A remoção é reversível.</p>
+<div class="tools"><input type="color" id="bgColor" value="#ffffff" aria-label="Cor do fundo"><button class="btn" id="pickBg">Conta-gotas</button><label>Tolerância <input type="range" id="bgTol" min="0" max="120" value="25"></label><button class="btn" id="removeBg">Remover fundo</button><button class="btn" id="restoreBg">Restaurar fundo</button></div>
+<label class="btn">Importar GIF/WebP animado<input type="file" id="animatedInput" accept="image/gif,image/webp"></label><p class="hint">Importa os quadros em ordem; a reprodução usa FPS uniforme. Requer ImageDecoder no navegador.</p><p id="autoStatus" class="hint" role="status"></p></details><p id="seqStatus" class="hint" role="status"></p></div><div class="card"><h2>4. Exportar</h2>
+      <p class="hint">Exporta a sequência na ordem escolhida, com alinhamento e dimensões comuns. Sem sequência, usa a linha atual para animação e toda a prancha para atlas.</p>
+      <label>Colunas do atlas <input type="number" id="exportCols" value="4" min="1" max="128"></label>
+      <div class="exportgrid"><button class="btn primary" id="exportBtn">Prancha PNG</button><button class="btn" id="exportWebp">Prancha WebP</button><button class="btn" id="exportGif">GIF animado</button><button class="btn" id="exportAnimWebp">WebP animado</button></div><p class="hint">GIF: até 256 cores; este codificador reduz a paleta e converte a transparência em opaca ou transparente. Prefira WebP animado para transparência parcial.</p><p id="exportStatus" class="hint" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const viewport = document.getElementById('canvasViewport');
+const sheetCanvas = document.getElementById('sheetCanvas');
+const sCtx = sheetCanvas.getContext('2d');
+const animCanvas = document.getElementById('animCanvas');
+const aCtx = animCanvas.getContext('2d');
+const fileInput = document.getElementById('fileInput');
+const emptyHint = document.getElementById('emptyHint');
+
+let img = new Image();
+let imgLoaded = false;
+let currentObjectURL = null;
+
+// Câmera do Viewport (Pan & Zoom)
+let viewScale = 1;
+let viewX = 0;
+let viewY = 0;
+let toolMode = 'edit'; // 'edit' | 'pan'
+
+// Coordenadas da grade em pixels reais da imagem
+let vLines = [];
+let hLines = [];
+let offsets = {};
+
+let sequence = [], seqIndex = 0, freeRect = null, rectPointer = null;
+let activeRow = 0;
+let activeCol = 0;
+let isPlaying = false;
+let lastTick = 0;
+
+// Alternância de abas no celular
+function switchMobileTab(tab) {
+  const ws = document.getElementById('workspacePanel');
+  const sb = document.getElementById('sidebarPanel');
+  const btnSlice = document.getElementById('tabSliceBtn');
+  const btnAnim = document.getElementById('tabAnimBtn');
+
+  if (tab === 'slice') {
+    ws.classList.remove('panel-hidden');
+    sb.classList.add('panel-hidden');
+    btnSlice.classList.add('active');
+    btnAnim.classList.remove('active');
+    resizeViewportCanvas();
+  } else {
+    ws.classList.add('panel-hidden');
+    sb.classList.remove('panel-hidden');
+    btnSlice.classList.remove('active');
+    btnAnim.classList.add('active');
+  }
+}
+
+function setToolMode(mode) {
+  toolMode = mode;
+  document.getElementById('modeRectBtn').classList.toggle('active-mode', mode === 'rect');
+  document.getElementById('modeEditBtn').classList.toggle('active-mode', mode === 'edit');
+  document.getElementById('modePanBtn').classList.toggle('active-mode', mode === 'pan');
+}
+
+function resizeViewportCanvas() {
+  const rect = viewport.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    sheetCanvas.width = Math.round(rect.width);
+    sheetCanvas.height = Math.round(rect.height);
+    drawSheet();
+  }
+}
+window.addEventListener('resize', resizeViewportCanvas);
+
+// Importação de imagem
+fileInput.addEventListener('click', () => { fileInput.value = ''; });
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file || exporting) return;
+
+  emptyHint.style.display = 'flex';
+  emptyHint.textContent = `Carregando "${file.name}"...`;
+
+  if (currentObjectURL) URL.revokeObjectURL(currentObjectURL);
+  currentObjectURL = URL.createObjectURL(file);
+
+  const nextImg = new Image();
+  nextImg.onload = () => {
+    img = nextImg; originalSource = nextImg;
+    imgLoaded = true;
+    offsets = {}; sequence = []; seqIndex = 0; freeRect = null; renderSequence(); stopPlay();
+    emptyHint.style.display = 'none';
+    switchMobileTab('slice');
+    resizeViewportCanvas();
+    fitView();
+    initGrid();
+  };
+  nextImg.onerror = () => {
+    emptyHint.style.display = 'flex';
+    emptyHint.textContent = 'Erro ao ler imagem. Use PNG, JPG ou WebP.';
+  };
+  nextImg.src = currentObjectURL;
+});
+
+function fitView() {
+  if (!imgLoaded) return;
+  const pad = 24;
+  const vw = sheetCanvas.width - pad * 2;
+  const vh = sheetCanvas.height - pad * 2;
+  viewScale = Math.min(vw / img.width, vh / img.height);
+  viewScale = Math.max(0.05, Math.min(4, viewScale));
+  viewX = Math.round((sheetCanvas.width - img.width * viewScale) / 2);
+  viewY = Math.round((sheetCanvas.height - img.height * viewScale) / 2);
+  updateZoomLabel();
+  drawSheet();
+}
+
+function zoomBy(factor, centerX, centerY) {
+  if (!imgLoaded) return;
+  const cx = centerX !== undefined ? centerX : sheetCanvas.width / 2;
+  const cy = centerY !== undefined ? centerY : sheetCanvas.height / 2;
+  const newScale = Math.max(0.08, Math.min(8, viewScale * factor));
+  const ratio = newScale / viewScale;
+  viewX = cx - (cx - viewX) * ratio;
+  viewY = cy - (cy - viewY) * ratio;
+  viewScale = newScale;
+  updateZoomLabel();
+  drawSheet();
+}
+
+function updateZoomLabel() {
+  document.getElementById('zoomLabel').textContent = `Zoom: ${Math.round(viewScale * 100)}%`;
+}
+
+function initGrid() {
+  if (!imgLoaded) return;
+  const cols = Math.max(1, Math.min(32,img.width,parseInt(document.getElementById('colsInput').value)||4));
+  const rows = Math.max(1, Math.min(32,img.height,parseInt(document.getElementById('rowsInput').value)||8));
+  vLines = Array.from({length: cols + 1}, (_, i) => Math.round((img.width / cols) * i));
+  hLines = Array.from({length: rows + 1}, (_, j) => Math.round((img.height / rows) * j));
+  activeRow = 0;
+  activeCol = 0;
+  offsets = {};
+  updateRowSelector();
+  updateOffsetUI();
+  drawSheet();
+}
+
+document.getElementById('autoDetectBtn').addEventListener('click', () => {
+  if (!imgLoaded) return;
+  const temp = document.createElement('canvas');
+  temp.width = img.width; temp.height = img.height;
+  const tCtx = temp.getContext('2d');
+  tCtx.drawImage(img, 0, 0);
+  const data = tCtx.getImageData(0, 0, img.width, img.height).data;
+
+  const bgR = data[(2 * img.width + 2) * 4];
+  const bgG = data[(2 * img.width + 2) * 4 + 1];
+  const bgB = data[(2 * img.width + 2) * 4 + 2];
+
+  const isDiff = (x, y) => {
+    const idx = (y * img.width + x) * 4;
+    return Math.abs(data[idx] - bgR) + Math.abs(data[idx+1] - bgG) + Math.abs(data[idx+2] - bgB) > 45;
+  };
+
+  let top = Math.floor(img.height * 0.13);
+  let bottom = img.height - 10;
+  let left = Math.floor(img.width * 0.16);
+  let right = img.width - 10;
+
+  for (let y = top; y < img.height; y++) {
+    let count = 0;
+    for (let x = left; x < right; x += 4) if (isDiff(x, y)) count++;
+    if (count > 10) { top = Math.max(0, y - 4); break; }
+  }
+  for (let y = img.height - 1; y > top; y--) {
+    let count = 0;
+    for (let x = left; x < right; x += 4) if (isDiff(x, y)) count++;
+    if (count > 10) { bottom = Math.min(img.height, y + 4); break; }
+  }
+
+  const cols = vLines.length - 1;
+  const rows = hLines.length - 1;
+  vLines = Array.from({length: cols + 1}, (_, i) => Math.round(left + ((right - left) / cols) * i));
+  hLines = Array.from({length: rows + 1}, (_, j) => Math.round(top + ((bottom - top) / rows) * j));
+  drawSheet();
+});
+
+document.getElementById('resetGridBtn').addEventListener('click', initGrid);
+document.getElementById('colsInput').addEventListener('change', initGrid);
+document.getElementById('rowsInput').addEventListener('change', initGrid);
+
+function updateRowSelector() {
+  const sel = document.getElementById('rowSelect');
+  const rows = hLines.length - 1;
+  const defaultNames = ['Linha 1 (SE)', 'Linha 2 (S)', 'Linha 3 (SW)', 'Linha 4 (W)', 'Linha 5 (NW)', 'Linha 6 (N)', 'Linha 7 (NE)', 'Linha 8 (E)'];
+  sel.innerHTML = '';
+  for (let r = 0; r < rows; r++) {
+    const opt = document.createElement('option');
+    opt.value = r;
+    opt.textContent = defaultNames[r] || `Linha ${r + 1}`;
+    sel.appendChild(opt);
+  }
+  sel.value = activeRow;
+}
+
+document.getElementById('rowSelect').addEventListener('change', (e) => {
+  activeRow = parseInt(e.target.value);
+  updateOffsetUI();
+  drawSheet();
+});
+
+// Renderização do Viewport (Imagem + Linhas de Corte + Alças de Toque)
+let draggingLine = null;
+
+function drawSheet() {
+  sCtx.clearRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+  if (!imgLoaded) return;
+
+  sCtx.save();
+  sCtx.translate(viewX, viewY);
+  sCtx.scale(viewScale, viewScale);
+
+  sCtx.imageSmoothingEnabled = viewScale < 1.5;
+  sCtx.drawImage(img, 0, 0);
+
+  // Célula ativa destacada
+  if (vLines[activeCol] !== undefined && hLines[activeRow] !== undefined) {
+    const x1 = vLines[activeCol], x2 = vLines[activeCol + 1];
+    const y1 = hLines[activeRow], y2 = hLines[activeRow + 1];
+    sCtx.fillStyle = 'rgba(212, 155, 53, 0.22)';
+    sCtx.fillRect(x1, y1, x2 - x1, y2 - y1);
+  }
+
+  const invScale = 1 / viewScale;
+  const topY = hLines[0] ?? 0;
+  const botY = hLines[hLines.length - 1] ?? img.height;
+  const leftX = vLines[0] ?? 0;
+  const rightX = vLines[vLines.length - 1] ?? img.width;
+
+  // Linhas Verticais (Vermelho) + Alça superior
+  vLines.forEach((vx, idx) => {
+    const isDrag = draggingLine?.type === 'v' && draggingLine.index === idx;
+    sCtx.beginPath();
+    sCtx.strokeStyle = isDrag ? '#ffffff' : '#ff4d4d';
+    sCtx.lineWidth = ((idx === 0 || idx === vLines.length - 1) ? 2.5 : 1.5) * invScale;
+    sCtx.moveTo(vx, 0);
+    sCtx.lineTo(vx, img.height);
+    sCtx.stroke();
+
+    // Alça circular no topo para facilitar pegar com o dedo
+    sCtx.beginPath();
+    sCtx.fillStyle = isDrag ? '#ffffff' : '#ff4d4d';
+    sCtx.arc(vx, Math.max(8 * invScale, topY - 10 * invScale), 6 * invScale, 0, Math.PI * 2);
+    sCtx.fill();
+  });
+
+  // Linhas Horizontais (Azul) + Alça esquerda
+  hLines.forEach((hy, idx) => {
+    const isDrag = draggingLine?.type === 'h' && draggingLine.index === idx;
+    sCtx.beginPath();
+    sCtx.strokeStyle = isDrag ? '#ffffff' : '#38bdf8';
+    sCtx.lineWidth = ((idx === 0 || idx === hLines.length - 1) ? 2.5 : 1.5) * invScale;
+    sCtx.moveTo(0, hy);
+    sCtx.lineTo(img.width, hy);
+    sCtx.stroke();
+
+    // Alça circular à esquerda
+    sCtx.beginPath();
+    sCtx.fillStyle = isDrag ? '#ffffff' : '#38bdf8';
+    sCtx.arc(Math.max(8 * invScale, leftX - 10 * invScale), hy, 6 * invScale, 0, Math.PI * 2);
+    sCtx.fill();
+  });
+
+  const overlay = freeRect || (sequence.length ? sequence[seqIndex] : null);
+  if (overlay) { sCtx.strokeStyle='#f5d76e';sCtx.lineWidth=2*invScale;sCtx.strokeRect(overlay.x,overlay.y,overlay.w,overlay.h); }
+  sCtx.restore();
+}
+
+// Sistema Multi-Touch (Pinch Zoom + Pan com 2 dedos + Arraste de Linha ou Pan com 1 dedo)
+const activePointers = new Map();
+let lastPinchDist = null;
+let lastPanCenter = null;
+let pointerDownPos = null;
+let didMovePointer = false;
+
+function screenToImage(clientX, clientY) {
+  const rect = sheetCanvas.getBoundingClientRect();
+  const sx = clientX - rect.left;
+  const sy = clientY - rect.top;
+  return {
+    sx, sy,
+    ix: (sx - viewX) / viewScale,
+    iy: (sy - viewY) / viewScale
+  };
+}
+
+sheetCanvas.addEventListener('pointerdown', (e) => {
+  if (!imgLoaded) return;
+  sheetCanvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePointers.size === 2) {
+    // Inicia gesto de pinça/pan com 2 dedos e cancela qualquer arraste de linha
+    draggingLine = null; rectPointer = null; freeRect = null; didMovePointer = true;
+    const pts = Array.from(activePointers.values());
+    lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const rect = sheetCanvas.getBoundingClientRect();
+    lastPanCenter = {
+      x: (pts[0].x + pts[1].x) / 2 - rect.left,
+      y: (pts[0].y + pts[1].y) / 2 - rect.top
+    };
+    return;
+  }
+
+  const pos = screenToImage(e.clientX, e.clientY);
+  pointerDownPos = { x: pos.sx, y: pos.sy };
+  didMovePointer = false;
+
+  if(toolMode==='rect'){stopPlay();rectPointer={id:e.pointerId,x:pos.ix,y:pos.iy};freeRect=null;return;}
+  // Só tenta capturar linha se estiver no modo 'edit' e tocar bem próximo (14px na tela)
+  if (toolMode === 'edit') {
+    const hitRadiusImg = 14 / viewScale;
+    let bestLine = null;
+    let bestDist = hitRadiusImg;
+
+    for (let i = 0; i < vLines.length; i++) {
+      const d = Math.abs(vLines[i] - pos.ix);
+      if (d < bestDist) { bestDist = d; bestLine = { type: 'v', index: i }; }
+    }
+    for (let j = 0; j < hLines.length; j++) {
+      const d = Math.abs(hLines[j] - pos.iy);
+      if (d < bestDist) { bestDist = d; bestLine = { type: 'h', index: j }; }
+    }
+    if (bestLine) {
+      draggingLine = bestLine;
+      drawSheet();
+      return;
+    }
+  }
+
+  // Caso contrário, inicia Pan da tela com 1 dedo/mouse
+  lastPanCenter = { x: pos.sx, y: pos.sy };
+});
+
+sheetCanvas.addEventListener('pointermove', (e) => {
+  if (!imgLoaded || !activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  // Gesto de 2 dedos: Pinch Zoom + Pan simultâneo
+  if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const rect = sheetCanvas.getBoundingClientRect();
+    const center = {
+      x: (pts[0].x + pts[1].x) / 2 - rect.left,
+      y: (pts[0].y + pts[1].y) / 2 - rect.top
+    };
+
+    if (lastPanCenter) {
+      viewX += center.x - lastPanCenter.x;
+      viewY += center.y - lastPanCenter.y;
+    }
+    if (lastPinchDist && lastPinchDist > 10) {
+      zoomBy(dist / lastPinchDist, center.x, center.y);
+    }
+    lastPinchDist = dist;
+    lastPanCenter = center;
+    drawSheet();
+    return;
+  }
+
+  const pos = screenToImage(e.clientX, e.clientY);
+  if (pointerDownPos && Math.hypot(pos.sx - pointerDownPos.x, pos.sy - pointerDownPos.y) > 5) {
+    didMovePointer = true;
+  }
+
+  if(rectPointer && rectPointer.id===e.pointerId){freeRect=boundedRect(rectPointer.x,rectPointer.y,pos.ix-rectPointer.x,pos.iy-rectPointer.y);drawSheet();return;}
+  if (draggingLine) {
+    if (draggingLine.type === 'v') {
+      const min = draggingLine.index > 0 ? vLines[draggingLine.index - 1] + 4 : 0;
+      const max = draggingLine.index < vLines.length - 1 ? vLines[draggingLine.index + 1] - 4 : img.width;
+      vLines[draggingLine.index] = Math.round(Math.max(min, Math.min(max, pos.ix)));
+    } else {
+      const min = draggingLine.index > 0 ? hLines[draggingLine.index - 1] + 4 : 0;
+      const max = draggingLine.index < hLines.length - 1 ? hLines[draggingLine.index + 1] - 4 : img.height;
+      hLines[draggingLine.index] = Math.round(Math.max(min, Math.min(max, pos.iy)));
+    }
+    drawSheet();
+  } else if (lastPanCenter) {
+    viewX += pos.sx - lastPanCenter.x;
+    viewY += pos.sy - lastPanCenter.y;
+    lastPanCenter = { x: pos.sx, y: pos.sy };
+    drawSheet();
+  }
+});
+
+sheetCanvas.addEventListener('pointerup', (e) => {
+  activePointers.delete(e.pointerId);
+  if(rectPointer && rectPointer.id===e.pointerId){rectPointer=null;if(freeRect){appendFrames([freeRect]);freeRect=null;}drawSheet();return;}
+  if (activePointers.size < 2) {
+    lastPinchDist = null;
+  }
+
+  // Se foi um toque rápido (sem arrastar) dentro de uma célula, seleciona o quadro
+  if (!draggingLine && !didMovePointer && imgLoaded) {
+    const pos = screenToImage(e.clientX, e.clientY);
+    for (let r = 0; r < hLines.length - 1; r++) {
+      if (pos.iy >= hLines[r] && pos.iy <= hLines[r + 1]) {
+        for (let c = 0; c < vLines.length - 1; c++) {
+          if (pos.ix >= vLines[c] && pos.ix <= vLines[c + 1]) {
+            activeRow = r;
+            activeCol = c;
+            document.getElementById('rowSelect').value = r;
+            updateOffsetUI();
+            drawSheet();
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  draggingLine = null;
+  lastPanCenter = null;
+  drawSheet();
+});
+
+sheetCanvas.addEventListener('pointercancel', (e) => {
+  activePointers.delete(e.pointerId);
+  draggingLine = null; rectPointer=null;freeRect=null;
+  lastPinchDist = null;
+  lastPanCenter = null;
+});
+
+// Zoom com roda do mouse
+sheetCanvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = sheetCanvas.getBoundingClientRect();
+  zoomBy(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - rect.left, e.clientY - rect.top);
+}, { passive: false });
+
+// Controles de Reposicionamento (Offset) + Arrastar direto no Preview
+function getOffset(r, c) {
+  if(sequence.length) return sequence[seqIndex].off;
+  const key = `${r}_${c}`;
+  if (!offsets[key]) offsets[key] = { x: 0, y: 0 };
+  return offsets[key];
+}
+
+function nudge(dx, dy) {
+  const off = getOffset(activeRow, activeCol);
+  off.x += dx;
+  off.y += dy;
+  updateOffsetUI();
+}
+
+function resetOffset() {
+  const off=getOffset(activeRow,activeCol);off.x=0;off.y=0;
+  updateOffsetUI();
+}
+
+function updateOffsetUI() {
+  const off = getOffset(activeRow, activeCol);
+  document.getElementById('currentFrameLabel').textContent = sequence.length?`${seqIndex+1}/${sequence.length}`:`${activeCol + 1}/${Math.max(1, vLines.length - 1)}`;
+  document.getElementById('offsetDisplay').textContent = `X: ${off.x}px | Y: ${off.y}px`;
+}
+
+// Arrastar o sprite diretamente no animCanvas para alinhar
+let draggingSprite = null;
+animCanvas.addEventListener('pointerdown', (e) => {
+  if (!imgLoaded) return;
+  stopPlay();
+  animCanvas.setPointerCapture(e.pointerId);
+  const off = getOffset(activeRow, activeCol);
+  draggingSprite = { startX: e.clientX, startY: e.clientY, origX: off.x, origY: off.y };
+});
+animCanvas.addEventListener('pointermove', (e) => {
+  if (!draggingSprite) return;
+  const scale = parseFloat(document.getElementById('scaleRange').value) || 1.5;
+  const off = getOffset(activeRow, activeCol);
+  off.x = Math.round(draggingSprite.origX + (e.clientX - draggingSprite.startX) / scale);
+  off.y = Math.round(draggingSprite.origY + (e.clientY - draggingSprite.startY) / scale);
+  updateOffsetUI();
+});
+animCanvas.addEventListener('pointerup', () => { draggingSprite = null; });
+animCanvas.addEventListener('pointercancel', () => { draggingSprite = null; });
+
+// Atalhos de teclado
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    togglePlay();
+  } else if (!isPlaying && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    const step = e.shiftKey ? 5 : 1;
+    if (e.key === 'ArrowUp') nudge(0, -step);
+    if (e.key === 'ArrowDown') nudge(0, step);
+    if (e.key === 'ArrowLeft') nudge(-step, 0);
+    if (e.key === 'ArrowRight') nudge(step, 0);
+  }
+});
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  document.getElementById('playPauseBtn').textContent = isPlaying ? '⏸ Pausar' : '▶ Play';
+}
+
+document.getElementById('playPauseBtn').addEventListener('click', togglePlay);
+document.getElementById('prevFrameBtn').addEventListener('click', () => {
+  isPlaying = false;
+  document.getElementById('playPauseBtn').textContent = '▶ Play';
+  stepFrame(-1);
+  updateOffsetUI();
+  drawSheet();
+});
+document.getElementById('nextFrameBtn').addEventListener('click', () => {
+  isPlaying = false;
+  document.getElementById('playPauseBtn').textContent = '▶ Play';
+  stepFrame(1);
+  updateOffsetUI();
+  drawSheet();
+});
+
+document.getElementById('fpsRange').addEventListener('input', (e) => {
+  document.getElementById('fpsVal').textContent = e.target.value;
+});
+document.getElementById('scaleRange').addEventListener('input', (e) => {
+  document.getElementById('scaleVal').textContent = e.target.value + 'x';
+});
+
+function renderLoop(timestamp) {
+  const fps = parseInt(document.getElementById('fpsRange').value) || 6;
+  const interval = 1000 / fps;
+
+  if (imgLoaded && isPlaying && timestamp - lastTick >= interval) {
+    lastTick = timestamp;
+    stepFrame(1);
+    updateOffsetUI();
+    if (!document.getElementById('workspacePanel').classList.contains('panel-hidden')) {
+      drawSheet();
+    }
+  }
+
+  aCtx.clearRect(0, 0, animCanvas.width, animCanvas.height);
+
+  if (imgLoaded && vLines.length > 1 && hLines.length > 1) {
+    const scale = parseFloat(document.getElementById('scaleRange').value) || 1.5;
+    const cx = animCanvas.width / 2;
+    const cy = animCanvas.height / 2;
+
+    if (document.getElementById('onionSkinCheck').checked && (sequence.length?seqIndex>0:activeCol!==0)) {
+      aCtx.save();
+      aCtx.globalAlpha = 0.25;
+      if(sequence.length) drawFrame(aCtx,sequence[seqIndex-1],cx,cy,scale); else drawCell(activeRow, 0, cx, cy, scale);
+      aCtx.restore();
+    }
+
+    if(sequence.length) drawFrame(aCtx,sequence[seqIndex],cx,cy,scale); else drawCell(activeRow, activeCol, cx, cy, scale);
+  }
+
+  if (document.getElementById('crosshairCheck').checked) {
+    aCtx.strokeStyle = 'rgba(212, 155, 53, 0.55)';
+    aCtx.lineWidth = 1;
+    aCtx.beginPath();
+    aCtx.moveTo(animCanvas.width / 2, 0); aCtx.lineTo(animCanvas.width / 2, animCanvas.height);
+    aCtx.moveTo(0, animCanvas.height / 2); aCtx.lineTo(animCanvas.width, animCanvas.height / 2);
+    aCtx.stroke();
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+function drawCell(r, c, centerX, centerY, scale) {
+  const sx = vLines[c];
+  const sy = hLines[r];
+  const sw = vLines[c + 1] - sx;
+  const sh = hLines[r + 1] - sy;
+  if (sw <= 0 || sh <= 0) return;
+
+  const off = getOffset(r, c);
+  const dw = sw * scale;
+  const dh = sh * scale;
+
+  aCtx.imageSmoothingEnabled = false;
+  aCtx.drawImage(
+    img,
+    sx, sy, sw, sh,
+    Math.round(centerX - dw / 2 + off.x * scale),
+    Math.round(centerY - dh / 2 + off.y * scale),
+    Math.round(dw),
+    Math.round(dh)
+  );
+}
+
+// SpriteBras: independent ordered crops and native, local exports.
+const $=id=>document.getElementById(id);
+function stopPlay(){isPlaying=false;$('playPauseBtn').textContent='▶ Play';}
+function boundedRect(x,y,w,h){const l=Math.max(0,Math.min(img.width,Math.round(Math.min(x,x+w)))),t=Math.max(0,Math.min(img.height,Math.round(Math.min(y,y+h)))),r=Math.max(0,Math.min(img.width,Math.round(Math.max(x,x+w)))),b=Math.max(0,Math.min(img.height,Math.round(Math.max(y,y+h))));return r>l&&b>t?{x:l,y:t,w:r-l,h:b-t,off:{x:0,y:0}}:null;}
+function cell(r,c){const x=vLines[c],y=hLines[r],w=vLines[c+1]-x,h=hLines[r+1]-y;return w>0&&h>0?{x,y,w,h,off:{...(offsets[`${r}_${c}`]||{x:0,y:0})}}:null;}
+function rowFrames(r){return Array.from({length:vLines.length-1},(_,c)=>cell(r,c)).filter(Boolean);}
+function allFrames(){return Array.from({length:hLines.length-1},(_,r)=>rowFrames(r)).flat();}
+function drawFrame(ctx,f,cx,cy,scale=1){if(!f)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(img,f.x,f.y,f.w,f.h,Math.round(cx-f.w*scale/2+f.off.x*scale),Math.round(cy-f.h*scale/2+f.off.y*scale),Math.round(f.w*scale),Math.round(f.h*scale));}
+function selectFrame(i){seqIndex=Math.max(0,Math.min(sequence.length-1,i));stopPlay();updateOffsetUI();updateSelection();drawSheet();}
+function updateSelection(){const f=sequence[seqIndex];Array.from($('sequence').children).forEach((c,i)=>{c.classList.toggle('active',i===seqIndex);c.setAttribute('aria-pressed',String(i===seqIndex));});if(f)for(const [id,k] of [['rx','x'],['ry','y'],['rw','w'],['rh','h']])$(id).value=f[k];}
+function renderSequence(){const strip=$('sequence'),left=strip.scrollLeft;strip.replaceChildren();sequence.forEach((f,i)=>{const b=document.createElement('button');b.className='framecard';b.type='button';b.setAttribute('aria-label','Quadro '+(i+1));const c=document.createElement('canvas');c.width=c.height=58;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;const sc=Math.min(58/f.w,58/f.h);ctx.drawImage(img,f.x,f.y,f.w,f.h,(58-f.w*sc)/2,(58-f.h*sc)/2,f.w*sc,f.h*sc);const span=document.createElement('span');span.textContent=`#${i+1}`;b.append(c,span);b.onclick=()=>selectFrame(i);strip.append(b);});strip.scrollLeft=left;updateSelection();$('seqStatus').textContent=sequence.length?`${sequence.length} quadros na sequência`:'Sem sequência: reprodução da linha atual.';}
+function appendFrames(fs){if(!imgLoaded)return;fs=fs.filter(Boolean);if(!fs.length)return;if(sequence.length+fs.length>1024){$('seqStatus').textContent='Limite de 1024 quadros.';return;}sequence.push(...fs.map(f=>({...f,off:{...f.off}})));seqIndex=sequence.length-1;stopPlay();renderSequence();updateOffsetUI();drawSheet();$('sequence').scrollLeft=$('sequence').scrollWidth;}
+function stepFrame(delta){if(sequence.length){seqIndex=(seqIndex+delta+sequence.length)%sequence.length;updateSelection();}else{const cols=Math.max(1,vLines.length-1);activeCol=(activeCol+delta+cols)%cols;}}
+$('addCell').onclick=()=>{if(imgLoaded)appendFrames([cell(activeRow,activeCol)]);};$('addRow').onclick=()=>{if(imgLoaded)appendFrames(rowFrames(activeRow));};$('addAll').onclick=()=>{if(imgLoaded)appendFrames(allFrames());};$('clearSeq').onclick=()=>{if(sequence.length&&!confirm('Limpar a sequência? A prancha original não será alterada.'))return;sequence=[];seqIndex=0;stopPlay();renderSequence();updateOffsetUI();drawSheet();};
+function moveFrame(d){const n=seqIndex+d;if(n<0||n>=sequence.length)return;[sequence[n],sequence[seqIndex]]=[sequence[seqIndex],sequence[n]];seqIndex=n;stopPlay();renderSequence();updateOffsetUI();drawSheet();}
+$('moveLeft').onclick=()=>moveFrame(-1);$('moveRight').onclick=()=>moveFrame(1);$('duplicate').onclick=()=>{if(!sequence.length||sequence.length>=1024)return;const f=sequence[seqIndex];sequence.splice(++seqIndex,0,{...f,off:{...f.off}});stopPlay();renderSequence();updateOffsetUI();drawSheet();};$('remove').onclick=()=>{if(!sequence.length)return;sequence.splice(seqIndex,1);seqIndex=Math.max(0,Math.min(seqIndex,sequence.length-1));stopPlay();renderSequence();updateOffsetUI();drawSheet();};
+$('applyRect').onclick=()=>{if(!sequence.length)return;const a=['rx','ry','rw','rh'].map(id=>Number($(id).value));if(!a.every(Number.isInteger)||a[2]<1||a[3]<1||a[0]<0||a[1]<0||a[0]+a[2]>img.width||a[1]+a[3]>img.height){$('seqStatus').textContent='Recorte fora da imagem ou inválido.';return;}const f=boundedRect(...a);f.off=sequence[seqIndex].off;sequence[seqIndex]=f;stopPlay();renderSequence();drawSheet();};
+// Shared output dimensions include every alignment offset, with no clipping.
+function outputSize(fs){let w=1,h=1;for(const f of fs){w=Math.max(w,f.w+2*Math.abs(f.off.x));h=Math.max(h,f.h+2*Math.abs(f.off.y));}return {w:Math.ceil(w),h:Math.ceil(h)};}
+function makeCanvas(w,h){if(w<1||h<1||w>8192||h>8192||w*h>16777216)throw Error('Dimensões de exportação excedem o limite de segurança (8192 por lado / 16 MP).');const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function encodeCanvas(c,type){return new Promise((resolve,reject)=>c.toBlob(b=>b&&b.type===type?resolve(b):reject(Error('Formato não suportado neste navegador: '+type)),type,0.95));}
+const ascii=s=>Uint8Array.from(s,c=>c.charCodeAt(0));const le=(n,k)=>Uint8Array.from({length:k},(_,i)=>(n>>> (8*i))&255);function join(parts){const b=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let i=0;for(const p of parts){b.set(p,i);i+=p.length;}return b;}
+function riffChunk(tag,data){return join([ascii(tag),le(data.length,4),data,...(data.length%2?[new Uint8Array(1)]:[])]);}
+function webpPayload(bytes){if(String.fromCharCode(...bytes.slice(0,4))!=='RIFF'||String.fromCharCode(...bytes.slice(8,12))!=='WEBP')throw Error('WebP inválido');let pos=12,parts=[],image=false;while(pos+8<=bytes.length){const tag=String.fromCharCode(...bytes.slice(pos,pos+4));const n=new DataView(bytes.buffer,bytes.byteOffset+pos+4,4).getUint32(0,true);const end=pos+8+n+(n%2);if(end>bytes.length)throw Error('Chunk WebP inválido');if(['ALPH','VP8 ','VP8L'].includes(tag)){parts.push(bytes.slice(pos,end));if(tag!=='ALPH')image=true;}pos=end;}if(!image)throw Error('WebP sem imagem');return join(parts);}
+function muxWebp(payloads,w,h,ms){const ext=riffChunk('VP8X',join([Uint8Array.of(0x12,0,0,0),le(w-1,3),le(h-1,3)]));const anim=riffChunk('ANIM',new Uint8Array(6));const frames=payloads.map(p=>riffChunk('ANMF',join([new Uint8Array(6),le(w-1,3),le(h-1,3),le(ms,3),Uint8Array.of(2),p])));const body=join([ascii('WEBP'),ext,anim,...frames]);return join([ascii('RIFF'),le(body.length,4),body]);}
+// GIF uses a deterministic 252-color palette plus transparency; periodic clear
+// codes keep the LZW stream at nine bits. No external services or libraries.
+function gifPalette(){const a=new Uint8Array(768);let i=1;for(let r=0;r<6;r++)for(let g=0;g<7;g++)for(let b=0;b<6;b++){a[i*3]=Math.round(r*255/5);a[i*3+1]=Math.round(g*255/6);a[i*3+2]=Math.round(b*255/5);i++;}return a;}
+function gifPixels(rgba){const out=new Uint8Array(rgba.length/4);for(let i=0,j=0;i<rgba.length;i+=4,j++)out[j]=rgba[i+3]<128?0:1+Math.round(rgba[i]*5/255)*42+Math.round(rgba[i+1]*6/255)*6+Math.round(rgba[i+2]*5/255);return out;}
+function gifLzw(indices){const bytes=[];let bits=0,acc=0;function emit(c){acc|=c<<bits;bits+=9;while(bits>=8){bytes.push(acc&255);acc>>>=8;bits-=8;}}for(let i=0;i<indices.length;){emit(256);const end=Math.min(i+200,indices.length);for(;i<end;i++)emit(indices[i]);}emit(257);if(bits)bytes.push(acc&255);const out=[Uint8Array.of(8)];for(let i=0;i<bytes.length;i+=255){const part=Uint8Array.from(bytes.slice(i,i+255));out.push(Uint8Array.of(part.length),part);}out.push(Uint8Array.of(0));return join(out);}
+function gifHeader(w,h){return join([ascii('GIF89a'),le(w,2),le(h,2),Uint8Array.of(0xf7,0,0),gifPalette(),Uint8Array.of(0x21,0xff,11),ascii('NETSCAPE2.0'),Uint8Array.of(3,1,0,0,0)]);}
+function gifFrame(rgba,w,h,ms){return join([Uint8Array.of(0x21,0xf9,4,9),le(Math.max(2,Math.round(ms/10)),2),Uint8Array.of(0,0,0x2c,0,0,0,0),le(w,2),le(h,2),Uint8Array.of(0),gifLzw(gifPixels(rgba))]);}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+let exporting=false;
+async function exportFrames(kind){if(!imgLoaded||exporting)return;exporting=true;stopPlay();const status=$('exportStatus'),buttons=['exportBtn','exportWebp','exportGif','exportAnimWebp'];buttons.forEach(id=>$(id).disabled=true);try{const atlas=kind==='png'||kind==='webp',fs=(sequence.length?sequence:atlas?allFrames():rowFrames(activeRow)).map(f=>({...f,off:{...f.off}}));if(!fs.length)throw Error('Nenhum quadro.');const {w,h}=outputSize(fs);status.textContent=`Preparando ${fs.length} quadros · ${w} × ${h}px`;if(atlas){const cols=Math.max(1,Math.min(fs.length,128,Math.floor(Number($('exportCols').value)||4))),rows=Math.ceil(fs.length/cols),c=makeCanvas(w*cols,h*rows),ctx=c.getContext('2d');fs.forEach((f,i)=>drawFrame(ctx,f,(i%cols+.5)*w,(Math.floor(i/cols)+.5)*h));downloadBlob(await encodeCanvas(c,'image/'+kind),'spritebras-prancha.'+kind);}else{if(w*h*fs.length>32000000)throw Error('Animação muito grande para exportação local segura. Reduza a quantidade ou tamanho dos quadros.');const c=makeCanvas(w,h),ctx=c.getContext('2d'),ms=Math.round(1000/(Number($('fpsRange').value)||6)),parts=[];if(kind==='gif')parts.push(gifHeader(w,h));for(let i=0;i<fs.length;i++){ctx.clearRect(0,0,w,h);drawFrame(ctx,fs[i],w/2,h/2);if(kind==='gif')parts.push(gifFrame(ctx.getImageData(0,0,w,h).data,w,h,ms));else parts.push(webpPayload(new Uint8Array(await (await encodeCanvas(c,'image/webp')).arrayBuffer())));status.textContent=`Exportando ${i+1}/${fs.length}`;if(i%4===0)await new Promise(r=>setTimeout(r,0));}const blob=kind==='gif'?new Blob([...parts,Uint8Array.of(0x3b)],{type:'image/gif'}):new Blob([muxWebp(parts,w,h,ms)],{type:'image/webp'});downloadBlob(blob,'spritebras-animado.'+(kind==='gif'?'gif':'webp'));}status.textContent='Exportação concluída.';}catch(e){status.textContent='Erro: '+e.message;}finally{exporting=false;buttons.forEach(id=>$(id).disabled=false);}}
+$('exportBtn').onclick=()=>exportFrames('png');$('exportWebp').onclick=()=>exportFrames('webp');$('exportGif').onclick=()=>{if(imgLoaded&&confirm('GIF: paleta reduzida (até 256 cores) e transparência binária. Prefira WebP animado para maior fidelidade. Exportar GIF mesmo assim?'))exportFrames('gif');};$('exportAnimWebp').onclick=()=>exportFrames('animwebp').catch(console.error);
+
+let originalSource=null, picking=false, pickedPointer=null;
+const autoStatus=t=>$('autoStatus').textContent=t;
+function sourcePixels(source=img){const c=makeCanvas(source.width,source.height),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0);return {c,ctx,p:ctx.getImageData(0,0,c.width,c.height)};}
+function bgRGB(){const h=$('bgColor').value;return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));}
+function foreground(data,i,rgb,tol){return data[i+3]>16 && (!rgb || Math.max(Math.abs(data[i]-rgb[0]),Math.abs(data[i+1]-rgb[1]),Math.abs(data[i+2]-rgb[2]))>tol);}
+function runs(a){let out=[],start=-1;for(let i=0;i<=a.length;i++){if(i<a.length&&a[i]){if(start<0)start=i;}else if(start>=0){out.push([start,i]);start=-1;}}return out;}
+function detectRects(p,rgb,tol){const {width:w,height:h,data}=p;const rows=new Uint8Array(h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(foreground(data,(y*w+x)*4,rgb,tol)){rows[y]=1;break;}const result=[];for(const [a,b] of runs(rows)){const cols=new Uint8Array(w);for(let y=a;y<b;y++)for(let x=0;x<w;x++)if(foreground(data,(y*w+x)*4,rgb,tol))cols[x]=1;for(const [l,r] of runs(cols)){let top=b,bot=a;for(let y=a;y<b;y++)for(let x=l;x<r;x++)if(foreground(data,(y*w+x)*4,rgb,tol)){top=Math.min(top,y);bot=Math.max(bot,y+1);}if(bot>top)result.push({x:l,y:top,w:r-l,h:bot-top,off:{x:0,y:0}});}}return result;}
+function refreshSource(){stopPlay();renderSequence();updateOffsetUI();drawSheet();}
+$('detectSprites').onclick=()=>{if(!imgLoaded||exporting)return;try{const {p}=sourcePixels();const transparent=p.data.some((v,i)=>i%4===3&&v<16);const fs=detectRects(p,transparent?null:bgRGB(),Number($('bgTol').value));if(!fs.length||fs.length>1024)throw Error('Nenhum recorte válido ou mais de 1024 recortes. Ajuste o fundo ou use corte manual.');if(sequence.length&&!confirm('Substituir a sequência pelos recortes detectados?'))return;sequence=fs;seqIndex=0;refreshSource();autoStatus(`${fs.length} recortes detectados. Revise a sequência.`);}catch(e){autoStatus(e.message);}};
+function alignFrames(mode){if(!sequence.length||exporting){autoStatus('Adicione quadros à sequência primeiro.');return;}const {p}=sourcePixels();const rgb=bgRGB(),tol=Number($('bgTol').value);let transparent=p.data.some((v,i)=>i%4===3&&v<16);for(const f of sequence){let top=f.h,bot=0,left=f.w,right=0;for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)if(foreground(p.data,((f.y+y)*p.width+f.x+x)*4,transparent?null:rgb,tol)){top=Math.min(top,y);bot=Math.max(bot,y+1);left=Math.min(left,x);right=Math.max(right,x+1);}if(bot<=top)continue;f.off.x=Math.round(f.w/2-(left+right)/2);f.off.y=Math.round(f.h/2-(mode==='bottom'?bot:mode==='top'?top:(top+bot)/2));}refreshSource();autoStatus('Alinhamento aplicado aos quadros da sequência.');}
+for(const [id,mode] of [['alignBottom','bottom'],['alignCenter','center'],['alignTop','top']])$(id).onclick=()=>{try{alignFrames(mode)}catch(e){autoStatus(e.message)}};
+$('pickBg').onclick=()=>{if(!imgLoaded||exporting)return;picking=true;switchMobileTab('slice');$('zoomLabel').textContent='Toque na cor do fundo';};
+sheetCanvas.addEventListener('pointerdown',e=>{if(!picking)return;e.stopImmediatePropagation();pickedPointer=e.pointerId;sheetCanvas.setPointerCapture(e.pointerId);const pos=screenToImage(e.clientX,e.clientY);try{const {p}=sourcePixels(originalSource||img);const x=Math.floor(pos.ix),y=Math.floor(pos.iy);if(x<0||y<0||x>=p.width||y>=p.height)throw Error('Toque dentro da imagem.');const i=(y*p.width+x)*4;$('bgColor').value='#'+Array.from(p.data.slice(i,i+3),v=>v.toString(16).padStart(2,'0')).join('');picking=false;switchMobileTab('anim');autoStatus('Cor selecionada.');}catch(err){autoStatus(err.message);}updateZoomLabel();},true);
+for(const ev of ['pointermove','pointerup','pointercancel'])sheetCanvas.addEventListener(ev,e=>{if(e.pointerId===pickedPointer){e.stopImmediatePropagation();if(ev!=='pointermove')pickedPointer=null;}},true);
+$('removeBg').onclick=()=>{if(!imgLoaded||exporting)return;try{const {c,ctx,p}=sourcePixels(originalSource||img),rgb=bgRGB(),tol=Number($('bgTol').value);for(let i=0;i<p.data.length;i+=4)if(Math.max(...rgb.map((v,j)=>Math.abs(v-p.data[i+j])))<=tol)p.data[i+3]=0;ctx.putImageData(p,0,0);img=c;refreshSource();autoStatus('Fundo removido. Restaurar fundo desfaz a operação.');}catch(e){autoStatus(e.message);}};
+$('restoreBg').onclick=()=>{if(originalSource&&!exporting){img=originalSource;refreshSource();autoStatus('Fundo original restaurado.');}};
+$('animatedInput').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||exporting)return;if(!('ImageDecoder' in window)){autoStatus('Este navegador não oferece ImageDecoder. Use Chrome atualizado ou importe uma prancha.');return;}if(imgLoaded&&!confirm('Substituir a prancha e sequência atuais?'))return;let dec;try{const type=file.name.toLowerCase().endsWith('.gif')?'image/gif':'image/webp';if(!await ImageDecoder.isTypeSupported(type))throw Error('Formato não suportado pelo decodificador.');dec=new ImageDecoder({data:await file.arrayBuffer(),type});await dec.tracks.ready;const n=dec.tracks.selectedTrack.frameCount;if(n<1||n>1024)throw Error('Quantidade de quadros incompatível.');const first=(await dec.decode({frameIndex:0})).image;const w=first.displayWidth,h=first.displayHeight;first.close();const cols=Math.min(n,Math.floor(8192/w),Math.max(1,Math.ceil(Math.sqrt(n*h/w))));if(cols<1)throw Error('Quadro muito largo.');const c=makeCanvas(cols*w,Math.ceil(n/cols)*h),ctx=c.getContext('2d');let fs=[],duration=0;for(let i=0;i<n;i++){const frame=(await dec.decode({frameIndex:i})).image;try{const x=i%cols*w,y=Math.floor(i/cols)*h;ctx.drawImage(frame,x,y,w,h);fs.push({x,y,w,h,off:{x:0,y:0}});duration+=frame.duration||0;}finally{frame.close();}autoStatus(`Importando ${i+1}/${n}`);}img=originalSource=c;imgLoaded=true;offsets={};emptyHint.style.display='none';$('colsInput').value=cols;$('rowsInput').value=Math.ceil(n/cols);initGrid();sequence=fs;seqIndex=0;if(duration>0){$('fpsRange').value=Math.max(1,Math.min(24,Math.round(n*1e6/duration)));$('fpsVal').textContent=$('fpsRange').value;}refreshSource();switchMobileTab('slice');resizeViewportCanvas();fitView();switchMobileTab('anim');autoStatus(`${n} quadros importados. FPS uniforme; durações individuais não preservadas.`);}catch(err){autoStatus(err.message);}finally{dec?.close();}};
+
+resizeViewportCanvas();
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>
