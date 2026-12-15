@@ -1,5 +1,15 @@
 import { CommandRegistry } from "./CommandRegistry.js";
 
+// Pure normalization shared by execution and transient previews.
+export function resolveConfiguredToolInvocation(toolParameters, toolId, args = {}) {
+  const parameters = toolParameters.resolve(toolId, args);
+  const invocation = {
+    ...Object.fromEntries(Object.entries(args).filter(([, value]) => value != null)),
+    ...Object.fromEntries(Object.entries(parameters).filter(([, value]) => value !== null))
+  };
+  return { parameters, invocation };
+}
+
 export function createEditorCommands({
   editor,
   renderer,
@@ -76,17 +86,9 @@ export function createEditorCommands({
   const configured = (toolId, args, execute) => {
     if (!toolParameters) return execute(args ?? {});
     toolParameters.activate(toolId);
-    const parameters = toolParameters.resolve(toolId, args ?? {});
-    const invocation = {
-      ...Object.fromEntries(
-        Object.entries(args ?? {}).filter(([, value]) =>
-          value !== null && value !== undefined
-        )
-      ),
-      ...Object.fromEntries(
-        Object.entries(parameters).filter(([, value]) => value !== null)
-      )
-    };
+    const { parameters, invocation } = resolveConfiguredToolInvocation(
+      toolParameters, toolId, args ?? {}
+    );
     const result = execute(invocation, parameters);
     if (!toolParameters.status().futureSchema) {
       toolParameters.remember(toolId, parameters);

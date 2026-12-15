@@ -1,10 +1,13 @@
+import {preloadCompiledMapsR17} from "../../../packages/renderer-resource-cache/src/index.js?build=20260731-0044b";
+import {createGameLaunchR12} from "./demo-launch-r12.mjs";
+import { createPageExitGuard } from "../player/session-exit-guard.mjs";
 import {mountSurfaceScatterS1} from "./surface-scatter-inspector-s1.mjs";
 import {mountMaterialInspectorM2} from "./material-inspector-m2.mjs";
 import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, SelectionMarquee, UiActionRegistry, UiRefreshCoordinator, WorkspaceShell, attachFormFieldHints, attachScrubbableFields, composeToolbar, createCommandPaletteEntries, createResourcePaletteEntries, formatConsoleEntry, formatRuntimeCommandForConsole } from "../../../packages/ui-widgets/src/index.js?build=20260818-0054mx";
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 import {
   normalizeGameDirectionalInput
 } from "../../../packages/game-runtime/src/index.js?build=20260818-0054my";
@@ -18,6 +21,7 @@ export function bindWebInterface({
   documentRoot = document
 }) {
   const $ = id => documentRoot.getElementById(id);
+  let gameLaunchR12=null;
   const {
     region,
     sandbox,
@@ -32,6 +36,7 @@ export function bindWebInterface({
     meshEditPanel,
     editHud,
     experimentPanel,
+    experimentRegistry,
     viewerRenderPanel,
     sandboxRecovery,
     viewerCoordinator,
@@ -49,6 +54,12 @@ export function bindWebInterface({
   };
   const browserWindow = documentRoot.defaultView ?? window;
   const runtimeProfile = new URL(browserWindow.location.href).searchParams.get("profile") === "runtime";
+  // The embedded Player owns its exit lifecycle. Keep the explicit runtime
+  // profile non-persistent; the authoring entrypoint owns recovery and exit.
+  const authoringExitGuard = !runtimeProfile && browserWindow.parent === browserWindow
+    ? createPageExitGuard({ host: browserWindow, doc: documentRoot })
+    : null;
+  authoringExitGuard?.arm();
   const projectFiles = new BrowserProjectFileGateway({
     windowRef: browserWindow,
     documentRef: documentRoot
@@ -266,6 +277,11 @@ export function bindWebInterface({
   }
 
   function refreshUiNow() {
+    const gameActive = latestGame.state === "running";
+    $("game-mode").disabled = !gameActive && latestSelection.members.length === 0;
+    $("game-mode").dataset.active = gameActive ? "true" : "false";
+    $("game-mode").textContent = gameActive ? "■ Sair do jogo" : "▶ Jogar";
+    if (gameActive) return; // authoring is hidden; game HUD has its own native projection
     const status = runtime.query("runtime.status");
 
     if (!$("outline").hidden) {
@@ -289,13 +305,6 @@ export function bindWebInterface({
     $("delete-selection").disabled=latestMeshEdit.active||latestSelection.members.length===0;
     $("inspector").disabled=latestMeshEdit.active||latestSelection.members.length===0;
     $("geometry-create").disabled=latestMeshEdit.active;
-    $("game-mode").disabled = latestGame.state !== "running" &&
-      latestSelection.members.length === 0;
-    $("game-mode").dataset.active =
-      latestGame.state === "running" ? "true" : "false";
-    $("game-mode").textContent = latestGame.state === "running"
-      ? "■ Sair do jogo"
-      : "▶ Jogar";
     $("pivot-policy").disabled=latestMeshEdit.active;
     $("edit-pivot").disabled=latestMeshEdit.active||latestSelection.members.length===0;
     const count=latestSelection?.members?.length??0,active=latestSelection?.activeMember?.objectId??"∅",mode=latestEditor?.tool?.mode??"select",operation=latestEditor?.selectionOperation??"replace";
@@ -416,10 +425,10 @@ export function bindWebInterface({
   uiActions
     .register("game.toggle", () => {
       if (latestGame.state === "running") {
-        return execute("game.stop", { reason: "user" });
+        return gameLaunchR12.stop("user");
       }
       if (sceneOnly) setSceneOnly(false);
-      return execute("game.start");
+      return gameLaunchR12.start();
     })
     .register("scene.toggle", () => setSceneOnly(!sceneOnly))
     .register("viewport.fullscreen", () => toggleViewportFullscreen())
@@ -658,6 +667,7 @@ export function bindWebInterface({
         latestGamePresentation = runtime.query("game.presentation.status");
       } catch {}
       setGamePresentation(snapshot);
+      gameLaunchR12?.gameState(snapshot);
       renderGamePlayerPresentation(latestGamePresentation);
       uiRefresh.request("game.changed");
     }
@@ -1133,9 +1143,16 @@ export function bindWebInterface({
   async function saveProjectPayload(project) {
     if (!project?.prepared) return null;
     try {
-      let result = await projectFiles.save(project, { saveAs: true });
+      // On mobile, choose the download path before invoking any native picker.
+      // A rejected picker can consume the user gesture needed by a fallback.
+      const nav = browserWindow.navigator;
+      const compatibleMobile = nav?.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod/i.test(`${nav?.userAgent ?? ""} ${nav?.userAgentData?.platform ?? ""}`);
+      let result = compatibleMobile
+        ? { saved: false, fallbackRequired: true, fallbackReason: "mobile-compatible" }
+        : await projectFiles.save(project, { saveAs: true });
       if (result.fallbackRequired) {
-        if (result.fallbackReason !== "native-unavailable") {
+        if (!["native-unavailable", "mobile-compatible"].includes(result.fallbackReason)) {
           const approved = browserWindow.confirm(
             "O Chrome deste aparelho oferece um seletor nativo, " +
             "mas não permite usá-lo neste contexto. " +
@@ -1176,6 +1193,14 @@ export function bindWebInterface({
 
   $("project-save").addEventListener("click", async () => {
     await saveProjectPayload(execute("project.save"));
+  });
+  $("project-save-compact").addEventListener("click", async () => {
+    try {
+      const payload = execute("project.save");
+      if (!payload?.prepared) return;
+      const result = await projectFiles.saveCompact(payload);
+      if (result.saved) showNotice(`Projeto compacto salvo: ${result.filename} · ${result.bytes} bytes`);
+    } catch (error) { showError(error); }
   });
   async function importStlFile(file) {
     const opened = await stlFiles.readFile(file);
@@ -1575,29 +1600,13 @@ export function bindWebInterface({
     }
   );
 
-  $("project-open").addEventListener(
-    "click",
-    async () => {
-      if (!projectFiles.capabilities().nativeOpen) {
-        $("project-file-input").click();
-        return;
-      }
-
-      try {
-        const opened = await projectFiles.open();
-        if (opened.opened) {
-          await loadProjectText(opened.text);
-        } else if (opened.fallbackRequired) {
-          showNotice("Usando seletor de arquivos compatível.");
-          $("project-file-input").click();
-        }
-      } catch (error) {
-        showError(error);
-      } finally {
-        refreshProjectFileCapabilities();
-      }
-    }
-  );
+  // Invoke the compatible chooser synchronously, during the original gesture.
+  // The same gateway decodes legacy JSON and SSLAB2 by file signature.
+  $("project-open").addEventListener("click", () => {
+    const input = $("project-file-input");
+    input.value = "";
+    input.click();
+  });
 
   $("project-file-input").addEventListener(
     "change",
@@ -1606,8 +1615,8 @@ export function bindWebInterface({
       if (!file) return;
 
       try {
-        projectFiles.reset();
         const opened = await projectFiles.readFile(file);
+        projectFiles.reset();
         await loadProjectText(opened.text);
       } catch (error) {
         showError(error);
@@ -1794,9 +1803,10 @@ export function bindWebInterface({
       resolveRecoveryReady = null;
       return status;
     }
-    const status = await sandboxRecovery.initialize();
+    const status = await sandboxRecovery.initialize({ resumeDraft: true });
     if (status.mode === "draft") {
       const pending = status.pending;
+      if (status.lastError) showNotice(`Retomada automática falhou: ${status.lastError}`, 5000);
       $("recovery-project-name").textContent = pending.projectName;
       $("recovery-details").textContent =
         `${pending.commandCount} comandos confirmados · ` +
@@ -1811,8 +1821,8 @@ export function bindWebInterface({
       }
       return recoveryDecision;
     }
-    if (status.mode === "restored-clean") {
-      showNotice("Sandbox local reaberto.");
+    if (status.mode === "restored-clean" || status.mode === "continued") {
+      showNotice("Sessão local retomada automaticamente.");
     } else if (status.mode === "unavailable") {
       showNotice("Recuperação automática indisponível neste navegador.");
     } else if (status.mode === "error") {
@@ -1924,7 +1934,7 @@ export function bindWebInterface({
     meshEditPanel.refresh();
   };
   $("mesh-editor").addEventListener("click", openEditWorkspace);
-  $("edit-hud-open").addEventListener("click", openEditWorkspace);
+  editHud.openWorkspace = openEditWorkspace;
 
   $("close-mesh-edit").addEventListener(
     "click",
@@ -1947,6 +1957,34 @@ export function bindWebInterface({
     () => panelManager.hide("#geometry-create-panel")
   );
 
+  // Laboratory shortcuts reuse existing panels and the native script loader.
+  // D1.4.2a: historical-experiments belongs to the authoring navigation surface.
+  $("laboratory-script").addEventListener("click", () => {
+    $("console").click();
+    $("console-load-script").click();
+  });
+  $("reference-grid").addEventListener("click", () => {
+    const button = $("reference-grid");
+    const enabled = renderer.setReferenceGridVisible(button.getAttribute("aria-pressed") !== "true");
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = enabled ? "Grid: on" : "Grid: off";
+  });
+  $("experiment-catalog-file").addEventListener("change", async () => {
+    const input = $("experiment-catalog-file");
+    const output = $("experiment-import-status");
+    try {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 1000000) throw Error("Catálogo excede 1 MB.");
+      const data = JSON.parse(await file.text());
+      const definitions = Array.isArray(data) ? data : [data];
+      if (!definitions.length || definitions.length > 200) throw Error("Catálogo vazio ou excede 200 definições.");
+      experimentRegistry.registerCatalog(definitions);
+      experimentPanel.refresh();
+      output.textContent = `${definitions.length} definição(ões) importada(s). Nenhum código executado.`;
+    } catch (error) { output.textContent = `Importação recusada: ${error.message}`; }
+    finally { input.value = ""; }
+  });
   $("experiment-lab").addEventListener("click", () => {
     panelManager.show("#experiment-panel");
     experimentPanel.refresh();
@@ -1987,6 +2025,45 @@ export function bindWebInterface({
     $("console-input").focus();
   });
 
+  // R10: one console, two presentation hosts, exactly one owner at a time.
+  const gameConsoleSlotR10 = $("game-r10-console-slot");
+  const consolePanelR09 = $("console-panel");
+  const consoleHomeR09 = documentRoot.createComment("native console home");
+  consolePanelR09.before(consoleHomeR09);
+  function closeGameConsoleR09() {
+    gameConsoleSlotR10.hidden = true;
+    if (consolePanelR09.parentNode === gameConsoleSlotR10) {
+      consolePanelR09.hidden = true;
+      consoleHomeR09.after(consolePanelR09);
+      panelManager.hide("#console-panel");
+    }
+  }
+  $("game-r08-console")?.addEventListener("click", () => {
+    $("game-r03-settings").open = false;
+    onGameContextReset172();
+    panelManager.hide("#console-panel"); // relinquish floating-panel presentation first
+    gameConsoleSlotR10.append(consolePanelR09);
+    consolePanelR09.hidden = false;
+    gameConsoleSlotR10.hidden = false;
+    // Do not force the mobile keyboard; focus is available by tapping the input.
+  });
+  $("game-r10-bake")?.addEventListener("click", async event => {
+    const button=event.currentTarget, output=$("game-r10-bake-status");
+    if(button.dataset.running==="true"){runtime.execute("viewer.gil.cache.r07.cancel",{});return;}
+    button.dataset.running="true";button.textContent="Cancelar preparação";
+    const refresh=()=>{const b=runtime.query("viewer.performance.r05",{}).gil?.bakeR07;if(b?.running)output.textContent=`GIL ${b.done}/${b.total}`;};
+    const timer=setInterval(()=>{try{refresh();}catch{}},500);
+    try{output.textContent="Preparando GIL…";await runtime.execute("viewer.gil.cache.r07.bake",{});const b=runtime.query("viewer.performance.r05",{}).gil?.bakeR07;output.textContent=b?`GIL ${b.done}/${b.total}${b.cancelled?" · cancelado":b.failed?" · incompleto":""}`:"Sem quadros";}
+    catch(error){output.textContent=String(error?.message??error);}
+    finally{clearInterval(timer);button.dataset.running="false";button.textContent="Preparar animações GIL";}
+  });
+  $("game-r10-diagnostics")?.addEventListener("click", async () => {
+    const out=$("game-r10-diag-status");try{const data={...runtime.query("viewer.performance.r05",{}),audio:runtime.query("game.audio.status",{})};await browserWindow.navigator.clipboard.writeText(JSON.stringify(data,null,2));out.textContent="Diagnóstico copiado.";}catch(error){out.textContent=String(error?.message??error);}
+  });
+  $("game-r09-grass-shadow")?.addEventListener("change", event => {
+    execute("viewer.scatter.shadows.r09.set", {enabled:event.target.checked});
+  });
+
   $("status-open-console").addEventListener("click", () => {
     panelManager.show("#console-panel");
     $("console-input").focus();
@@ -2004,7 +2081,7 @@ export function bindWebInterface({
 
   $("close-console").addEventListener(
     "click",
-    () => panelManager.hide("#console-panel")
+    () => !gameConsoleSlotR10.hidden ? closeGameConsoleR09() : panelManager.hide("#console-panel")
   );
 
   $("close-procedure-editor").addEventListener(
@@ -2132,6 +2209,13 @@ export function bindWebInterface({
   const initialShortcutContext =
     documentRoot.body.dataset.shortcutContext ?? null;
   let gameLookPointer = null;
+  // R04: independent touch sign; native mouse/configuration remain intact.
+  function gameLookDeltasR04(dx, dy, sensitivity, mouseInverted, touch, touchYaw, touchPitch) {
+    const yawSign = touch ? (touchYaw ? -1 : 1) : (mouseInverted ? 1 : -1);
+    const pitchSign = touch && touchPitch ? -1 : 1;
+    return { lookYawDelta: yawSign * dx * sensitivity,
+      lookPitchDelta: pitchSign * dy * sensitivity };
+  }
   let gamePresentationActive = false;
   let gameDialogPresentationOpen = false;
   let gameAudioUnlocked = false;
@@ -2180,7 +2264,7 @@ export function bindWebInterface({
   const refreshGameControlButton = control => {
     const active = gameControlActive(control);
     documentRoot.querySelectorAll(
-      `[data-game-control="${control}"]`
+      `[data-game-control="${control}"], [data-game-action="${control}"]`
     ).forEach(button => { button.dataset.active = active ? "true" : "false"; });
   };
 
@@ -2222,13 +2306,18 @@ export function bindWebInterface({
     gameDirectionalInput = Object.freeze({ forward: 0, strafe: 0 });
     gameDirectionalControl?.removeAttribute("data-active");
     if (gameDirectionalThumb) gameDirectionalThumb.style.transform = "";
-    documentRoot.querySelectorAll("[data-game-control]").forEach(button => {
+    documentRoot.querySelectorAll("[data-game-control], [data-game-action]").forEach(button => {
       button.dataset.active = "false";
     });
   }
 
   function setGamePresentation(snapshot) {
     const active = snapshot?.state === "running";
+    // Derive button visibility from the native enemy snapshot, not a separate UI state.
+    const demoActive=active&&snapshot.characterId==="personagem"&&Boolean(snapshot.demoEnemyJ27);
+    for(const id of ["game-r11-attack","game-r11-drag"])if($(id))$(id).hidden=!demoActive;
+    if($("game-r12-music"))$("game-r12-music").hidden=!demoActive;
+    if($("game-r11-status")){const enemy=snapshot?.demoEnemyJ27;$("game-r11-status").hidden=!demoActive;$("game-r11-status").textContent=demoActive?`Adversário · ${enemy.hp??"?"}/3` : "";}
     objectInspector.setActive(!active && !sceneOnly && !$("inspector-panel").hidden);
     const hud = $("game-hud");
     const presentationChanged = active !== gamePresentationActive;
@@ -2236,8 +2325,11 @@ export function bindWebInterface({
       gamePresentationActive = active;
       documentRoot.body.classList.toggle("ss-game-mode", active);
       hud.hidden = !active;
+      const settingsPanel = $("game-r03-settings");
+      if (settingsPanel) settingsPanel.open = false;
       placeCharacterVisualPanel(active);
       if (active) {
+        if($("game-r12-music")){const b=$("game-r12-music");b.setAttribute("aria-pressed","true");b.textContent="Música: ligada";}
         gameAudioUnlocked = false;
         documentRoot.body.dataset.shortcutContext = "game";
         documentRoot.activeElement?.blur?.();
@@ -2249,33 +2341,36 @@ export function bindWebInterface({
           documentRoot.body.dataset.shortcutContext = initialShortcutContext;
         }
         clearGameControls();
+        closeGameConsoleR09();
       }
     }
     if (!active) return;
-    const labels = {
-      idle: "parado",
-      walk: "andando",
-      jump: "pulando",
-      fall: "caindo"
-    };
-    const position = snapshot.position
-      .map(value => Number(value).toFixed(2))
-      .join(", ");
-    const trigger = snapshot.triggers?.lastEvent;
-    let sessionLabel = "";
-    try {
-      sessionLabel = formatGameSessionState(runtime.query("game.state.status"));
-    } catch {}
-    $("game-status").textContent =
-      `${labels[snapshot.animationState] ?? snapshot.animationState} · ` +
-      `${snapshot.grounded ? "no chão" : "no ar"} · ${position}` +
-      ` · build ${buildInfo.build}` +
-      (buildInfo.revision ? ` · rev ${buildInfo.revision}` : "") +
-      (trigger ? ` · ${trigger.type}: ${trigger.objectId}` : "") +
-      (sessionLabel ? ` · ${sessionLabel}` : "") +
-      (snapshot.debug?.collision
-        ? ` · contatos ${snapshot.debug.contacts?.length ?? 0}`
-        : "");
+    if ($("game-r03-settings")?.open) {
+      const labels = {
+        idle: "parado",
+        walk: "andando",
+        jump: "pulando",
+        fall: "caindo"
+      };
+      const position = snapshot.position
+        .map(value => Number(value).toFixed(2))
+        .join(", ");
+      const trigger = snapshot.triggers?.lastEvent;
+      let sessionLabel = "";
+      try {
+        sessionLabel = formatGameSessionState(runtime.query("game.state.status"));
+      } catch {}
+      $("game-status").textContent =
+        `${labels[snapshot.animationState] ?? snapshot.animationState} · ` +
+        `${snapshot.grounded ? "no chão" : "no ar"} · ${position}` +
+        ` · build ${buildInfo.build}` +
+        (buildInfo.revision ? ` · rev ${buildInfo.revision}` : "") +
+        (trigger ? ` · ${trigger.type}: ${trigger.objectId}` : "") +
+        (sessionLabel ? ` · ${sessionLabel}` : "") +
+        (snapshot.debug?.collision
+          ? ` · contatos ${snapshot.debug.contacts?.length ?? 0}`
+          : "");
+    }
     const collisionDebug = $("game-collision-debug");
     if (collisionDebug) {
       const enabled = Boolean(snapshot.debug?.collision);
@@ -2384,6 +2479,8 @@ export function bindWebInterface({
   }
 
   const onGameKeyDown = event => {
+    if (!gameConsoleSlotR10.hidden) {if(event.code==="Escape"){event.preventDefault();event.stopImmediatePropagation();closeGameConsoleR09();}return;}
+    if (event.target?.closest?.("#console-panel")) return;
     if (latestGame.state !== "running" || documentRoot.body.dataset.gbCamera168 === "nativo" || (event.code === "Escape" && documentRoot.getElementById("gb-menu169")?.hidden === false)) return;
     unlockGameAudioFromGesture();
     if (gameDialogOpen()) {
@@ -2411,6 +2508,7 @@ export function bindWebInterface({
     }
   };
   const onGameKeyUp = event => {
+    if (!gameConsoleSlotR10.hidden || event.target?.closest?.("#console-panel")) return;
     if (latestGame.state !== "running") return;
     if (documentRoot.body.dataset.gbCamera168 === "nativo") { clearGameControls(); publishGameInput(); return; }
     const control = gameControlForCode(event.code);
@@ -2430,7 +2528,7 @@ export function bindWebInterface({
     const release = (element, id) => { if (id != null && element?.hasPointerCapture?.(id)) { try { element.releasePointerCapture(id); } catch {} } };
     release(gameDirectionalControl, directionId);
     release($("world"), lookId);
-    for (const element of documentRoot.querySelectorAll("[data-game-control]")) for (const id of controlIds) release(element,id);
+    for (const element of documentRoot.querySelectorAll("[data-game-control], [data-game-action]")) for (const id of controlIds) release(element,id);
     execute("game.input.reset.s172", {});
   };
   documentRoot.addEventListener("gb-reset-input172", onGameContextReset172);
@@ -2506,32 +2604,38 @@ export function bindWebInterface({
     }
   }
 
-  for (const button of documentRoot.querySelectorAll("[data-game-control]")) {
-    const control = button.dataset.gameControl;
+  // Discrete actions and held controls share the same pointer ownership map.
+  // A secondary touch must not wait for a synthesized click or clear movement.
+  for (const button of documentRoot.querySelectorAll("[data-game-control], [data-game-action]")) {
+    const action = button.dataset.gameAction;
+    const control = action ?? button.dataset.gameControl;
+    const allowed = () => latestGame.state === "running" && !button.hidden && !gameDialogOpen() && gameConsoleSlotR10.hidden;
+    const invoke = () => execute("game.demo.r11.action", {op:action});
     const press = event => {
-      if (latestGame.state !== "running") return;
+      if (!allowed() || (event.pointerType === "mouse" && event.button !== 0) || gamePointerControls.has(event.pointerId)) return;
       unlockGameAudioFromGesture();
       event.preventDefault();
+      if(action) event.stopPropagation();
       gamePointerControls.set(event.pointerId, control);
       button.setPointerCapture?.(event.pointerId);
       refreshGameControlButton(control);
-      publishGameInput();
+      if(action) invoke(); else publishGameInput();
     };
     const release = event => {
-      if (latestGame.state !== "running") return;
+      if (gamePointerControls.get(event.pointerId) !== control) return;
       event.preventDefault();
-      const releasedControl = gamePointerControls.get(event.pointerId);
-      if (releasedControl !== control) return;
       gamePointerControls.delete(event.pointerId);
       refreshGameControlButton(control);
-      publishGameInput();
+      if(!action && latestGame.state === "running") publishGameInput();
     };
-    for (const [name, listener] of [
-      ["pointerdown", press],
-      ["pointerup", release],
-      ["pointercancel", release],
-      ["lostpointercapture", release]
-    ]) {
+    const listeners = [["pointerdown", press], ["pointerup", release], ["pointercancel", release], ["lostpointercapture", release]];
+    // Keep native keyboard/assistive activation. Pointer-generated clicks must
+    // not issue a second attack, including touch devices without a primary click.
+    if(action) listeners.push(["click", event => {
+      event.preventDefault();
+      if(event.detail === 0 && !event.pointerType && allowed()) {unlockGameAudioFromGesture();invoke();}
+    }]);
+    for (const [name, listener] of listeners) {
       button.addEventListener(name, listener);
       gameControlListeners.push([button, name, listener]);
     }
@@ -2548,7 +2652,9 @@ export function bindWebInterface({
         (event.pointerType === "mouse" && event.button !== 0)) return;
     unlockGameAudioFromGesture();
     event.preventDefault();
+    if (gameLookPointer !== null) return;
     gameLookPointer = {
+      touch: event.pointerType === "touch",
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY
@@ -2566,11 +2672,10 @@ export function bindWebInterface({
     const sensitivity = Number(
       latestGame.camera?.lookSensitivity ?? 0.004
     );
-    const yawSign = latestGame.camera?.invertYaw ? 1 : -1;
-    publishGameInput({
-      lookYawDelta: yawSign * dx * sensitivity,
-      lookPitchDelta: -dy * sensitivity
-    });
+    publishGameInput(gameLookDeltasR04(dx, dy, sensitivity,
+      Boolean(latestGame.camera?.invertYaw), gameLookPointer.touch,
+      Boolean($("game-r04-touch-yaw")?.checked),
+      Boolean($("game-r04-touch-pitch")?.checked)));
   };
   const onGameLookEnd = event => {
     if (gameLookPointer?.id === event.pointerId) gameLookPointer = null;
@@ -2579,6 +2684,28 @@ export function bindWebInterface({
   gameCanvas.addEventListener("pointermove", onGameLookMove);
   gameCanvas.addEventListener("pointerup", onGameLookEnd);
   gameCanvas.addEventListener("pointercancel", onGameLookEnd);
+  gameCanvas.addEventListener("lostpointercapture", onGameLookEnd);
+  let measuringR05=false;
+  $("game-r05-measure")?.addEventListener("click", event => {
+    const button=event.currentTarget, output=$("game-r05-measure-result");
+    try {
+      if(!measuringR05){runtime.execute("viewer.performance.r05.begin",{});measuringR05=true;button.textContent="Concluir medição";output.textContent="Feche o painel, jogue e retorne para concluir.";}
+      else {const data=runtime.execute("viewer.performance.r08.end",{});measuringR05=false;button.textContent="Iniciar medição";output.textContent=data.sample?`${data.sample.renderedFps.toFixed(1)} FPS renderizados · ${data.sample.seconds.toFixed(1)} s · ${data.sample.draw?.calls??0} draw calls` : "A sessão ou o perfil mudou. Repita a medição.";}
+    } catch(error){measuringR05=false;button.textContent="Iniciar medição";output.textContent=String(error?.message??error);}
+  });
+  $("game-r03-settings")?.addEventListener("toggle", () => {
+    if (!$("game-r03-settings").open) return;
+    try {
+      const status=runtime.query("viewer.performance.r05",{});
+      $("game-r05-preview").value=status.profile;
+      $("game-r09-grass-shadow").checked=Boolean(status.scatter?.nearShadowsR09);
+      measuringR05=Boolean(status.measuring);
+      $("game-r05-measure").textContent=measuringR05?"Concluir medição":"Iniciar medição";
+    } catch {}
+  });
+  $("game-r05-preview")?.addEventListener("change", event => {
+    execute("viewer.preview.r05.set", {profile:String(event.currentTarget.value)});
+  });
   $("game-invert-yaw")?.addEventListener("change", event => {
     execute("game.config.set", {
       camera: { invertYaw: Boolean(event.currentTarget?.checked) }
@@ -2593,8 +2720,10 @@ export function bindWebInterface({
     execute("game.dialog.close");
   });
 
+  $("game-r12-fullscreen")?.addEventListener("click",()=>{void toggleViewportFullscreen();});
+  $("game-r12-music")?.addEventListener("click",async()=>{const button=$("game-r12-music"),enabled=button.getAttribute("aria-pressed")!=="true";try{await runtime.execute("game.demo.r12.music.set",{enabled});}catch(error){showNotice("Áudio: "+String(error?.message??error));}const state=runtime.query("game.demo.r12.music.status",{});button.setAttribute("aria-pressed",String(state.enabled));button.textContent=state.enabled?"Música: ligada":"Música: desligada";});
   $("game-exit").addEventListener("click", () => {
-    execute("game.stop", { reason: "hud-exit" });
+    void gameLaunchR12.stop("hud-exit");
   });
   $("game-collision-debug")?.addEventListener("click", () => {
     execute("game.collision.debug.set", {
@@ -2789,9 +2918,20 @@ export function bindWebInterface({
   runtime.emit("selection.changed", initialSelection);
   runtime.emit("editor.changed", runtime.query("editor.snapshot"));
 
+  gameLaunchR12=createGameLaunchR12({documentRoot,host:browserWindow,route:new URL(browserWindow.location.href),
+    phaseChanged:phase=>{if(new URL(browserWindow.location.href).searchParams.get("demo")==="vale")renderer.setPresentationCoveredR17(phase==="ready"||phase==="starting");},
+    prepareAssets:async signal=>{try{await preloadCompiledMapsR17(new URL("../assets/demo/vale-maps-r17.bin",import.meta.url),{signal,fetcher:browserWindow.fetch.bind(browserWindow)});}catch(e){if(signal.aborted)throw e;console.warn("Mapas compilados indisponíveis; gerador nativo preservado",e);}},
+    openProject:async file=>{if(!runtimeProfile||!viewerCoordinator.isAuthority)throw Error("Demo exige sessão de runtime independente");const opened=await projectFiles.readFile(file);const result=await runtime.execute("project.open",{text:opened.text});if(!result?.loaded)throw Error("O projeto nativo não foi carregado");await runtime.execute("viewer.projection.flush.r17",{});return result;},
+    startGame:args=>runtime.execute("game.start",args),stopGame:(reason="launch-cancelled")=>runtime.execute("game.stop",{reason}),
+    prepareAudio:()=>runtime.execute("game.demo.r12b.audio.prepare",{}),
+    prepareMusic:()=>new URL(browserWindow.location.href).searchParams.get("demo")==="vale"?runtime.execute("game.demo.r12.music.unlock",{}):null,
+    stopMusic:()=>runtime.execute("game.demo.r12.music.stop",{}),reportError:showError,isRunning:()=>latestGame.state==="running"});
+  const unsubscribeStartProgressR14=runtime.subscribe("game.start.progress", progress=>gameLaunchR12?.progress(progress));
   return Object.freeze({
     ready: recoveryReady,
     dispose() {
+      unsubscribeStartProgressR14();
+      gameLaunchR12?.dispose();
       clearInterval(developerTimer);
       clearTimeout(statusTimer);
       unsubscribeEditor();
@@ -2831,13 +2971,16 @@ export function bindWebInterface({
       gameCanvas.removeEventListener("pointermove", onGameLookMove);
       gameCanvas.removeEventListener("pointerup", onGameLookEnd);
       gameCanvas.removeEventListener("pointercancel", onGameLookEnd);
+      gameCanvas.removeEventListener("lostpointercapture", onGameLookEnd);
       for (const [element, name, listener] of gameControlListeners) {
         element.removeEventListener(name, listener);
       }
       gameCanvas.removeEventListener("contextmenu", suppressViewportContextMenu, true);
       disposeFormFieldHints?.();
       toolbarBinding.dispose();
+      closeGameConsoleR09();
       panelManager.dispose();
+      authoringExitGuard?.disarm();
       sandboxRecovery.dispose();
       browserWindow.removeEventListener("pagehide", prepareGamePageExit);
       browserWindow.removeEventListener(

@@ -31,6 +31,7 @@ export function createViewerEnvironmentTexture(
   renderer,
   preset = "studio-blue"
 ) {
+  if (preset === "outdoor-valley") return createOutdoorValleyEnvironment(renderer);
   const palette = PALETTES[preset] ?? PALETTES["studio-blue"];
   const scene = new THREE.Scene();
   const resources = [];
@@ -102,4 +103,27 @@ function addPanel(scene, resources, {
   panel.rotation.fromArray(rotation);
   resources.push(panel.geometry, panel.material);
   scene.add(panel);
+}
+
+// Static equirectangular horizon, shared by background and lighting through the existing PMREM owner.
+function createOutdoorValleyEnvironment(renderer) {
+  const width=512,height=256, data=new Uint8Array(width*height*4);
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const az=2*Math.PI*(x+.5)/width, el=Math.PI*((y+.5)/height-.5);
+    const h=Math.sin(el), ridge=.035+.037*Math.sin(az*3+.5)+.018*Math.sin(az*7+1.7)+.009*Math.cos(az*13);
+    let c=mix([207,221,225],[60,118,179],smooth(0,1,h));
+    const cloud= smooth(.42,.78,.52*Math.sin(az*5+7*h)+.28*Math.sin(az*11-13*h)+.20*Math.sin(az*19+21*h))*smooth(.08,.19,h)*(1-smooth(.38,.72,h));
+    c=mix(c,[238,242,236],cloud*.68);
+    const sun=Math.max(0,Math.cos(el)*Math.cos(.48)*Math.cos(az-1.4)+h*Math.sin(.48));
+    c=mix(c,[255,244,210],Math.pow(sun,110)*.72);
+    if(h<ridge)c=mix([62,78,61],[132,155,140],smooth(-.18,ridge,h));
+    const i=(y*width+x)*4;data.set([...c.map(v=>Math.round(v)),255],i);
+  }
+  const texture=new THREE.DataTexture(data,width,height,THREE.RGBAFormat);
+  texture.colorSpace=THREE.SRGBColorSpace;texture.mapping=THREE.EquirectangularReflectionMapping;
+  texture.needsUpdate=true;const pmrem=new THREE.PMREMGenerator(renderer);
+  try{return pmrem.fromEquirectangular(texture);}finally{pmrem.dispose();texture.dispose();}
 }

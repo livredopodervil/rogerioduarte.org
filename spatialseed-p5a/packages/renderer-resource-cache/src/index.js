@@ -4,3 +4,4 @@ export {
   textureKey,
   normalizeTextureState
 } from "./ThreeResourceCache.js?build=20260731-0044b";
+export { preloadCompiledMapsR17, compiledMapStatsR17 } from "./ProceduralTextureM2.mjs";

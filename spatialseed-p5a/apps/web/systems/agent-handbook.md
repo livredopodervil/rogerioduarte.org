@@ -1,11 +1,11 @@
-# SpatialSeed — capacidades, autoria e continuidade (P5B-O4 candidato)
+# SpatialSeed — capacidades, autoria e continuidade (G2.1c candidato)
 
-Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-o4-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261203-p5c2-camera-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
-- Ambientes interativos P5A/P5B-1: botão Experimento 3D, pacote .stage.json, preparar, revisar, confirmar e jogar; consulte INTERACTIVE_STAGES.md.
-- Sistemas: botão Sistemas, carregar fonte, preparar/revisar/iniciar, avançar passos/eventos, exportar plano e snapshot. `system.define` não pertence ao console espacial.
+- Ambientes interativos P5A/P5B-1: Laboratório → Experimento 3D, pacote .stage.json, preparar, revisar, confirmar e jogar; consulte INTERACTIVE_STAGES.md.
+- Sistemas: Laboratório → Sistemas, carregar fonte, preparar/revisar/iniciar, avançar passos/eventos, exportar plano e snapshot. `system.define` não pertence ao console espacial.
 - Catálogo: as fontes dos providers registradas abaixo são referência concreta de parâmetros; o catálogo efetivamente autorizado depende da sessão (`runtime query geometry.catalog {}`). Nenhum asset externo é presumido disponível.
 - Continuidade: verificar HEAD, branch e estado real; preservar alterações. Não usar nomes de exemplos como IDs persistentes. Não há regra clínica no núcleo.
 
@@ -71,6 +71,10 @@ complementa, sem substituir:
 - Programas e experimentos recebem capabilities mínimas, produzem planos
   revisáveis e não acessam DOM, renderer ou sandbox.
 - Recursos equivalentes permanecem compartilhados enquanto a semântica permitir.
+- Figuras planares são objetos semânticos independentes. Não encaminhar seus
+  contornos à fusão automática de traços livres. Caminho e perfil derivam dos
+  pontos do esboço, não da espessura da apresentação; manter a compatibilidade
+  dos descritores legados até uma migração explícita e testada.
 
 ## Paridade operacional da linguagem SpatialSeed
 
@@ -201,6 +205,71 @@ confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
 Preserve autoridade do DynamicSystem, GUI/CLI e contratos prévios. Entrada normalizada deve escrever somente slots explicitamente declarados. O modo direto reutiliza GameRuntime e controles nativos sem física humanoide; regras de movimento/colisão analítica pertencem à fonte do autor. SVG é observador de buffers geométricos e estados existentes, com orçamento e desligamento; não implemente um segundo motor geométrico ou relógio. Compare as mesmas cargas antes/depois e faça aceitação visual Android antes de publicar. Não alegue exportação autônoma, colisão física móvel, interpolação ou persistência de vínculos nesta fatia. Base P5A publicada `b33c6c128cf5efe6bd7f78248a77062b2aacde61`; confirme HEAD real. Veja `docs/authoring/INTERACTIVE_STAGES.md`.
 
 - Cada mudança distribuída no PWA precisa de identidade de build própria, alinhada a boot/platform e precache. Cache de execução imutável por build; metadados online não sobrescrevem o fallback offline. Não remover armazenamento do usuário para resolver atualização. Autoria deve convergir na mesma superfície, com adaptadores de formatos versionados e revisão de plano, não novos interpretadores nem novas janelas independentes.
+
+## Convergência matemática e geométrica
+
+- Antes de introduzir uma operação, inventariar funções, contratos, dependências e algoritmos equivalentes no projeto. Reutilizar ou generalizar a implementação existente; especializar apenas quando a diferença matemática justificar. Evitar estruturas paralelas responsáveis pelo mesmo conceito.
+- Compor abstrações de nível superior a partir de primitivas encapsuladas, testáveis e independentes de GUI/renderização; melhorias de algoritmo nas primitivas devem beneficiar todos os consumidores, sem duplicar implementações.
+- Desenho planar, edição de malhas e modelagem 3D devem compartilhar invariantes, operadores e transações quando matematicamente equivalentes. Separar geometria conceitual, apresentação e materialização explícita. Não transformar linhas em tubos implicitamente.
+- Verificar regressões, identidade/conectividade, desempenho antes/depois com cargas equivalentes e aceitação visual real quando pertinente. Não confundir testes de núcleo com validação de interface.
+
+
+## Continuidade operacional — 2026-12-03 · LAB-R1
+
+A cada operação relevante, registrar base (branch, HEAD, build), escopo, decisões, arquivos, testes realmente executados, limitações e próximo passo em `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` e na documentação viva pertinente. Preservar histórico e atualizar o handout gerado quando suas fontes mudarem. Três cópias: checkout local do usuário (autoridade operacional), snapshot/patch de trabalho da IA (parcial quando for diagnóstico), remoto GitHub (última publicação autorizada). Registrar divergências; não declarar sincronização, commit remoto ou teste humano sem evidência. Não fazer push, merge ou reset automaticamente. Entregáveis usam identificador de versão único, sem sufixo `(1)`.
+
+## Diretriz acústica — I5.1
+
+Princípio de Rogério Duarte: descrever, instanciar e transformar o som com a mesma generalidade da geometria, separando representação e realização. Priorizar repertório clássico de domínio público e edições MIDI com licença compatível comprovada (inclusive atribuições); preferências Bach, Mozart, Wagner e Vivaldi. Bancos instrumentais externos só com proveniência e licença auditáveis; manter opcional e independente quando apropriado. Não inferir licença pela idade da obra. Explicar o escopo da próxima entrega no handoff.
+
+<!-- D1.4-ARCHITECTURE:BEGIN -->
+
+## D1.4 — Arquitetura por capacidades
+
+Referência de arquitetura: [ADR D1.4 — Modularidade e distribuição seletiva](docs/project/ADR_D14_CAPABILITY_ARCHITECTURE.md). Proposta registrada; migração ainda pendente. Reutilizar contratos e registros existentes, resolver capacidades e recursos do projeto atual, sem planos específicos de build nem exceções por título/hash. Aplicar os gates e etapas do ADR antes de homologar.
+
+<!-- D1.4-ARCHITECTURE:END -->
+
+
+<!-- D1.4.1 -->
+D1.4.1: consultar `docs/project/DISTRIBUTION_D141.md` (em relação a `ADR_D14_CAPABILITY_ARCHITECTURE.md`): contrato público de recursos de personagem, seleção condicional experimental e auditoria. Runtime ainda conservador; D1.6 Atlas Arquitetural planejado (grafo real, subgrafos colapsáveis, navegação SpatialSeed). Não considerar candidato homologado sem testes reais.
+
+
+<!-- D1.4.2a -->
+D1.4.2a: consultar `docs/project/DISTRIBUTION_D142A.md`. Fronteira nativa `authoring.navigation`; navegação histórica e manual não são raízes da distribuição Player. O HUD de estágios e os módulos executáveis compartilhados foram preservados. Verificar regressões no Android, atualidade do handbook e manifesto PWA antes de publicar. D1.4.2b: composição dos serviços de autoria e execução; D1.6: Atlas Arquitetural.
+
+
+<!-- AUDIO-A2a -->
+A2a: consultar `docs/project/AUDIO_CORE_A2A.md`. Relógio acústico único por AudioContext; agendamento antecipado de trajetórias e SMF/MIDI; gravação do barramento WAV Float32 ou codec nativo comprimido. A2b–A8 permanecem pendentes; preservar regressões e validar Android, SF2, PWA e distribuição antes de integração. Sem commit/push.
+
+
+<!-- AUDIO-A2b1 -->
+Consultar `docs/project/AUDIO_OBJECTS_A2B.md`: objetos musicais hierárquicos, semântica por domínio e primeira correção de escala mista. Animação persistente, mute de grupos, timeline, calibração SF2 e unificação acústica permanecem pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2 -->
+Consultar `docs/project/AUDIO_GROUPS_A2B2.md`: mute/solo por grupo, identidade das vozes e fase comum. A2b.3 (base e animação), sequenciador, objetos, compositor e calibração SF2 pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2d -->
+Consultar `docs/project/AUDIO_LIMITS_A2B2A.md`: consolidação dos limites e otimização A2b.2p; incidente intermitente não reproduzido; simuladores DOM compatibilizados; consultar `docs/project/AUDIO_ARCHITECTURE_A2B2D.md`; A2b.3 pendente.
+
+
+<!-- AUDIO-A2b2e -->
+Consultar `docs/project/AUDIO_TRANSPOSITION_A2B2E.md`: transposição local logarítmica, escala espacial separada, projeções acústicas L1/L2 no roadmap. Validação Android pendente.
+
+
+<!-- AUDIO-A2b3a -->
+Consultar `docs/project/AUDIO_PROJECTIONS_A2B3A.md`: projeções acústicas L1/L2, cache seletivo e reconhecimento de retas suporte axiais. Benchmark comparativo; validar Android; próximas etapas: revisão semântica, transformações comuns explícitas, índice espacial, objetos hierárquicos e congelamento.
+
+## Publicação candidata A2b.3a
+Base 0872f8c4d03295d77d7e2b10b2b73336f6b3ff62. D1.4.2a e A2b.3a; testes em outros ambientes pendentes. Versão I5.4l preservada em `versions/i54l/` e branch de backup. Congelamento acústico, animação não destrutiva e HTML único ainda pendentes. Normalização dos mocks DOM legados de testes conforme contrato do navegador, sem alteração do motor.
+
+## Autoria guiada R3 — referências persistentes durante a operação
+D-060: reutilizar slots e comandos canônicos, capturar referências explicitamente, preservar o foco da operação ao selecionar/transformar, preparar a mesma geometria para preview e commit. Ver `docs/project/GUIDED_REFERENCES_R3.md`. Validação visual Android e preview contínuo durante o arrasto permanecem pendentes. Sem reescrita do núcleo nem publicação.
+
+## Autoria guiada R4 — seleção direta
+D-061 complementa D-060: seleção prévia compatível é capturada ao ativar a operação; a próxima entrada é indicada na cena, sem clique adicional de captura. Referências capturadas permanecem estáveis até substituição explícita. Consultar `docs/project/GUIDED_SELECTION_R4.md`.
 
 
 ---
@@ -554,6 +623,18 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
       "min",
       "max",
       "round",
+      "sin",
+      "cos",
+      "atan2",
+      "sqrt",
+      "hypot",
+      "abs",
+      "floor",
+      "ceil",
+      "clamp",
+      "mod",
+      "lerp",
+      "hash1d",
       "eq",
       "ne",
       "lt",
@@ -665,10 +746,11 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
     "direct": {
       "player": "root handle; collisionMode none; no humanoid",
       "inputs": "system.inputs [{ref,kind:axis|button}] plus presentation.inputs [{channel,ref}]; channels forward,strafe,jump,sprint,jumpPressed,sprintPressed",
-      "camera": "{eye,look,follow?,fov?}; offsets in world axes; perspective WebGL, orthographic SVG",
+      "camera": "{eye,look,follow?,fov?,yawRef?}; yawRef numeric degrees about +Y; offsets rotate with heading when present; follow mask in world axes; perspective WebGL, orthographic SVG",
       "bindings": "[{target,translate?,rotate?,scale?,visible?}]; translation world delta; rotation XYZ degrees and scale factor around canonical pivot",
       "actionLabels": "optional {jump,sprint}",
       "stopWhen": "boolean state ref",
+      "audio": "optional spatialseed.stage-audio/1 descriptor; compositions (signal-composition/1), sampleRate, boolean rising-edge cues, gain and optional gainRef; see INTERACTIVE_STAGES.md; no audio capability in SES",
       "svgPreview": "optional boolean; stage.svg returns SVG string, triangles, omitted; native controls remain active",
       "example": "apps/web/systems/orbital.stage.json"
     }
@@ -726,13 +808,30 @@ está em `population.ss`.
   sem comportamento automático. Não implica contenção ou transformação.
 - Expressões: literais escalares ou arrays `[op,...args]`. `['get','field']`
   referencia o campo da própria entidade, `['get','id.field']` outra entidade.
-  `add,sub,mul,div,min,max` são binários numéricos, `round` unário; `eq,ne`
+  `add,mul,min,max` recebem 2–32 números; `sub,div` são binários; `round` unário; `eq,ne`
   igualdade estrita, `lt,lte,gt,gte` comparações numéricas (falso para não
   números); `and,or,not` booleanizam com curto-circuito, `if` avalia apenas o ramo
   escolhido, `concat` converte argumentos em texto. Não se aceitam strings de
   código, eval, callbacks, propriedades arbitrárias ou resultados não finitos.
   Validação estrutural na preparação; tipos/valores de resultados que dependem
   de estado são validados durante execução, antes de publicar mudanças.
+- P5C-1 (candidato): novos operadores puros `sin(x)`, `cos(x)` (radianos),
+  `atan2(y,x)` (radianos), `sqrt(x)` (x >= 0), `hypot(x,y)`, `abs(x)`,
+  `floor(x)`, `ceil(x)`, `clamp(x,lo,hi)` (lo <= hi), `mod(x,m)` (m > 0,
+  resto não negativo, normalizado para +0), `lerp(a,b,t)` (interpolação linear,
+  aceita extrapolação), `hash1d(seed,index)` (uint32, resultado em [0,1),
+  algoritmo inteiro fixo no avaliador, sem RNG ambiente). Todos exigem argumentos
+  numéricos finitos e rejeitam resultado não finito. `add` e `mul` com mais de dois
+  argumentos avaliam na ordem da esquerda para a direita; `min/max` são limitados
+  a 32 argumentos. As operações existentes com dois argumentos são preservadas.
+  Não há alteração de schema ou limites de AST. Funções transcendentais seguem
+  Math do ECMAScript, sem promessa de igualdade bit a bit entre plataformas.
+  Reutilize derivadas nomeadas e `get` para compartilhar expressões entre entidades;
+  isso não acrescenta funções arbitrárias, arrays de estado ou callbacks ao modelo.
+  Exemplo: `['add', ['mul', 0.7, ['sin', ['get','phase']]], ['mul', 0.3,
+  ['sin', ['mul', 2, ['get','phase']]]]]` representa uma composição harmônica.
+  A mesma expressão é aplicável a trajetórias e sinais; não implementa render
+  acústico nem amostragem em frequência de áudio. Fixtures de autoria permanecem opcionais.
 - Roteiro JSON: lista de `{event:"id"}` ou `{steps:n}`. Até 1000 entradas,
   10000 passos totais. `run` escreve o snapshot final em stdout; não há retomada
   a partir desse snapshot nesta versão. O plano inicial é persistível em JSON.
@@ -918,6 +1017,33 @@ Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local
 ### O4 — agendamento de passos por prazos monotônicos
 
 Candidato experimental `20261202-p5b-o4-r1`. O adaptador de ambientes interativos usa `performance.now()` para programar prazos absolutos de `intervalMs`; o tempo do modelo continua avançando apenas por `DynamicSystem.advance(1)`. Um passo por callback, sem sobreposição, com recuperação limitada: dívida de quatro intervalos ou mais é descartada; após quatro callbacks consecutivos atrasados, o próximo prazo é reancorado. Pausa/reset/stop invalidam callbacks antigos; retomada começa em um novo prazo. A execução manual mantém sua semântica. Sob sobrecarga, suspensão ou throttling, não há garantia de sincronismo com o tempo real, e não se saltam estados do modelo. Nenhuma mudança de contrato, colisão, física, renderer, grafo ou núcleo temporal; O5 interpolação continua adiada. Benchmark `tools/test_stage_clock_o4.mjs --benchmark` usa os mesmos 20 passos de Wilson e carga artificial de apresentação de 8 ms, antes/depois, sem WebGL. Aceitação visual Android pendente.
+
+### P5C-2 — câmera relativa à orientação (candidato)
+
+Em `direct:true`, `camera` aceita opcionalmente `yawRef:"vehicle.heading"`, referência numérica finita entre -10000 e 10000 **em graus**, positiva em torno de +Y (de +X para -Z). Sem `yawRef`, comportamento anterior intacto. Com ela, `eye` e `look` são offsets no referencial de guinada, enquanto `follow` continua máscara de translação nos eixos mundiais. O autor pode ligar `rotate:[0,"vehicle.heading",0]` e `camera.yawRef` à mesma propriedade. `eye:[0,4,8],look:[0,1,-3]` acompanha um veículo cuja frente inicial aponta para -Z. A guinada é normalizada módulo 360. A câmera se atualiza mesmo sem deslocamento; SVG e WebGL recebem a mesma pose projetada. Não altera o estado do modelo, colisões ou documento. Não inclui pitch/roll, amortecimento ou interpolação O5 nesta fatia.
+
+Auditoria de carregamento opt-in: acrescentar `?bootAudit=1&scenario=local` à URL do editor. O botão Baixar auditoria salva JSON local com tempos de navegação e fases, recursos (até 2048), controller PWA, build, estado online/standalone e métricas do runtime disponíveis no momento do download. `ready` mede retorno de startApplication, não primeiro frame WebGL nem instalação completa do service worker. Transferência zero não comprova cache; tempos concorrentes não devem ser somados. Comparar mesma versão, dispositivo e cenário em pelo menos três cargas; offline real requer desconexão, não apenas localhost. Sem envio de telemetria.
+
+## A2-R1 — áudio declarativo procedural (candidato)
+
+No retorno da fonte espacial, `audio` é opcional; não modifica `system.define`, a autoridade temporal ou as capabilities SES. O mesmo pacote `.stage.json` passa pelo fluxo normal `stage.prepare`, revisão e `stage.start`. Sem áudio, o comportamento anterior é preservado.
+
+```javascript
+// Dentro de return {version:'spatialseed.stage-presentation/1', ...}
+audio: {
+  version:'spatialseed.stage-audio/1', sampleRate:24000,
+  compositions:[{id:'pulse',composition:{
+    version:'spatialseed.signal-composition/1', duration:.2,
+    signals:[{id:'tone',frequency:440,partials:[{ratio:1,amplitude:.8}]}],
+    instances:[{id:'a',signal:'tone',start:0,duration:.2,pitch:1,gain:.5,pan:0,attack:.01,release:.05}]
+  }}],
+  cues:[{id:'fire',composition:'pulse',trigger:'laser.active',gain:.3}]
+}
+```
+
+`trigger` deve ser uma referência booleana existente ou `$playing`. Dispara na borda de subida enquanto o estágio está executando; manter verdadeiro não repete. A primeira leitura após iniciar/retomar considera o estado anterior falso. Pausa, reset, término e saída silenciam e reinicializam os gatilhos; passos manuais pausados são silenciosos. Nesta fatia um gatilho terminal que coincida com `stopWhen` não toca. `gain` (padrão .1) é multiplicado por `gainRef` numérico opcional, limitado a [0,1] e amostrado no disparo; não é modulação contínua. Cada cue possui uma voz, reiniciada se disparar novamente. Composições podem ser compartilhadas entre cues; a soma dos ganhos máximos não excede 1. Taxas 8000/16000/24000/44100/48000 Hz; até 4 composições, 8 cues, 480000 frames agregados, 4 milhões de avaliações de componentes estimadas conservadoramente. As restrições A1 continuam aplicadas; componentes acima de Nyquist são omitidos pelo núcleo A1. IDs únicos, referências validadas antes do commit.
+
+O host realiza WAV uma vez por sessão antes do commit, com importação dinâmica do adaptador; URLs blob locais são liberadas na saída. Usa GameAudioRuntime existente, sem dependências de rede ou novo relógio no modelo. Política de reprodução do navegador pode bloquear o áudio; `stage.status.audio` apresenta `sampleRate`, `frames`, `work`, `synthesisMs`, `started` (tentativas) e `error`; a interface mostra o erro. O áudio não é fonte de verdade do sistema. A execução não garante sincronização de precisão de amostra, reprodução em passos pausados, áudio terminal, espacialização 3D, modulação contínua ou persistência dentro de `.spatialseed`. Exemplo externo `examples/catalogs/orbital-audio.stage.json`; importar como qualquer estágio, não executar automaticamente. Testar início, disparo, pausa, reset e saída. Player simplificado fica em etapa posterior.
 
 
 ---
@@ -1568,6 +1694,317 @@ Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local
 ### O4 — agendamento de passos por prazos monotônicos
 
 Candidato experimental `20261202-p5b-o4-r1`. O adaptador de ambientes interativos usa `performance.now()` para programar prazos absolutos de `intervalMs`; o tempo do modelo continua avançando apenas por `DynamicSystem.advance(1)`. Um passo por callback, sem sobreposição, com recuperação limitada: dívida de quatro intervalos ou mais é descartada; após quatro callbacks consecutivos atrasados, o próximo prazo é reancorado. Pausa/reset/stop invalidam callbacks antigos; retomada começa em um novo prazo. A execução manual mantém sua semântica. Sob sobrecarga, suspensão ou throttling, não há garantia de sincronismo com o tempo real, e não se saltam estados do modelo. Nenhuma mudança de contrato, colisão, física, renderer, grafo ou núcleo temporal; O5 interpolação continua adiada. Benchmark `tools/test_stage_clock_o4.mjs --benchmark` usa os mesmos 20 passos de Wilson e carga artificial de apresentação de 8 ms, antes/depois, sem WebGL. Aceitação visual Android pendente.
+
+### G2a — polígono livre preenchido
+
+Build `20261203-g2a-planar-r1`. No workspace de desenho 2D, escolha Polilinha, Preenchimento e Fechar polilinha. Três ou mais vértices distintos em um contorno simples permitem criar uma superfície, inclusive côncava, pelo provider `shape` existente. O plano ativo, a posição, a orientação e o esboço semântico são preservados. O fechamento repetido no ponto inicial é removido para o preenchimento. Autointerseções, arestas degeneradas e sobrepostas são rejeitadas com tolerância numérica; não se trata de um predicado exato. Prévia com dois pontos permanece aberta. Polilinhas abertas, traços de tubo, retângulos e polígonos regulares mantêm o comportamento anterior. Contorno e preenchimento independentes, aparência SVG, edição posterior dos caminhos e as booleanas/sculpt ainda não foram implementados. A validação simples de interseções tem custo quadrático no pior caso; monitorar contornos grandes. Não há novas dependências de runtime. Teste `tools/test_planar_fill_g2a.mjs --vendor` mede criação de descritores, não FPS.
+
+### G2a R2 — interação da polilinha
+
+Build `20261203-g2a-planar-r2`. Vértices confirmados no pointerup de um toque isolado com tolerância de 8 pixels CSS; arrastos e gestos de navegação não acrescentam pontos. Gestos de dois/três dedos preservam os vértices aceitos e usam ToolGestureNavigation existente. Prévia transitória com segmentos lineares e marcadores, coordenadas no plano fixo; hover de mouse separado, sem reconstrução de tubos. O botão Concluir publica uma única geometria; Desfazer ponto retira o último vértice e Cancelar descarta o rascunho. A faixa contextual recebe estados diretamente do controlador, fora da barra rolável. Continuidade, quando habilitada, mantém a ferramenta para um novo desenho. A geometria persistente de traços continua sendo tube; não foi corrigida nesta fatia a amostragem final dos tubos, o contorno planar independente, nem a edição posterior dos vértices. Sem mudança dos contratos persistentes ou novas dependências. Teste de gestos com canvas sintético, não substitui o teste multitouch real.
+
+### G2.0b — convergência topológica (primeira fatia)
+
+Build `20261203-g20-topology-r1`. Em `MeshTopologyOperations`, weld e collapse reutilizam a mesma compactação de índices, eliminando apenas os vértices absorvidos, preservando os demais pontos isolados, remapeando faces/arestas e selecionando o resultado por identidade de índice, não por proximidade. Delete com removeUnused=false preserva todos os vértices não excluídos. A política de limpeza explícita e o default removeUnused dos outros operadores continuam inalterados. O grafo sem faces já é suportado por este núcleo. IDs persistentes e mapas de linhagem gerais ainda não foram implementados. G2a R2 corrigiu os gestos mas foi rejeitado na aceitação visual: o traço final ainda é tube. Nenhuma alteração no renderer nesta fatia; não é uma correção visual do desenho planar. `tools/test_topology_convergence_g20.mjs` contém 13 casos, oito regressões reproduzidas na base e benchmark CPU com 128 vértices. Sem dependências adicionais.
+
+### G2.1a — fronteira conceitual de pontos e arestas
+
+Build `20261203-g21a-graph-r1`. BufferGeometryProvider preserva índices explicitamente vazios; a projeção não pode inferir triângulos a partir de pontos soltos. MeshEditController usa o descritor buffer existente, sem conversão visual, e inicia grafos sem faces com removeUnused=false e política de coincidência independente. SpatialReferenceResolver reutiliza topologyOf e orderEdgeChain, consome buffer diretamente e admite cadeias fechadas como perfis. Topologia calculada uma vez por resolução; não materializa Three para entradas buffer. Perfis continuam sujeitos às verificações existentes de planaridade e degeneração; validação geral de autointerseção, orientação de perfis e furos fica pendente. Não altera os serviços explícitos de tubo, extrusão, revolução e varredura. O renderProfile legado ainda classifica buffers sem faces como open-surface; a projeção persistente de pontos/linhas, classificação completa por dimensão, identidade persistente e substituição do controlador planar ficam para G2.1b e etapas seguintes. Não é uma correção visual da polilinha antiga. Dois conversores de buffers Three para descritores de superfícies ainda existem; consolidar no limite arquitetural apropriado, não introduzir terceiro. Teste test_graph_boundary_g21a.mjs inclui oito casos e benchmark de extração de contorno triangular com a mesma carga. Sem novas dependências.
+
+### G2.1b — edição dos caminhos geradores de tubos
+
+Build `20261203-g21b-path-controls-r1`. O controlador de edição já possuía grafo de controle do tubo, mas a entrada no renderer exigia um batch convencional; tubos opacos em BatchedMesh eram rejeitados. O renderer passa a admitir o recurso heterogêneo único, não conjuntos de traços, e mantém a política de visibilidade existente. A sessão edita pontos/arestas do gerador com o operador topológico comum. A projeção do tubo usa o mesmo descritor que o commit. Durante o arrasto mostra apenas o grafo; ao soltar reconstrói o tubo pelo provider existente. Coincidência independente e deformação proporcional desligada por padrão no caminho. Faces não são componentes do gerador. Divisão topológica inicialmente só em polilinha aberta, com reconstrução da sequência pela conectividade existente; demais operações topológicas bloqueadas até terem contrato paramétrico adequado. Curvas Bézier, Catmull-Rom e polilinhas fechadas admitem transformação dos controles sem alteração de conectividade. Undo, redo, cancelar e commit existentes. HUD e painel informam o contexto e a indisponibilidade de operações incompatíveis. Não é edição de malha livre do tubo, não é relação persistente entre dois objetos distintos, não substitui ainda o desenho planar antigo. Validação visual e de WebGL obrigatória no Android. Sem novas dependências.
+
+### G2.1c — traços desenhados e abertura do painel
+
+Build `20261203-g21c-drawn-controls-r1`. O comando path.stroke.create cria stroke-bundle, inclusive para um único traço. A edição desse objeto agora usa os controles geradores do mesmo núcleo de caminhos e preserva ID do traço e chunk, parâmetros, origem e âncora. O renderer resolve o recurso heterogêneo pelo ID do chunk e mantém a política de visibilidade na reconstrução. Conjuntos de múltiplos traços fundidos continuam bloqueados explicitamente até seleção individual de traços, sem conversão destrutiva em malha. O painel Editar usa o callback de abertura existente também para Materiais e luzes. O desenho planar antigo ainda não foi substituído; validação visual pendente.
+
+### P1c.2 — 20261203-p1c2-storage-r1
+
+P1c.2: persistência híbrida opcional SSLAB2 (.ssbin), abertura por assinatura, JSON legado preservado; codec e leitura regional seletiva SSREG1 testados no Node. Aceitação Android/PWA pendente. Pausar expansão da persistência; priorizar regressão do Laboratório 3D (Falha não tratada no Worker). Retomar P1c.3: residência hierárquica ligada à autoridade espacial/ScaleWindow, dependências, carregamento seletivo e escrita incremental, deduplicação global; P2: quantização tolerada; P3: precisão arbitrária e expressões exatas; P4: operações adaptativas. Preservar geradores e relações, sem duplicar interpretadores.
+
+
+## LAB-R1 — Laboratório e grid (03/12/2026)
+
+Base observada no diagnóstico: `cb02b0e17af8e180f1d9245291695639c84d5e82`, branch `experiment/distributed-worlds-p4b3`, build `20261203-p1c2-storage-r1`. Checkout `~/spatialseed-p4b3-20261202-111511-661176/candidato`. Três arquivos de diagnóstico não rastreados; preservar. Usuário relatou que o worker voltou a funcionar; causa não determinada. Persistência compacta fica em roadmap.
+
+Candidato `20261203-lab-r1`: menu Laboratório concentra palco 3D, bancada de sistemas, experimentos paramétricos/históricos, procedimentos, console, abrir script, animação e capacidades. Grid local começa invisível, alterna na barra e é suprimido no renderer em jogo; preferência da sessão é restaurada na edição. Catálogo paramétrico inicialmente vazio; importar lista de definições JSON por registro existente, sem avaliação. Wilson é o único exemplo inicial de sistemas/palco. Conteúdo opcional em `examples/catalogs/` e protótipos históricos fora do precache; fontes mantidas no repositório. A biblioteca importada vive na sessão; persistência futura não implementada.
+
+Método: checkout local do usuário, snapshot/patch da IA e GitHub publicado são cópias distintas. O snapshot ZIP é parcial; não foi executado um browser real nem a suíte integral nele. Instalador verifica base e hashes, aplica patch sem commit, regenera handbook e precache e executa validações locais. Registrar resultados a partir do relatório; aceite humano pendente, não publicar automaticamente.
+
+Retomada: executar editor local na porta 8912 (ou porta livre), verificar menus e importações, Wilson, programa SES, grid edição→jogo→edição, modo móvel, PWA e Gamebras. Conferir `git diff`, relatório, gates e estado remoto antes de integrar.
+
+### LAB-R1 — diagnóstico do gate (03/12/2026)
+Relatório local: patch aplicado sobre cb02b0e17af8e180f1d9245291695639c84d5e82, sem commit/push. Quatro testes estruturais, visual em harness SES, precache (508 arquivos) e auditoria web aprovados. Gate P5B falhou ao resolver `three` no Node, porque a invocação do instalador não forneceu resolução equivalente ao importmap do navegador. O patch do teste alterou apenas o caminho do catálogo orbital. Não há evidência de regressão do motor por esse erro. Reexecutar com `spatialseed-validar-lab-r1-gate.py`, que usa os alvos locais do importmap, sem npm ou mudanças no checkout. Script com sintaxe Python verificada; execução integral ainda depende do checkout Termux. Aguardar relatório e teste visual real antes de commit/publicação. Cópia IA: snapshot parcial e patch; remoto não verificado nesta operação.
+
+### LAB-R1 — gate aprovado e revisão da portabilidade gráfica (03/12/2026)
+Relatório `spatialseed-lab-r1-gate-20261203-155126-922497.txt`: Node v26.13.1, resolução de three e addons pelo vendor local, P5B PASS, exit 0; sem DOM/WebGL, sem alterações adicionais, commit ou push. HEAD cb02b0e17af8e180f1d9245291695639c84d5e82, branch experiment/distributed-worlds-p4b3. Warning MODULE_TYPELESS_PACKAGE_JSON não bloqueante: index.js de script-runtime é ESM sem type explícito no escopo de package.json; auditar CommonJS antes de alterar metadados. Aceitação visual LAB-R1 ainda pendente.
+Revisão do ZIP de diagnóstico anterior ao LAB-R1: 244 arquivos JS/MJS/TS em source, 35 com imports diretos de three/three/addons por busca textual (12 em apps/web, 17 em renderer-three, 6 nos demais grupos). Amostra parcial, não inventário completo nem contagem de dependências indiretas. ThreeRegionRenderer.js tinha 8624 linhas, createWebRuntime.js 4445. SceneProjectionScheduler e InstanceGraphProjectionCache já entregam projeção e deltas a renderer.update/applyChanges; ViewerCameraController recebe surface: renderer. Bootstrap instancia ThreeRegionRenderer diretamente, verifica apiVersion da classe e usa métodos/campos específicos; registro de geometria, seleção, lotes, cache, colisão derivada e visuais nativos precisam de auditoria de fronteira. OutlineRenderer existente não comprova substituibilidade 3D completa.
+Roadmap proposto, não implementado: inventário integral de dependências e contratos; teste de conformidade com adaptador de referência sem GPU; interfaces de dados neutros para geometria, aparência, câmera, seleção, colisão e deltas; extrair adaptador Three mantendo comportamento e benchmarks; protótipo de segundo backend opt-in (Babylon/PlayCanvas ou backend mínimo), depois ampliar cobertura. Alternativa separada: WebGPURenderer do próprio Three, com verificação de versão, materiais e Android. Não substituir Three nem alterar package.json nesta operação. Cópia IA: snapshot parcial, patch e handoff; local confirmado pelo relatório; GitHub não verificado nesta operação.
+
+### FILE-R1 — abertura e salvamento compatíveis (03/12/2026)
+Candidato `20261203-file-r1`, sobre LAB-R1 ainda não commitado, HEAD cb02b0e17af8e180f1d9245291695639c84d5e82. Usuário conseguiu baixar `.ssbin`, mas Abrir e Salvar apresentaram erro de file picker; mensagem DOMException exata não coletada. Hipótese: API nativa bloqueada ou perda de ativação do usuário no fallback. O botão Abrir passa a chamar diretamente o input de arquivos, sem await ou tentativa de API nativa e sem filtro MIME que possa ocultar extensões personalizadas no Android. O leitor existente recebe File e identifica JSON/SSLAB2 pela assinatura, sem alteração de codec, schema ou serviço de projeto. Salvar normal em dispositivo móvel reconhecido usa o download compatível com nome solicitado antes do download; desktop conserva o fluxo anterior. Salvar compacto permanece inalterado. Abrir em nova aba e seletores de outros recursos ficam fora desta fatia. Testes de rotas em harness JS, teste do gateway P1c.2 no checkout completo, manifesto PWA e handbook; teste real Android, abertura do arquivo compacto do usuário e aceitação visual continuam necessários. Não publicar antes da validação. Snapshot IA parcial; remoto não verificado. Portabilidade gráfica continua no roadmap, sem implementação nesta etapa.
+
+Validação na cópia parcial da IA: harness JS aprovado (abertura síncrona, download móvel, cancelamento, desktop nativo e fallback, roteamento dos dois formatos, falha de leitura sem carregar). Chromium headless com DOM mínimo e toque emulado confirmou evento filechooser e seleção de fixture .ssbin; não executou o editor completo, o codec real nem o seletor Android. Teste LAB-R1 de precache agora compara build do manifesto ao build-info, evitando skip após atualização.
+
+### 2026-12-03 — P5C-1 math-r1 (candidato)
+
+FILE-R1: usuário relatou funcionamento da abertura e ressalva sobre seletor de fotos Android; não inferir teste de todos os formatos. P5B gate PASS com importmap vendorizado. HEAD cb02b0e17af8e180f1d9245291695639c84d5e82; branch experiment/distributed-worlds-p4b3; LAB-R1/FILE-R1 locais sem commit conhecido. IA: snapshot parcial reconstruído pelos patches anteriores; remoto não conferido.
+
+P5C-1: ampliar operadores matemáticos puros e composição n-ária limitada (add/mul/min/max); reutilizar derivadas nomeadas, sem novas capabilities, renderer, schema ou orçamento. Teste tools/test_p5c1_math.mjs exercita SES, grafo e rejeição atômica; execução integral requer checkout local. Atualizar catálogo, handbook, precache, fonte do roadmap e projeções via seedctl. A confirmação dos gates e aceite humano permanecem pendentes.
+
+Direção: demonstrações audiovisuais estéticas são prioridade para prospecção e financiamento; áudio é domínio de primeira classe (sinais, instâncias, composição, resolução variável, espaço-tempo e persistência), não efeito opcional. Próximas fatias: P5C-2 câmera, A0/A1 síntese/composição sonora com backend independente e G2 desenho/malha, mantendo O5 interpolação e persistência; sem simulação acústica integral como condição de síntese. Outro agente permanece autor/testador de experimentos; exemplos opcionais fora da distribuição principal. Sem alteração de status oficial de aceitação ou publicação.
+
+### 2026-12-03 — P5C-2 camera-r1 e auditoria de carregamento
+
+Usuário solicitou prosseguir a implementação antes de otimizar, mas manter auditoria contínua de desempenho e tempo de carga online/offline. Candidato 20261203-p5c2-camera-r1, base esperada cb02b0e17af8e180f1d9245291695639c84d5e82, branch experiment/distributed-worlds-p4b3, com P5C-1 math-r1 aplicado. P5C-1 local ainda sem relatório recebido; instalador exige hashes exatos e não força. IA: snapshot parcial reconstruído, não checkout completo; remoto não verificado, sem publicação. Câmera: yawRef opcional numérico em graus, offsets relativos à guinada, follow mundial, mesma pose SVG/WebGL; nenhum novo relógio, solver ou dependência gráfica. Interpolação/amortecimento O5 e orientação 3D completa pendentes. Auditoria opt-in ?bootAudit=1, relatório JSON local, sem coleta remota e sem loop adicional. Ready = retorno de startApplication. Medições reais e comparação de builds pendentes. Próxima fatia A0/A1 sinal procedural, instâncias, amostragem e composição; preservar G2 e O5.
+
+
+## A1-R1 — execução local 20261203-211900-370119
+Operação: instalação; gates: PASS. HEAD cb02b0e17af8e180f1d9245291695639c84d5e82, branch experiment/distributed-worlds-p4b3. Relatório spatialseed-a1-r1-20261203-211900-370119.txt. GitHub não consultado nem alterado; aceite humano e boot real pendentes.
+Contrato e testes: docs/project/ACOUSTIC_A1_R1.md. A1 é uma bancada experimental, não uma capability SES. Convergência GIL/Estúdio/RD Audio, G2 e O5 continuam no roadmap.
+
+
+## A2-R1 — execução local 20261203-215255-780279
+Operação: instalação; gates: PASS. HEAD cb02b0e17af8e180f1d9245291695639c84d5e82, branch experiment/distributed-worlds-p4b3. Relatório spatialseed-a2-r1-20261203-215255-780279.txt. GitHub não consultado nem alterado; aceite humano e boot real pendentes.
+Contrato e testes: docs/authoring/INTERACTIVE_STAGES.md (A2-R1). Áudio declarado em stage, sem novas capabilities SES. Player simplificado fica para depois; G2/O5 e convergência RD preservados.
+
+
+## Player R1 — execução local 20261203-222713-455865
+Operação: instalação; gates: FALHOU/PENDENTE. HEAD cb02b0e17af8e180f1d9245291695639c84d5e82; branch experiment/distributed-worlds-p4b3; relatório spatialseed-player-r1-20261203-222713-455865.txt. GitHub não verificado.
+Catálogo e editor temporário, entrada padrão Player, Estúdio em ?editor=1. Ver docs/project/PLAYER_R1.md. Validar Android, áudio e PWA; HUD/menu declarativos, O5, G2, grupos e ordenação topológica continuam pendentes.
+
+
+## Player R2 — operação local 20261203-223714-853361
+HEAD: cb02b0e17af8e180f1d9245291695639c84d5e82; branch: experiment/distributed-worlds-p4b3; operação: correção R2. Testes de identidade/contrato: PASS. O R1 removia sandboxIdentity antes do SandboxRecoveryController. R2 restaura BrowserSandboxIdentity com armazenamento em memória por iframe; editor mantém a identidade persistente. Android/WebGL/áudio e auditoria real de boot pendentes. Nenhum commit ou push; remoto não consultado. Próximo passo: abrir catálogo e executar um jogo, depois abrir editor; só publicar após validação.
+
+
+## Player LLM-R1 — operação local 20261203-230429-228990
+HEAD cb02b0e17af8e180f1d9245291695639c84d5e82; branch experiment/distributed-worlds-p4b3. Guia para agentes e link ao handbook existente; nenhum runtime alterado. Operação: instalação. Gate Player: PASS. Gamebras S1.91/J27–J33: port declarativo pendente; usuário confirmou jogos R2, editor não testado.
+
+
+## Player R3 — 20261203-232517-774062
+HEAD cb02b0e17af8e180f1d9245291695639c84d5e82; branch experiment/distributed-worlds-p4b3. Catálogo 12 experiências; ZIP, guia HTML, música padrão desativada. FALHA: node --input-type=module - tools/test_player_catalog_r1.mjs Sem commit ou publicação.
+
+
+## Player R3 — correção do gate de materiais (20261203-233042-214538)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Corrigido somente `tools/test_player_catalog_r1.mjs`: autorização de mapas na criação, rejeição de intenções não autorizadas; sem mudança no motor ou nos jogos. FALHA: /data/data/com.termux/files/usr/bin/python tools/generate_authoring_handbook.py --check Sem commit ou publicação.
+
+
+## Player R3 — consolidação documental (20261203-233557-606838)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Causa da divergência: handoff alterado após geração do handbook. Gates funcionais nesta execução: tools/test_player_catalog_r1.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS. Handbook e precache devem ser regenerados após este registro; resultado final dos checks no relatório externo desta execução. Teste visual Android e métricas reais de carregamento não confirmados. Cópia remota não verificada nem alterada. Sem alteração funcional, commit, push, merge ou reset.
+
+
+## Player R4 residente (20261204-000614-378378)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R4_RESIDENT.md. EF9: contexto original e entrada interna ao piso; HUD e diálogo; Estação parcial; runtime residente com limpeza e auditoria/2. Gates: tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Medições Android e paridade Gamebras pendentes. Handoff atualizado antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Player R6 consolidação (20261204-011450-473310)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R6_GUIDANCE.md. Origem R4, destino R6. Guiagem declarativa em cinco EF9, TTS opcional, decisões/feedback, legendas de séries e guia LLM-R3. HUD compacto, runtime residente e geometria/sistemas preservados. Gates: tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Medições Android e paridade Gamebras pendentes. Handoff atualizado antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Player R7 consolidação (20261204-014056-701738)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R7_MEDIA.md. Origem R6, destino R7. Mídia SVG/GIF/WebP, transcrição, destaque por evento nativo de palavra, legenda opcional sobre cena, guia LLM-R4. HUD compacto, runtime residente e sistemas preservados. GIL avançado ainda não integrado. Gates: tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Medições Android e paridade Gamebras pendentes. Handoff atualizado antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Player R7.1 consolidação (20261204-015908-645026)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R71_EDUCATION.md. Origem R7, destino R7.1. Correção CSS móvel, texto e voz persistentes na cena, cinco guias EF9 com SVG/SMIL, narração explícita, detalhes estáticos 3D e instruções de manipulação. Sistemas físicos originais preservados. Geo3/GIL avançado e paridade Gamebras pendentes. Gates: tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Validação visual Android pendente. Handoff atualizado antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Player R7.2 consolidação (20261204-021925-163168)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R72_OVERLAY.md. Origem R7.1, destino R7.2. Português revisado nas 20 páginas EF9 e rótulos; legendas flutuantes, frase por frase com eventos reais de palavra, overlay de mídia, gráficos e controles independentes do painel. GIL3 (não Geo3); referência publicada GIL Timeline Workspace 0.3.1, integração pendente de recuperar fontes completas. Gates: tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Visual Android e qualidade real de TTS pendentes. Handoff antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Player R7.3 consolidação (20261204-024023-659153)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R73_GLASS_GIL.md. Origem R7.2, destino R7.3. Corrigida prioridade CSS que ocultava todo o acetato; cinco EF9 iniciam com mídia, gráfico transparente, botões SVG e legenda. Recuperados 16 módulos originais GIL Timeline 0.1 do player HTML histórico, adaptador independente, loop visual em Wilson. GIL áudio, vínculo físico, billboards e Workspace 0.3.1 pendentes. Gates: tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Chromium fixture visual aprovado; WebGL/SES Android e voz real pendentes. Handoff antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Player R7.3.1 consolidação (20261204-025354-470379)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Ver docs/project/PLAYER_R731_VISIBILITY.md. Origem R7.3, destino R7.3.1. Corrigido visibility:hidden no CSS bootstrap além do display; somente Wilson EF9 no catálogo, clássico preservado. Auditoria inclui estilo computado. Gates: tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Chromium com CSS real e canvas substituto aprovado em duas orientações; Android, WebGL e voz real pendentes. Handoff antes dos geradores. Remoto não verificado. Sem commit ou push.
+
+
+## Corredor Orbital Neon R1 (20261204-032023-345288)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R7.3.1, destino Orbital R1. Ver docs/project/PLAYER_ORBITAL_R1.md. Cenário modular de reciclagem independente, câmera X/Y, resposta e escudo, telemetria, GIL decorativo, narração opcional e material HTML. Originais mantidos. Gates: tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R8a — objetos canônicos e Wilson R2 (20261204-041811-452758)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem Orbital R1, destino R8a. Ver docs/project/PLAYER_R8A_CANONICAL.md. Wilson R2 no catálogo com narração integral; biblioteca estática de dez GLB e onze instâncias da Estação, carregamento opcional com proxies preservados. Originais mantidos. Arquivos e licenças precisam de verificação local; não publicar binários sem licença. Gates: tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R8b.1 — ações de personagem e sombras (20261204-043952-538198)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R8a, destino R8b.1. Ver docs/project/PLAYER_R8B1_ACTIONS.md. Ações nativas de soco, agachar e sentar; perfil de sombras temporário, restrito à Estação. Inventário de rig e clipes. Combate com adversário, deslocamento de móveis, escala e validação visual pendentes. Arquivos e licenças precisam de verificação local; não publicar binários sem licença. Gates: tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R8b.2 — papéis físicos da Estação (20261204-050247-793950)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R8b.1, destino R8b.2. Ver docs/project/PLAYER_R8B2_ROLES.md. Integração de papéis espaciais para degraus, móveis, escala e adversário; preserva sombras. Auditoria de 14 recursos, licenças e rastreamento pendentes. Validação integral no Android pendente; não publicar binários sem licença. Gates: tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R9a — áudio e feedback audiovisual (20261204-052758-254897)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R8b.2, destino R9a. Ver docs/project/PLAYER_R9A_AUDIO_FEEDBACK.md. Arquivos sonoros locais, polifonia, mix estático, laboratório e feedback GIL de impacto confirmado. HUD acionado por pointerdown não primário; validação visual, auditiva e toque simultâneo no Android pendentes. Sete capacidades da Estação R8b.2 assinaladas pelo usuário. Distribuição e licenças pendentes de evidência. Sem publicação automática. Gates: tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R9a.1 — diagnóstico de inicialização PWA (20261204-053852-176561)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R9a, destino R9a.1. Ver docs/project/PLAYER_R9A1_PWA_DIAGNOSTICS.md. Mantém o gate PWA; informa builds e oferece auditoria antes do runtime. Arquivos sonoros locais, polifonia, mix estático, laboratório e feedback GIL de impacto confirmado. HUD acionado por pointerdown não primário; validação visual, auditiva e toque simultâneo no Android pendentes. Sete capacidades da Estação R8b.2 assinaladas pelo usuário. Distribuição e licenças pendentes de evidência. Sem publicação automática. Gates: tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R9b.1 — partitura musical (20261204-115701-330645)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R9a.1, destino R9b.1. Ver docs/project/PLAYER_R9B1_MUSIC_SCORE.md. Partitura, ganho dinâmico, GIL por RMS e osciloscópio; áudio Android pendente. Histórico anterior: R9a.1. Ver docs/project/PLAYER_R9A1_PWA_DIAGNOSTICS.md. Mantém o gate PWA; informa builds e oferece auditoria antes do runtime. Arquivos sonoros locais, polifonia, mix estático, laboratório e feedback GIL de impacto confirmado. HUD acionado por pointerdown não primário; validação visual, auditiva e toque simultâneo no Android pendentes. Sete capacidades da Estação R8b.2 assinaladas pelo usuário. Distribuição e licenças pendentes de evidência. Sem publicação automática. Gates: tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Teste visual Android e desempenho real pendentes. Curadoria antes de publicação. Sem commit ou push.
+
+
+## Player R9b.2 — candidato de publicação (20261204-143504-428640)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R9b.1, destino R9b.2. Ver docs/project/PLAYER_R9B2_RELEASE_CANDIDATE.md e docs/project/PLAYER_R9B1_MUSIC_SCORE.md. Efeito GIL estendido ao viewport, tremor visual moderado, síntese e catálogo preservados. Gates: tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Áudio, WebGL, controles e recuperação PWA no Android precisam de validação. Auditoria técnica da distribuição não autoriza publicação nem confirma licenças. Sem commit ou push.
+
+
+## Player I1 — aquisição independente experimental (20261204-160409-864929)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem R9b.2, destino I1. Ver docs/project/PLAYER_I1_INPUT_ACQUISITION.md. Aquisição passiva na thread principal, buffers separados e métricas. Consumidores antigos intactos; I2 áudio imediato, I3 scheduler, I4 sensores/gestos, I5 paralelização pendentes. Gates: tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Áudio, WebGL, controles e recuperação PWA no Android precisam de validação. Auditoria técnica da distribuição não autoriza publicação nem confirma licenças. Sem commit ou push.
+
+
+## Player I2 — resposta acústica imediata (20261204-171848-605144)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I1, destino I2. Ver docs/project/PLAYER_I2_REALTIME_AUDIO.md. Instrumento direto, cinco gravações originais recuperadas, fallback nativo e métricas de submissão. Gates: tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Latência física, áudio Android, multitouch real, WebGL, PWA e distribuição ainda exigem teste. Publicação somente com autorização; usuário quer incluir I1/I2.
+
+
+## Player I3 — coordenação cooperativa (20261204-175133-685256)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I2, destino I3. Ver docs/project/PLAYER_I3_COOPERATIVE_SCHEDULER.md. I2 aprovado pelo usuário. Fila cooperativa para HUD e projeção, entrada/áudio fora da fila, orçamento observacional. Gates: tools/test_cooperative_scheduler_i3.mjs: PASS; tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Latência física, áudio Android, multitouch real, WebGL, PWA e distribuição ainda exigem teste. Publicação somente com autorização; usuário quer incluir I1/I2.
+
+
+## Player I3a — jogos e música (20261204-181248-946506)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I3, destino I3a. Ver docs/project/PLAYER_I3A_GAMES_MUSIC.md. I2 e I3 aprovados pelo usuário. Voo e corridas 2.2x, seis jogos com trilhas originais, volume separado e auditoria de passos. I4 sensores ainda pendente. Gates: tools/test_game_music_i3a.mjs: PASS; tools/test_game_speed_i3a.mjs: PASS; tools/test_cooperative_scheduler_i3.mjs: PASS; tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: FAIL; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: FAIL; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Latência física, áudio Android, multitouch real, WebGL, PWA e distribuição ainda exigem teste. Publicação somente com autorização; usuário quer incluir I1/I2.
+
+
+## Player I3a.1 — correção dos gates (20261204-181824-452029)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I3a, destino I3a.1. Corrige as asserções I1/R4 após a inclusão de stageTiming e Música; todos os gates preservados. Ver docs/project/PLAYER_I3A_GAMES_MUSIC.md. I2 e I3 aprovados pelo usuário. Voo e corridas 2.2x, seis jogos com trilhas originais, volume separado e auditoria de passos. I4 sensores ainda pendente. Gates: tools/test_game_music_i3a.mjs: PASS; tools/test_game_speed_i3a.mjs: PASS; tools/test_cooperative_scheduler_i3.mjs: PASS; tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Latência física, áudio Android, multitouch real, WebGL, PWA e distribuição ainda exigem teste. Publicação somente com autorização; usuário quer incluir I1/I2.
+
+
+## Player I4 — sensores, controles e segundo orbital (20261204-191621-892512)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I3a.1, destino I4. Ver docs/project/PLAYER_I4_MOTION_INPUT.md. Captura opt-in de sensores, retorno ao controle manual, Zaxxon junto ao Neon, controles secundários em fila FIFO, direcional maior, painel musical em fluxo e lançamento explícito na parábola. I2/I3 aprovados. Pendentes: qualidade musical, corrida sinuosa, reinício automático, layout universal e gestos do editor. Gates: tools/test_motion_input_i4.mjs: PASS; tools/test_game_music_i3a.mjs: PASS; tools/test_game_speed_i3a.mjs: PASS; tools/test_cooperative_scheduler_i3.mjs: PASS; tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Latência física, áudio Android, multitouch real, WebGL, PWA e distribuição ainda exigem teste. Publicação somente com autorização; usuário quer incluir I1/I2.
+
+
+## Player I4a — glissando, partidas contínuas e trilhas diferenciadas (20261204-215404-694282)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I4, destino I4a. Ver docs/project/PLAYER_I4A_PLAYABILITY.md. Teclado multitouch com glissando, reinício opt-in após fim de partida, sete partituras diferenciadas e correção da tangente final do Sinuoso. Gates: tools/test_interaction_i4a.mjs: PASS; tools/test_motion_input_i4.mjs: PASS; tools/test_game_music_i3a.mjs: PASS; tools/test_game_speed_i3a.mjs: PASS; tools/test_cooperative_scheduler_i3.mjs: PASS; tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Pendentes: validar no Android; diagnosticar eventual falha de abertura do Sinuoso, HUD universal, gestos e paralelização seletiva; MIDI e síntese avançada. Publicação somente com autorização.
+
+
+## Player I4b.1 — proteção de sessão e retorno (20261204-222646-974626)
+HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`; branch `experiment/distributed-worlds-p4b3`. Origem I4a (I4a PLAYABILITY), destino I4b.1 reconciliada. Preservados glissando, reinício de partidas, trilhas e correção Sinuoso da variante instalada. Ver docs/project/PLAYER_I4B1_SESSION_EXIT.md. CloseWatcher, confirmação de saída, overscroll e ciclo de vida da sessão. Gates: tools/test_session_exit_i4b1.mjs: PASS; tools/test_interaction_i4a.mjs: PASS; tools/test_motion_input_i4.mjs: PASS; tools/test_game_music_i3a.mjs: PASS; tools/test_game_speed_i3a.mjs: PASS; tools/test_cooperative_scheduler_i3.mjs: PASS; tools/test_realtime_audio_i2.mjs: PASS; tools/test_input_runtime_i1.mjs: PASS; tools/test_impact_viewport_r9b2.mjs: PASS; tools/test_music_score_r9b1.mjs: PASS; tools/test_player_boot_diagnostics_r9a1.mjs: PASS; tools/test_audio_feedback_r9a.mjs: PASS; tools/test_stage_audio_a2.mjs: PASS; tools/test_stage_roles_r8b2.mjs: PASS; tools/test_game_roles_r8b2.mjs: PASS; tools/test_stage_behaviors_r8b1.mjs: PASS; tools/test_player_canonical_r8a.mjs: PASS; tools/test_orbital_overlay_r1.mjs: PASS; tools/test_orbital_r1.mjs: PASS; tools/test_player_glass_r73.mjs: PASS; tools/test_player_overlay_r72.mjs: PASS; tools/test_player_education_r71.mjs: PASS; tools/test_player_media_r7.mjs: PASS; tools/test_player_guidance_r6.mjs: PASS; tools/test_player_resident_r4.mjs: PASS; tools/test_player_r1.mjs: PASS; tools/test_player_zip_r3.mjs: PASS; tools/test_player_identity_r2.mjs: PASS; tools/test_player_catalog_r1.mjs: PASS. Pendentes: Sinuoso real, layout universal, gestos, Android/WebGL, I5, R10. Publicação somente com autorização e validação.
+
+## Player I4b.2 + I5 — entrega candidata (2026-12-05 UTC)
+
+Base verificada pela coleta de contexto I4b.1 (29 gates Termux PASS, HEAD e branch preservados). Novo roadmap: I4b.2 HUD, gestos e diagnóstico Sinuoso; I5 MIDI/consolidação acústica; R10 auditoria computacional; RC homologação/publicação. Entrega inicial conjunta descrita em `docs/project/PLAYER_I4B2_I5_MIDI.md`. MIDI usa barramento I2, mantém MusicScore e trilhas anteriores; síntese procedural limitada, SMF 0/1 PPQN e entrada Web MIDI opcional. Distribuidor de HUD por retângulos livres, limpeza de ponteiros em perda de captura/blur, auditoria de falha de experiência. Teste de Sinuoso anterior passa; falha real não reproduzida, não afirmar corrigida. Gates parciais do agente e teste real no Termux/Android distinguíveis. Sem commit, push, merge, reset ou publicação. R10 não iniciada.
+
+## Player I5.1 — candidato, cordas desenháveis e SoundFont
+
+Princípio de tratar som com a generalidade da geometria e experimento de cordas: autoria Rogério Duarte. Base de trabalho I5 reconstruída, não confirmada no aparelho. Ver `docs/project/PLAYER_I51_STRINGS_SOUNDFONT.md` para escopo, licenças, verificações, limites e teste Android. Próximo: homologação acústica e depois R10; não publicar antes da autorização.
+
+## I5.2 — Harpa: viewport, zoom, grade e alinhamento
+Base I5.1 reconstruída a partir dos patches entregues e snapshot I4b.1; hashes verificados (binários R9a ausentes do snapshot, verificação no instalador). Correção solicitada pelo usuário após testar a harpa. Superfície SVG ocupa viewport disponível em retrato e paisagem. Zoom e pan em coordenadas lógicas; grade numerada e lock/alinhamento reaproveitam `planar-authoring`; edição de extremidades. Pinça não compete com a polifonia em Tocar. Barras compactas com rolagem horizontal. Sem mudanças acústicas. Gates anteriores preservados; testes específicos de geometria, gesto e layout isolado no Chromium. R10 e RC permanecem pendentes. Sem publicação.
+
+### I5.3 — Harpa: banco instrumental e modulação
+- Base I5.2; integração local do TimGM6mb (GPL-2, créditos e licença intactos; revisão de publicação ainda necessária), seletor de 128 programas amostrados e perfis procedurais, carregamento sob demanda. Não misturar automaticamente o banco escolhido da harpa com outras sessões MIDI.
+- Roteamento independente de amplitude/frequência para inclinação, aceleração, ambas ou desligado; calibração e profundidades ajustáveis. Padrão amplitude por aceleração, frequência por inclinação. Preservar afinação por comprimento, zoom, grid e gestos I5.2.
+- Ganho expressivo separado do envelope; testes de regressão e de seleção/modulação simulada. Sem homologação Android ou qualidade sonora auditiva. R10 permanece próxima etapa de auditoria integrada; RC somente com autorização explícita.
+
+## I5.4a/b inicial — composição geométrica
+Base local I5.3 (HEAD cb02b0e17af8e180f1d9245291695639c84d5e82; branch experiment/distributed-worlds-p4b3). Main pública I5.3 04df9b66, backup 7b27b41b, conforme relatório do usuário. Alterações I5.4 apenas locais: Selection reutilizada, timbre por corda, gravador de eventos, pistas com posição/repetição/ganho/mute, monitor loop e exportação MIDI 1.0/JSON de eventos. Testes novos test_performance_arrangement_i54.mjs e test_composition_panel_i54.mjs. Validar hardware e gates completos. Próximos: editor de eventos, reabertura do projeto, WAV/MP3, MPE/MIDI 2.0. Não publicar. Concepção de Rogério Duarte; desenvolvimento em colaboração.
+
+## I5.4d — convenções gráficas experimentais, edição e investigação acústica
+I5.4a/b é a base local. I5.4d acrescenta espessura proporcional à duração, transformações/cópia de cordas, piano roll multipista com notas/clipes editáveis, zoom, cópia, undo/redo e preparação acústica. Seleção compartilhada; ganhos SF2 calibrados para referência de pico comum, retrigger com release suave, cache/preparação e diagnóstico de despacho. Não confundir tempo JS com latência física. Ver PLAYER_I54D_GEOMETRIC_EDITING.md para aceitação e limitações. I5.4c (persistência, MPE/MIDI 2.0, WAV/MP3 e automações) continua pendente; R10 depois. Main I5.3 preservada. Concepção de Rogério Duarte. Não publicar.
+
+### I5.4e — HUD compacto e espaços de composição
+Instrumento e compositor têm controles independentes, três modos de visualização e divisor responsivo arrastável. Reutiliza ícones do HUD compacto, Selection e operações existentes. Mover/Girar/Escalar/Pontas/Duração explícitos; timeline com modos e cursor de colagem na régua. Ver `docs/project/PLAYER_I54E_COMPACT_WORKSPACES.md`. I5.4d é a base de instalação; main pública I5.3 intacta. I5.4c e R10 pendentes. Testar no Android; não publicar sem autorização.
+
+## I5.4f — dinâmica e regiões independentes
+
+Ver `docs/project/PLAYER_I54F_DYNAMICS_TRACK_REGIONS.md`. Candidato incremental sobre I5.4e; correções de contato/ganho e seleção de tempo com loops por pista. 42/46 gates no ambiente parcial; validação integral no Termux e acústica no Android pendentes. Main I5.3 preservada; I5.4c e R10 pendentes. Porta 8953.
+
+## I5.4g — composição por trajetórias geométricas
+
+Concepção de Rogério Duarte. Base I5.4f, main pública I5.3 preservada. Desenho livre, veículos, cruzamentos por comprimento de arco, períodos independentes, fase, direção, loop/ida e volta/uma vez; HUD compartilhado para transformar percurso individual; eventos capturáveis na timeline, monitor independente. Relógio de áudio com polling nominal de 15 ms, não sample-accurate. Aceite físico pendente. Ver `docs/project/PLAYER_I54G_MUSICAL_TRAJECTORIES.md`. I5.4c e R10 continuam pendentes. Porta 8954. Não publicar.
+
+## I5.4h — composição geométrica ao vivo
+
+Base I5.4g. Alvo explícito Cordas/Trajetórias, histórico de 64 operações no instrumento, edição sem reiniciar relógio dos veículos; modo opcional de glissando das vozes ativas, seleção XYZ independente por fonte/destino, profundidade tonal ±1200 cents e RPN adaptativo no SMF 1. Monitor da timeline permanece ativo durante edição do instrumento; edição da própria timeline ainda não é hot-edit. Ver `docs/project/PLAYER_I54H_LIVE_COMPOSER.md`. I5.4c e R10 pendentes. Porta 8955; sem publicação.
+
+## I5.4i — projetos e áudio geométrico nativo
+
+Base I5.4h. Formato versionado `spatialseed.geometric-music/1`, editor salva/abre `.harpa.json`, biblioteca original de 6 músicas e 6 efeitos, motor sem DOM reutiliza MidiTransport. Seis estágios do catálogo usam a biblioteca em execução; partituras e efeitos originais preservados (Player `?geometricAudio=0`). Não afeta Gamebras independente nem demais estágios. Ver `docs/project/PLAYER_I54I_GEOMETRIC_MUSIC.md`. Validar áudio e interação no Android. Sem publicação; porta 8956.
+
+## I5.4j — prioridade sonora e escala por eixo
+
+Relato em Android após I5.4i: jogos ainda tocavam MIDI clássico. Causa confirmada no código: `frame.mjs` acionava `classicAuto` para todos os estágios não instrumentais com `classicalTrack`; o `onPlay` do painel zerava o volume da música do estágio, incluindo a geométrica. Política unificada com o runtime: se `presentation.audio.geometric` existe e `geometricAudio` não é `0`, não iniciar MIDI clássico automaticamente. MIDI manual continua como alternativa; a escolha `?geometricAudio=0` preserva o comportamento anterior. Se houver falha, mostrar erro no botão de áudio, sem substituir automaticamente pelo clássico. HUD identifica trilha geométrica e BPM. Seis estágios da I5.4i, sem expansão incidental a jogos externos ou sem descritor compatível.
+
+Harpa: botão `Exemplos (12)` abre diretamente o seletor da coleção embutida (sem ZIP externo), link do player nativo resolvido pelo URL do módulo, não pelo documento iframe. Escala X, escala Y e Escalar (uniforme) são ferramentas visíveis no HUD de instrumento e operam no alvo Cordas/Trajetórias. Escala em eixos do plano global; pivô = centro da caixa da seleção ou percurso. A duração das notas (espessura) é independente, não muda ao escalar geometria; o período dos percursos também é preservado. Undo/redo existente mantido. Testes simulados de transformação, seleção de catálogo e política de áudio; homologação visual e acústica Android ainda necessária. R10, MIDI 2.0/MPE e WAV/MP3 permanecem pendentes. Não publicar sem autorização.
+
+
+## I5.4k — convergência geométrica e acústica (Rogério Duarte)
+
+Diretriz: cordas e percursos são geometria musical, não um editor geométrico concorrente. Compartilhar o núcleo de seleção, transformação, expressões e evolução temporal do SpatialSeed. O cálculo de `LocalBoundsScale` independente de Three foi movido para `math-affine/src/BoundsScale.js`, com reexportação compatível no renderer 3D; as auditorias textuais correspondentes apontam para a implementação real. O adaptador planar `GeometricAffine.mjs` usa `composeAffineOperations`, `AffineProgram` e alças nativas de canto. Acrescenta alças no meio das arestas para máscara de eixo único. Escala por alça fixa o lado/canto oposto, inclusive reflexão quando atravessa o pivô; a caixa recebe extensão visual mínima em eixos degenerados. As operações anteriores de escala X/Y foram preservadas em Opções.
+
+A Harpa utiliza matrizes nativas para transformar cordas e percursos. A ferramenta Escalar mostra caixa e oito alças na seleção; o editor SVG continua sendo um adaptador, ainda não é a mesma instância do editor de cena 3D. O painel Afim / animação aceita a lista nativa de operações JSON (`pivot`, `move`, `rotate`, `scale`, `matrix`) e expressões `t` em segundos, em plano XY. Usa `TemporalRuntime` + `AnalyticTimeDomains` para uma prévia animada de cada vez, atualizada em 30 ms e repetida no período escolhido. Usa relógio de áudio se ativo na partida; senão, monotônico. Fixar incorpora a geometria atual em um único undo; cancelar restaura a origem. Edições incompatíveis consolidam a prévia antes de prosseguir, sem parar os veículos. Sem `eval` de JavaScript.
+
+Decisões experimentais: duração da nota e período da trajetória continuam independentes da escala espacial; próxima etapa deve avaliar espessura/duração como dimensão transformável opcional. A animação ainda não é um descritor persistente nem executável no player musical dos jogos; salvar grava a geometria instantânea. Próxima etapa: entidade musical registrada no scene model, comandos `SelectionOperations`/HUD nativos, múltiplas animações com persistência e execução no player sem editor, e contrato explícito de transformações acústicas. Não alterar main sem autorização.
+# I5.4l — seleção musical mista, intensidade, console e composição original
+Concepção: Rogério Duarte; implementação assistida por ChatGPT. Base I5.4k reconstruída a partir do ZIP e dos patches, não é o checkout local do usuário. 215 de 221 hashes antes da restauração do banco; os quatro arquivos do banco TimGM6mb foram recuperados do ZIP anterior e conferidos por SHA256. Faltam dois WAV R9a e vendor/three.module.js.
+
+- Alvo Misto: Selection inclui cordas e trajetórias; grupos atravessam tipos, usam um pivô e uma matriz nativa. Seleção por retângulo ou toque, mover, girar, escalar por alças, copiar/colar, excluir, undo/redo. O campo `group` nas trajetórias e `intensity` nas cordas são adições opcionais ao formato geometric-music/1 (defaults null e 1). O editor usa opacidade com guia tracejada mínima para intensidade zero; o player e a gravação usam a mesma expressão multiplicativa, sem sensor físico no player nativo. A expressão do console pode usar `value`, `t`, `i`, `count`; não é ainda uma animação persistente da intensidade. A espessura segue duração.
+- Correção experimental de dinâmica: encurtar suavemente caudas da mesma voz reexcitada no transporte performance; neutralidade explícita quando sensores estão desligados; alinhar ganho de trajetória do player nativo e Harpa (antes .7 vs 1). Diagnóstico mostra contagem de retriggers, pico de vozes e redução instantânea do compressor. Não há medição da pressão acústica do Android; sobreposição de vozes independentes e diferenças de timbre continuam possíveis. Não alterar o MIDI tradicional.
+- Registro de comandos `music.harpa.*` no CommandRegistry, vinculado somente enquanto Harpa está aberta, com painel Console chamando runtime.execute. Comandos select, group, affine, intensity, animate, undo, redo, start, stop, snapshot, open. Ainda não registra as entidades no world-model 3D nem oferece a API de autoria isolada `spatial.*` aos scripts dos jogos. A persistência das animações afins continua pendente. `start`/`stop` referem-se às trajetórias. Para ouvir a música completa do exemplo, usar o player nativo. Na Harpa, pistas e trajetórias têm controles separados; sincronização integral futura.
+- Exemplo original Estrada em E — rock and roll, 132 BPM, dois ciclos de blues de 12 compassos, 4 pistas com 640 notas, 3 percursos de percussão afinada; requer TimGM6mb já instalado. Não é percussão GM canal 10: são programas SF2 melódicos taiko, woodblock e percussão metálica. O exemplo não substitui a música dos jogos nesta etapa: retomada por offset do player atual exige percursos em loop sem pistas, precisa ser estendida antes de usar esse arranjo como música de jogo. Qualidade profissional não certificada. MIDI 2.0/MPE e exportação áudio nativa continuam no roadmap.
+
+Próximo: validar áudio Android com sensores off, monitorar picos e redução do compressor com percursos isolados/concorrentes; envelope de intensidade editável e animável; registro comum de entidades e descritores persistentes; integração segura à linguagem procedural dos jogos e retomada de pistas por fase. Sem publicação/commit remoto.
+
+## I5.3 — publicação experimental antes da R10
+
+Decisão do autor: promover I5.3 à main, preservando a main anterior em branch de backup. R10 (auditoria computacional integrada) será posterior à publicação. Harpa Geométrica: concepção de Rogério Duarte; desenho planar, zoom, grade numerada, alinhamento, MIDI, SoundFont e modulação independente por inclinação/aceleração. Pendências: homologação ampla Android, desempenho, mixer legado, Sinuoso e licenças de recursos. Não declarar versão estável ou auditoria R10 concluída.
+
+Base main anterior: `7b27b41b5c8267a255e604adee74f2c0712c6227`. Backup planejado: `backup/main-pre-i53-20261205-023122-987527`. Gates locais desta preparação: 38/38. A validação remota será registrada no relatório operacional.
+
+<!-- D1.4-ARCHITECTURE:BEGIN -->
+
+## D1.4 — Arquitetura por capacidades
+
+Referência de arquitetura: [ADR D1.4 — Modularidade e distribuição seletiva](ADR_D14_CAPABILITY_ARCHITECTURE.md). Proposta registrada; migração ainda pendente. Reutilizar contratos e registros existentes, resolver capacidades e recursos do projeto atual, sem planos específicos de build nem exceções por título/hash. Aplicar os gates e etapas do ADR antes de homologar.
+
+<!-- D1.4-ARCHITECTURE:END -->
+
+
+<!-- D1.4.1 -->
+D1.4.1: consultar `docs/project/DISTRIBUTION_D141.md` (em relação a `ADR_D14_CAPABILITY_ARCHITECTURE.md`): contrato público de recursos de personagem, seleção condicional experimental e auditoria. Runtime ainda conservador; D1.6 Atlas Arquitetural planejado (grafo real, subgrafos colapsáveis, navegação SpatialSeed). Não considerar candidato homologado sem testes reais.
+
+
+<!-- D1.4.2a -->
+D1.4.2a: consultar `docs/project/DISTRIBUTION_D142A.md`. Fronteira nativa `authoring.navigation`; navegação histórica e manual não são raízes da distribuição Player. O HUD de estágios e os módulos executáveis compartilhados foram preservados. Verificar regressões no Android, atualidade do handbook e manifesto PWA antes de publicar. D1.4.2b: composição dos serviços de autoria e execução; D1.6: Atlas Arquitetural.
+
+
+<!-- AUDIO-A2a -->
+A2a: consultar `docs/project/AUDIO_CORE_A2A.md`. Relógio acústico único por AudioContext; agendamento antecipado de trajetórias e SMF/MIDI; gravação do barramento WAV Float32 ou codec nativo comprimido. A2b–A8 permanecem pendentes; preservar regressões e validar Android, SF2, PWA e distribuição antes de integração. Sem commit/push.
+
+
+<!-- AUDIO-A2b1 -->
+Consultar `docs/project/AUDIO_OBJECTS_A2B.md`: objetos musicais hierárquicos, semântica por domínio e primeira correção de escala mista. Animação persistente, mute de grupos, timeline, calibração SF2 e unificação acústica permanecem pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2 -->
+Consultar `docs/project/AUDIO_GROUPS_A2B2.md`: mute/solo por grupo, identidade das vozes e fase comum. A2b.3 (base e animação), sequenciador, objetos, compositor e calibração SF2 pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2d -->
+Consultar `docs/project/AUDIO_LIMITS_A2B2A.md`: consolidação dos limites e otimização A2b.2p; incidente intermitente não reproduzido; simuladores DOM compatibilizados; consultar `docs/project/AUDIO_ARCHITECTURE_A2B2D.md`; A2b.3 pendente.
+
+
+<!-- AUDIO-A2b2e -->
+Consultar `docs/project/AUDIO_TRANSPOSITION_A2B2E.md`: transposição local logarítmica, escala espacial separada, projeções acústicas L1/L2 no roadmap. Validação Android pendente.
+
+
+<!-- AUDIO-A2b3a -->
+Consultar `docs/project/AUDIO_PROJECTIONS_A2B3A.md`: projeções acústicas L1/L2, cache seletivo e reconhecimento de retas suporte axiais. Benchmark comparativo; validar Android; próximas etapas: revisão semântica, transformações comuns explícitas, índice espacial, objetos hierárquicos e congelamento.
+
+## Publicação candidata A2b.3a
+Base 0872f8c4d03295d77d7e2b10b2b73336f6b3ff62. D1.4.2a e A2b.3a; testes em outros ambientes pendentes. Versão I5.4l preservada em `versions/i54l/` e branch de backup. Congelamento acústico, animação não destrutiva e HTML único ainda pendentes. Normalização dos mocks DOM legados de testes conforme contrato do navegador, sem alteração do motor.
+
+## R3 — Modelagem guiada por referências (2026-12-11)
+Base única: ZIP HEAD 88e42c0fc2e70798d76eacf2d85ffe45667a5cc3 + R1 + R2, hashes verificados. Candidato `20261211-guided-reference-r3`. Tubo, extrusão linear, varredura e revolução por perfil existente: dock não modal com captura, substituição, seleção e transformações; prévia transitória do mesmo preparo usado no commit. Eixo explícito por segmento, inclusive para geratriz aberta. Não migra formatos nem altera desenho livre. Runtime 746/751 (as cinco falhas anteriores); testes de ferramentas e caminhos aprovados. Ver `GUIDED_REFERENCES_R3.md` para limitações e aceitação. Checkout Android e remoto não atualizados nesta execução.
+
+## R4 — Captura direta na modelagem guiada
+Base R3 sobre ZIP HEAD `88e42c0fc2e70798d76eacf2d85ffe45667a5cc3`. Build `20261211-guided-selection-r4`. Seleção inicial automática, próxima captura por toque na cena, substituição armada e confirmação visível no topo. A janela não exige mais captura manual de seleção. Runtime 747/752, mesmas cinco falhas anteriores. Ver `GUIDED_SELECTION_R4.md`. Android e remoto não atualizados; validação visual pendente.
 
 
 ---
@@ -3176,6 +3613,14 @@ texturas não são interpretadas como perfil. Referências continuam snapshots
 até o grafo procedural posterior. Consulte
 [`SEMANTIC_SKETCH_INPUTS_0047G.md`](../SEMANTIC_SKETCH_INPUTS_0047G.md).
 
+**Complemento R2 (11/12/2026):** figuras planares contornadas ou preenchidas
+não entram na fusão automática de traços. Cada gesto conserva seu próprio ID,
+referencial local e `SketchDescriptor`; os contornos poligonais tubulares são
+construídos a partir dos pontos desse descritor na criação. A fusão de traço
+livre permanece disponível. O contrato futuro de caminho 2D/3D independente de
+estilo e a edição sincronizada de pontos não estão concluídos; ver
+[`PLANAR_PATH_R2.md`](PLANAR_PATH_R2.md).
+
 ## D-051 — Substituição de projeto cancela transientes e erro operacional é recuperável
 
 **Estado:** implementada inicialmente no incremento 0047g.
@@ -3393,6 +3838,22 @@ Consulte [`KINEMATIC_PLATFORMS_0054MY.md`](../KINEMATIC_PLATFORMS_0054MY.md).
   backend candidato condicionado a threat model e benchmark.
 - **Compatibilidade integral com CGA antes de topologia e operadores próprios:**
   rejeitada no horizonte próximo.
+
+## D-060 — Operações de referência possuem captura explícita e preparação única
+
+Estado: candidato R3, implementação parcial. Concepção: Rogério Duarte.
+
+O workspace canônico mantém os IDs e papéis dos objetos de entrada durante a edição de seus constituintes. A seleção atual não substitui uma captura guiada; uma referência inválida bloqueia a confirmação até ser removida ou substituída. As ferramentas de seleção e transformação não encerram o fluxo. Preparação da geometria é não mutante e compartilhada entre prévia e commit. A representação temporária pertence ao viewer, não ao documento. Preservar chamadas legadas e esquemas persistidos.
+
+A revolução pode receber um segmento como eixo e uma geratriz aberta; perfil e eixo devem ser coplanares, sem atravessar o eixo na R3. O caminho sem eixo explícito preserva o comportamento anterior. Prévia reflete transformações já confirmadas no documento; overlay durante arrasto, edição paramétrica persistente e outras operações serão avaliados separadamente.
+
+Evidência: testes `tool-capabilities`, `path-references`, `tools/test_guided_reference_preview_r3.mjs`; validação visual Android pendente.
+
+## D-061 — Captura guiada por seleção direta
+
+Estado: candidato R4, complementa D-060. O workspace usa a seleção existente ao iniciar uma nova operação; não reaproveita vínculos de uma sessão anterior. A varredura trata uma única curva inicialmente selecionada como trajetória quando compatível; se houver perfil e trajetória aberta pré-selecionados, prioriza a trajetória aberta. Ao faltar uma entrada, a seleção de cena em modo selecionar preenche somente a entrada indicada. Quando todas estão satisfeitas, selecionar e transformar não substitui vínculos. Substituição explícita arma um slot. Geratriz aberta exige eixo; perfil fechado conserva o eixo padrão opcional. A geometria provisória permanece não mutante e a confirmação continua explícita. Não altera o núcleo geométrico, formatos de arquivo ou os comandos de desenho direto.
+
+Evidência: `tool-capabilities` 17/17; runtime 747/752 (cinco falhas preexistentes, três testes DOM omitidos); testes da prévia e UI estática. Validação visual Android pendente.
 
 ## Processo para novas decisões
 
@@ -3850,7 +4311,7 @@ system.define({version:'spatialseed.system/1',id:'orbital-corridor',timeUnit:'st
 
 ---
 
-## Fonte gerada: `apps/web/systems/orbital.stage.json`
+## Fonte gerada: `examples/catalogs/orbital.stage.json`
 
 ```json
 {
@@ -4059,7 +4520,9 @@ export const BufferGeometryProvider = Object.freeze({
       "position",
       new THREE.Float32BufferAttribute(flatten(descriptor.positions), 3)
     );
-    if (descriptor.indices.length) geometry.setIndex(descriptor.indices);
+    // A lista vazia é explícita: nenhuma face. Sem index, Three interpreta
+    // grupos de três posições como triângulos, mesmo para um grafo de arestas.
+    geometry.setIndex(descriptor.indices);
     if (descriptor.normals.length) {
       geometry.setAttribute(
         "normal",
@@ -5419,8 +5882,16 @@ export const TubeGeometryProvider = Object.freeze({
   },
 
   create(descriptor) {
+    const curve = curveFromDescriptor(descriptor);
+    // A closed polyline with one longitudinal segment per edge must retain
+    // its vertices. This is the existing planar-stroke budget (including
+    // rectangles); other tube resolutions keep arc-length sampling.
+    if (curve instanceof PolylineCurve3 && descriptor.closed &&
+        descriptor.points.length >= 3 && descriptor.tubularSegments === descriptor.points.length) {
+      curve.enableVertexSampling();
+    }
     return new THREE.TubeGeometry(
-      curveFromDescriptor(descriptor),
+      curve,
       descriptor.tubularSegments,
       descriptor.radius,
       descriptor.radialSegments,
@@ -5508,6 +5979,42 @@ class PolylineCurve3 extends THREE.Curve {
       this.totalLength += length;
       this.lengths.push(this.totalLength);
     }
+  }
+
+  enableVertexSampling() {
+    // Degenerate paths retain the legacy behavior.
+    this.vertexSampling = this.lengths.every((length, index) =>
+      length - (this.lengths[index - 1] ?? 0) > 1e-12
+    );
+  }
+
+  getPointAt(u, target = new THREE.Vector3()) {
+    if (!this.vertexSampling) return super.getPointAt(u, target);
+    const scaled = THREE.MathUtils.clamp(u, 0, 1) * this.points.length;
+    const index = Math.floor(scaled);
+    const start = index % this.points.length;
+    return target.copy(this.points[start]).lerp(
+      this.points[(start + 1) % this.points.length], scaled - index
+    );
+  }
+
+  getTangentAt(u, target = new THREE.Vector3()) {
+    if (!this.vertexSampling) return super.getTangentAt(u, target);
+    const count = this.points.length;
+    const scaled = THREE.MathUtils.clamp(u, 0, 1) * count;
+    const index = Math.round(scaled);
+    if (Math.abs(scaled - index) > 1e-9) {
+      const start = Math.floor(scaled) % count;
+      return target.subVectors(this.points[(start + 1) % count], this.points[start]).normalize();
+    }
+    // The same bisector at the first/last ring closes the seam consistently.
+    const current = this.points[index % count];
+    const outgoing = new THREE.Vector3().subVectors(
+      this.points[(index + 1) % count], current
+    ).normalize();
+    target.subVectors(current, this.points[(index + count - 1) % count])
+      .normalize().add(outgoing);
+    return target.lengthSq() > 1e-12 ? target.normalize() : target.copy(outgoing);
   }
 
   getPoint(t, target = new THREE.Vector3()) {

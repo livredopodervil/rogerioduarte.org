@@ -1,9 +1,20 @@
+import {compiledMapStatsR17} from "../../../packages/renderer-resource-cache/src/index.js?build=20260731-0044b";
+import { GuidedFeaturePreview } from "./guided-feature-preview.mjs";
+import {registerGeometricMusicCommands} from '../../../packages/acoustic-runtime/src/index.js';
+import {preferGeometricAudio} from '../systems/stage-audio-contract.mjs';
+import {createGeometricStageAudio} from '../systems/stage-geometric-audio.mjs';
+import {createStageAudio} from '../systems/stage-audio.mjs';
+import {createStageMusic} from '../systems/stage-music.mjs';
+import {createCooperativeScheduler} from "./cooperative-scheduler.mjs";
+import {createDemoMusicR12} from "./game-step-audio-r12.mjs";
+import {createRealtimeAudio,bridgeGameAudio} from "./realtime-audio.mjs";
+import {createInputRuntime} from "./input-runtime.mjs";
 import {createStageRuntime} from "../systems/stage-runtime.js";
 import {createPeerProjection} from "./peer-presence-p4b.mjs";
 import {installDomains182} from "./native-s186.mjs?v=190";
 import {createRegionalPilot179} from "./regional-pilot-s179.mjs";
 import {createNativeAuthoring169} from "./native-authoring-s169.mjs?v=173";
-import {createGameCameraNavigation168} from "./camera-navigation-s168.mjs?v=190";
+import {createGameCameraNavigation168} from "./camera-navigation-s168.mjs?v=20261214-r05";
 import {openFaceTube167} from "./face-tube-native-s167.mjs?v=172";
 import {installConsole165} from "./console-bridge-s165.mjs";
 import {createWindowNative} from "./window-native-s160.mjs?v=191";
@@ -65,7 +76,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -115,10 +126,6 @@ import {
   ExperimentService
 } from "../../../packages/experiment-runtime/src/index.js?build=20260808-0053f";
 import {
-  STARTER_EXPERIMENT_CATALOG_CONTRIBUTION_ID,
-  starterExperimentModule
-} from "../../../packages/experiment-plugin/src/index.js?build=20260808-0053f";
-import {
   ExperimentPanel
 } from "../../../packages/experiment-panel/src/index.js?build=20260808-0053f";
 import {
@@ -153,7 +160,8 @@ import {
   CharacterAnimationSystem
 } from "../../../packages/character-animation/src/index.js?build=20260818-0054mx";
 import {
-  ThreeCharacterAnimationBackend
+  ThreeCharacterAnimationBackend,
+  defaultCharacterVisualURL
 } from "../../../packages/character-animation-three/src/index.js?build=20260818-0054mx";
 import {
   ViewerRenderPanel
@@ -260,8 +268,7 @@ export async function createWebRuntime({
   const profile = resolveRuntimeProfile(runtimeProfile);
 
   const modules = new ModuleRegistry()
-    .register(regionBoxModule)
-    .register(starterExperimentModule);
+    .register(regionBoxModule);
 
   await modules.activateAll();
 
@@ -269,12 +276,8 @@ export async function createWebRuntime({
     "reducers",
     REGION_BOX_REDUCER_CONTRIBUTION_ID
   );
-  const experimentRegistry = new ExperimentRegistry().registerCatalog(
-    modules.resolveContribution(
-      "catalogs",
-      STARTER_EXPERIMENT_CATALOG_CONTRIBUTION_ID
-    )
-  );
+  // Definitions are imported explicitly; the runtime stays independent of examples.
+  const experimentRegistry = new ExperimentRegistry();
 
   const appearanceRuntime = new AppearanceRuntime();
   const portableAssetStore = new AssetStore();
@@ -348,6 +351,7 @@ export async function createWebRuntime({
     surface: renderer
   });
   const timeDomains = new AnalyticTimeDomains();
+  renderer.bindGilClockG03(()=>timeDomains.time("world"),()=>timeDomains.effectiveRate("world")!==0);
   const temporalDependencies = new DependencyVersions();
   const temporalRuntime = new TemporalRuntime({
     domains: timeDomains,
@@ -411,8 +415,16 @@ export async function createWebRuntime({
   const locationParameters = new URLSearchParams(
     globalThis.location?.search ?? ""
   );
+  // Player sessions never adopt or overwrite the authoring sandbox identity.
+  const ephemeralPlayer = locationParameters.get("playerFrame") === "1" && globalThis.parent !== globalThis;
+  const playerIdentityValues = ephemeralPlayer ? new Map() : null;
   const sandboxIdentity = new BrowserSandboxIdentity({
-    requestedId: locationParameters.get("sandbox")
+    requestedId: ephemeralPlayer ? createSandboxId() : locationParameters.get("sandbox"),
+    ...(ephemeralPlayer ? { storage: {
+      getItem: key => playerIdentityValues.get(key) ?? null,
+      setItem: (key, value) => { playerIdentityValues.set(key, String(value)); },
+      removeItem: key => { playerIdentityValues.delete(key); }
+    } } : {})
   });
   const sandboxId = sandboxIdentity.current();
   let projectService = new ProjectService({
@@ -811,7 +823,6 @@ export async function createWebRuntime({
     drawingTarget,
     createObject: args =>
       commandsRef.execute("object.create.configured", args),
-    createStroke: args => strokeFusion.createStroke(args),
     onCompleted: ({ mode, settings, frame, points }) => {
       toolLifecycle.remember({
         id: "planar.primitive.create",
@@ -996,18 +1007,32 @@ export async function createWebRuntime({
       offsetX: 0,
       offsetY: -18
     }));
-  const gameAudio = new GameAudioRuntime();
+  const realtimeAudio = createRealtimeAudio();
+  // The audio service owns coalescing and resource readiness. Gameplay
+  // never waits for audio assets; only the explicit music/instrument clients
+  // can request their complete bank.
+  const prepareGameAudioBankR12b = () => {
+    try { return Promise.resolve(gameAudio.prepareEffects()).catch(error => { globalThis.console?.warn?.("Preparação de efeitos R12c",error); return false; }); }
+    catch(error) { globalThis.console?.warn?.("Preparação de efeitos R12c",error); return Promise.resolve(false); }
+  };
+  const prepareGameAudioR04 = () => {
+    const ready=prepareGameAudioBankR12b();
+    realtimeAudio.unlock();
+    return ready;
+  };
+  const gameAudio = bridgeGameAudio(new GameAudioRuntime(),realtimeAudio);
   gameAudio.configure({
-    music: { src: "assets/audio/music.ogg", volume: 0.35, loop: true },
+    music: null, // No default background music; authored effects remain enabled.
     effects: {
       jump: { src: "assets/audio/j27-jump.wav", volume: 0.50 },
       land: { src: "assets/audio/j27-land.wav", volume: 0.42 },
-      punch: { src: "assets/audio/j27-punch.wav", volume: 0.55 },
-      hit: { src: "assets/audio/j27-hit.wav", volume: 0.65 },
+      punch: { src: "assets/audio/r9a-swing.wav", volume: 0.55 },
+      hit: { src: "assets/audio/r9a-impact.wav", volume: 0.65 },
       scale: { src: "assets/audio/j27-scale.wav", volume: 0.35 },
       pickup: { src: "assets/audio/j27-pickup.wav", volume: 0.40 }
     }
   });
+  const demoMusicR12=createDemoMusicR12({audio:gameAudio,clip:{src:new URL("../assets/audio/vale-rochoso.mp3",import.meta.url).href,volume:.58,loop:true}});
   const characterAnimation = new CharacterAnimationSystem({
     backend: new ThreeCharacterAnimationBackend({ surface: renderer })
   });
@@ -1029,8 +1054,7 @@ export async function createWebRuntime({
     "custom",
     "original"
   ]);
-  const defaultAvatarUrl = new URL("../assets/characters/kinemiq-locomotion.glb", import.meta.url);
-  defaultAvatarUrl.searchParams.set("characterComposition", new URL("../../gamebras-s147/personagem-j2.json", import.meta.url).href);
+  const defaultAvatarUrl = defaultCharacterVisualURL();
   const DEFAULT_CHARACTER_VISUAL_ASSET = Object.freeze({
     src: defaultAvatarUrl.href,
     filename: "Gamebras · Universal Character + UAL2"
@@ -1280,9 +1304,9 @@ export async function createWebRuntime({
         case "audio.music":
           return action.clip
             ? gameAudio.playMusic(action.clip)
-            : gameAudio.playMusic();
+            : demoR11 && binding?.id==="system:game-start-music" ? demoMusicR12.play() : gameAudio.playMusic();
         case "audio.music.stop":
-          if(binding?.id === "system:game-stop-music") return gameAudio.stopAll();
+          if(binding?.id === "system:game-stop-music") {demoMusicR12.reset();return gameAudio.stopAll();}
           return gameAudio.stopMusic();
         case "audio.effect":
           return gameAudio.playEffect(action.name, action.clip ?? null);
@@ -1352,6 +1376,41 @@ export async function createWebRuntime({
     collisionModeForObject: objectId =>
       sandbox.getObject(objectId)?.game?.collisionMode ?? "solid"
   });
+  // R11: the authored demo declares native roles. All physical state remains in GameRuntime.
+  let demoR11=null,demoCleanupR11=Promise.resolve();
+  const readDemoR11=()=>sandbox.getSnapshot().dataObjects?.items?.find(x=>x.id==="spatialseed-demo-r11")?.value??null;
+  const boxAnchorR11=id=>{
+    const o=sandbox.getObject(id);if(!o||o.parentId!=null||o.geometry?.type!=="box"||!o.position?.every(Number.isFinite)||!o.geometry.size?.every(v=>Number.isFinite(v)&&v>0))throw Error("Proxy R11 inválido: "+id);
+    const size=o.geometry.size.map((v,i)=>v*Math.abs(o.scale?.[i]??1));return {id,position:[...o.position],size};
+  };
+  const prepareDemoR11=async spec=>{
+    if(spec.version!==1||spec.player!=="personagem"||spec.floor!=="r11-plaza"||spec.enemy?.id!=="r11-enemy"||!Array.isArray(spec.stairs)||spec.stairs.length>16||!Array.isArray(spec.furniture)||spec.furniture.length>4)throw Error("Receita do demo R11 inválida");
+    if(typeof gameRuntime.configureStageRolesR8b2!=="function")throw Error("Papéis nativos R8b2 indisponíveis");
+    const floor=boxAnchorR11(spec.floor),enemy=boxAnchorR11(spec.enemy.id);
+    for(const id of spec.stairs)boxAnchorR11(id);
+    for(const f of spec.furniture){boxAnchorR11(f.id);if(f.profile!=="demo-chair-b"&&f.profile!=="demo-bench")throw Error("Perfil de objeto R11 inválido");}
+    if(!Array.isArray(spec.enemy.route)||spec.enemy.route.length<2||spec.enemy.route.length>16||!spec.enemy.route.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p.every((v,i)=>Math.abs(v-floor.position[i?2:0])<floor.size[i?2:0]/2-.35)))throw Error("Rota R11 inválida");
+    const base=new URL("../../../",import.meta.url);
+    const src=new URL("apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",base);
+    const composed=new URL(src);composed.searchParams.set("characterComposition",new URL("apps/gamebras-s147/dummy-j28.json",base).href);
+    const options={bindings:{idle:"Idle_No_Loop"},visual:{fit:"height",anchor:"feet"},rootMotion:"in-place-horizontal"};
+    let loaded;try{loaded=await characterAnimation.load(enemy.id,{src:composed.href,data:null,filename:"UAL2 Standard"},options);if(!loaded?.loaded)throw Error("Rig incompleto");}
+    catch{loaded=await characterAnimation.load(enemy.id,{src:src.href,data:null,filename:"UAL2 Standard"},options);}
+    if(!loaded?.loaded)throw Error("Rig nativo do adversário indisponível");
+    const before=renderer.getViewerRenderSettings().environment;
+    return {spec,enemy,before};
+  };
+  const clearDemoR11=()=>{const d=demoR11;demoR11=null;if(!d)return;
+    // Session-only visual; do not change source metadata or the project.
+    demoCleanupR11=Promise.resolve().then(()=>characterAnimation.unload(d.enemy.id)).catch(error=>globalThis.console?.warn?.("R11 unload",error));
+    renderer.setViewerRenderSettings({environment:d.before});
+  };
+  const startDemoR11=d=>{
+    const s=d.spec,e=d.enemy;
+    gameRuntime.configureStageRolesR8b2({floor:s.floor,stairs:s.stairs,furniture:s.furniture,enemy:s.enemy});
+    gameRuntime.setupDemoEnemyJ27({id:e.id,bounds:{min:e.position.map((v,i)=>v-e.size[i]/2),max:e.position.map((v,i)=>v+e.size[i]/2)},autonomous:true,seats:[]});
+    renderer.setViewerRenderSettings({environment:{enabled:true,preset:"outdoor-valley",intensity:.65,background:true,backgroundBlur:0,backgroundIntensity:1}});
+  };
   const peerProjectionP4B=createPeerProjection({renderer,gameRuntime,sandbox});
   const unsubscribePeerProjectionP4B=gameRuntime.subscribe(s=>{if(s.state!=="running")peerProjectionP4B.clear();});
   const captureScaleVisual157=typeof renderer.attachRuntimeVisual==='function'?captureVisual157(renderer):()=>{throw Error('Interface visual nativa indisponível');};
@@ -1365,6 +1424,11 @@ export async function createWebRuntime({
     .register("game.peer.clear.p4b",()=>peerProjectionP4B.clear(),{category:"game",mutates:false})
     .register("game.domains.s182",args=>domains182.run(args),{category:"game",mutates:true})
     .register("game.spatial.pilot.s179",args=>regionalPilot179.run(args),{category:"game",mutates:true})
+    .register("game.demo.r11.action",({op}={})=>{
+      if(!demoR11||gameRuntime.state!=="running"||gameRuntime.status().characterId!==demoR11.spec.player)throw Error("Demo R11 não está ativo");
+      if(op!=="attack"&&op!=="drag")throw Error("Ação R11 inválida");
+      return gameRuntime.demoActionJ22({op,anchors:op==="drag"?demoR11.spec.furniture.map(f=>boxAnchorR11(f.id)):[]});
+    },{category:"game",mutates:false})
     .register("game.input.reset.s172",()=>gameRuntime.resetInput172(),{category:"game",mutates:false})
     .register("game.input.loading.j21",args=>gameRuntime.setLoadingInputJ21(args),{category:"game",mutates:false})
     .register("game.demo.action.j22",({op,seats=[]}={})=>{
@@ -1895,26 +1959,50 @@ export async function createWebRuntime({
             "Selecione a geometria que será usada como personagem."
           );
         }
+        const specR11=!direct&&selectedId==="personagem"?readDemoR11():null;
+        if((specR11||demoR11)&&gameRuntime.state==="running")gameRuntime.stop("replaced");
+        await demoCleanupR11;
         // Commit dispatch is synchronous; the scene projection is deferred.
         // Start a game only after its visual targets have been materialized.
+        renderer.cancelGilBakeR07();
+        void prepareGameAudioR04();
+        const progressR14 = async (stage, message) => {
+          if (!specR11) return;
+          runtime.emit("game.start.progress", {stage, message});
+          // Yield only between real native stages. No fixed minimum wait.
+          if (typeof globalThis.requestAnimationFrame === "function") {
+            await new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.setTimeout(resolve,0)));
+          }
+        };
+        await progressR14("projection", "Preparando a geometria do cenário…");
         sceneProjection.flushPending();
+        await progressR14("avatar", "Carregando o personagem e suas animações…");
         await retainOnlyCharacterVisual(selectedId);
         if (!direct) await ensureCharacterVisual(selectedId);
         else { const o=sandbox.getObject(selectedId);if(!o||o.kind==="group"||!o.position)throw Error("Entidade direta inválida");await unloadCharacterVisual(selectedId); }
+        // Pending or failed audio must not delay native physics.
         resetTransientAuthoring({ operation: "game.start" });
         commands.execute("tool.set", { mode: "navigate" });
         gameSessionAnimationPlaybackIds.clear();
+        if(specR11){
+          await progressR14("enemy", "Preparando o adversário e o rig de animação…");
+          try{demoR11=await prepareDemoR11(specR11);}catch(error){if(characterAnimation.status("r11-enemy")?.loaded)await characterAnimation.unload("r11-enemy");throw error;}
+        }
+        await progressR14("collision", "Construindo os colisores e iniciando a simulação…");
         gameSessionState.start(sandbox.getSnapshot().dataObjects);
         gamePresentation.start({ worldText: authoredWorldText() });
         try {
           if(direct)return gameRuntime.startDirect({characterId:selectedId,position:sandbox.getObject(selectedId).position});
-          return gameRuntime.start({
+          const started=gameRuntime.start({
             characterId: selectedId,
             config,
             camera,
             controls
           });
+          if(demoR11)startDemoR11(demoR11);
+          return specR11?gameRuntime.status():started;
         } catch (error) {
+          if(demoR11){if(gameRuntime.state==="running")gameRuntime.stop("r11-init-error");clearDemoR11();}
           gamePresentation.stop();
           gameSessionState.stop();
           throw error;
@@ -1934,8 +2022,10 @@ export async function createWebRuntime({
     .register(
       "game.stop",
       async ({ reason = "user" } = {}) => {
+        finishPerformanceR08("game-stop");
         const activeId = gameRuntime.status().characterId;
         const stopped = gameRuntime.stop(reason);
+        demoMusicR12.reset();
         gameAudio.stopEffects();
         if (activeId) await unloadCharacterVisual(activeId);
         return stopped;
@@ -1989,11 +2079,18 @@ export async function createWebRuntime({
       args => gameAudio.configure(args),
       { category: "game", mutates: false, label: "Configurar áudio do jogo" }
     )
+    .register("game.demo.r12b.audio.prepare",async()=>{if(!readDemoR11())return false;return prepareGameAudioBankR12b();},{category:"game",mutates:false,asynchronous:true})
+    .register("game.demo.r12.music.unlock",()=>{if(!readDemoR11())return false;void prepareGameAudioR04();return demoMusicR12.play();},{category:"game",mutates:false,asynchronous:true})
+    .register("game.demo.r12.music.stop",()=>demoMusicR12.reset(),{category:"game",mutates:false})
+    .register("game.demo.r12.music.set",({enabled=true}={})=>{if(!demoR11)throw Error("Demo inativo");return demoMusicR12.setEnabled(enabled);},{category:"game",mutates:false,asynchronous:true})
     .register(
       "game.audio.music.play",
-      args => args && Object.keys(args).length
-        ? gameAudio.playMusic(args)
-        : gameAudio.playMusic(),
+      args => {
+        realtimeAudio.unlock();
+        return args && Object.keys(args).length
+          ? gameAudio.playMusic(args)
+          : demoR11 ? demoMusicR12.play() : gameAudio.playMusic();
+      },
       {
         category: "game",
         mutates: false,
@@ -2690,6 +2787,9 @@ export async function createWebRuntime({
     return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
   },{category:"procedures",mutates:false,asynchronous:true});
   const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
+    createAudio:spec=>createStageAudio(spec,{makeGeometric:preferGeometricAudio(spec,globalThis.location?.search)?s=>createGeometricStageAudio(s,{audio:realtimeAudio}):null,makeMusic:(score,mix)=>createStageMusic(score,mix,{sharedBus:realtimeAudio.sharedMusicBus()})}),
+    readMotionAxes:()=>inputRuntime.motionAxes(),
+    configureFurnitureProjection: ids=>renderer.setStageFurnitureIdsR8b2(ids),
     createVisual: presentation=>{
       // Game startup may itself enqueue visual updates. Drain those before
       // capturing the canonical targets, including direct-control stages.
@@ -2703,6 +2803,10 @@ export async function createWebRuntime({
     .register("stage.start",()=>stageRuntime.start(),{category:"game",mutates:true,asynchronous:true})
     .register("stage.advance",({steps=1}={})=>stageRuntime.advance(steps),{category:"game",mutates:false,asynchronous:true})
     .register("stage.control",({id}={})=>stageRuntime.control(id),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.behaviors.refresh",()=>stageRuntime.refreshBehaviors(),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.behavior",({op}={})=>stageRuntime.behavior(op),{category:"game",mutates:false})
+    .register("stage.playback",({playing}={})=>stageRuntime.playback(playing),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.music.volume",({volume}={})=>stageRuntime.musicVolume(volume),{category:"game",mutates:false})
     .register("stage.stop",()=>stageRuntime.stop(),{category:"game",mutates:false,asynchronous:true});
   const procedureCatalog = new ProcedureCatalog({
     storage: new BrowserProcedureCatalogStore()
@@ -2968,7 +3072,45 @@ export async function createWebRuntime({
     readTime:id=>readScatterTimeS2(timeDomains,id)});
   scatterTimeChangedS2=()=>{surfaceScatterS1.tick(true);renderer.invalidateRender("surface-scatter-domain-change");};
   commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
+  commands.register("viewer.scatter.shadows.r09.set",({enabled}={})=>surfaceScatterS1.setShadowsR09(enabled),{category:"viewer-render",mutates:false});
+  commands.register("viewer.depth.r09.set",({near,far}={})=>{if(!Number.isFinite(near)||!Number.isFinite(far)||near<=0||far<=near)throw RangeError("0 < near < far");return renderer.setCameraProjection({near,far});},{category:"viewer-render",mutates:false});
+  const previewProfilesR05 = Object.freeze({economy:[4,6],balanced:[8,10],original:[12,20],static:[0,0],gilOnly:[8,0],scatterOnly:[0,10]});
+  let previewProfileR05 = "balanced", sampleR05 = null;
+  renderer.setGilGlobalBudgetR06(previewProfilesR05.balanced[0]);
+  renderer.setGilPreviewRateR05(12);
+  commands.register("viewer.gil.cache.r07.bake",(args={})=>{if(gameRuntime.state!=="idle")throw Error("Encerre o jogo antes do pré-cálculo GIL");return renderer.bakeGilCyclesR07(args);},{category:"viewer-render",mutates:false,asynchronous:true});
+  commands.register("viewer.gil.cache.r07.cancel",()=>renderer.cancelGilBakeR07(),{category:"viewer-render",mutates:false});
+  function readPerformanceR05(){
+    const data=renderer.getResourceDiagnostics(), demand=renderer.getRenderDemandDiagnostics();
+    return {compiledMapsR17:compiledMapStatsR17(),timeMs:globalThis.performance?.now?.()??Date.now(),profile:previewProfileR05,gameState:gameRuntime.state,frameCounters:demand?.statistics??null,continuousOwners:demand?.continuousOwners??[],draw:data.render,memory:data.memory,logicalProxies:data.logicalProxies,instances:data.logicalInstances,gil:data.cache.gil,scatter:surfaceScatterS1.status(),settings:renderer.getViewerRenderSettings().quality};
+  }
+  let lastSampleR08=null;
+  function performanceDeltaR08(a,b){
+    if(!a)return {sample:null,reason:"not-started"};
+    if(a.profile!==b.profile||a.gameState!==b.gameState)return {sample:null,reason:"profile-or-state-changed"};
+    const seconds=(b.timeMs-a.timeMs)/1000;
+    if(!(seconds>0)||!a.frameCounters||!b.frameCounters)return {sample:null,reason:"no-counters-or-time"};
+    const renderedFrames=b.frameCounters.renderedFrames-a.frameCounters.renderedFrames;
+    const processedFrames=b.frameCounters.processedFrames-a.frameCounters.processedFrames;
+    if(renderedFrames<0||processedFrames<0)return {sample:null,reason:"counter-reset"};
+    return {reason:null,sample:{profile:a.profile,gameState:a.gameState,seconds,renderedFrames,renderedFps:renderedFrames/seconds,processedFps:processedFrames/seconds,gilRasterCompleted:b.gil.rasterCompleted-a.gil.rasterCompleted,draw:b.draw,memory:b.memory}};
+  }
+  function finishPerformanceR08(reason="explicit"){
+    if(!sampleR05)return {sample:null,reason:"not-started",lastSample:lastSampleR08};
+    const result=performanceDeltaR08(sampleR05,readPerformanceR05());
+    sampleR05=null;
+    if(result.sample)lastSampleR08={...result.sample,endedBy:reason};
+    return {...result,lastSample:lastSampleR08};
+  }
+  commands.register("viewer.preview.r05.set",({profile}={})=>{if(!Object.hasOwn(previewProfilesR05,profile))throw Error("Perfil inválido");const [g,s]=previewProfilesR05[profile];if(profile!==previewProfileR05)finishPerformanceR08("profile-change");renderer.setGilPreviewRateR05(g===0?0:profile==="economy"?8:12);renderer.setGilGlobalBudgetR06(g);surfaceScatterS1.setPreviewRate(s);previewProfileR05=profile;return {profile,gilHz:g,scatterHz:s};},{category:"viewer-render",mutates:false});
+  commands.register("viewer.performance.r05.begin",()=>{sampleR05=structuredClone(readPerformanceR05());return {profile:sampleR05.profile,timeMs:sampleR05.timeMs,gameState:sampleR05.gameState};},{category:"viewer-render",mutates:false});
+  commands.register("viewer.performance.r08.end",()=>finishPerformanceR08(),{category:"viewer-render",mutates:false});
+  const inputRuntime = createInputRuntime();
+  const cooperativeScheduler = createCooperativeScheduler();
   const queries = new RuntimeQueryRegistry();
+  queries.register("viewer.performance.r05",()=>{const current=readPerformanceR05(),result=performanceDeltaR08(sampleR05,current);return {...current,measuring:Boolean(sampleR05),sample:result.sample,sampleReason:result.reason,lastSample:lastSampleR08};});
+  queries.register("input.status",()=>inputRuntime.status());
+  queries.register("scheduler.status",()=>cooperativeScheduler.status());
   queries.register("stage.status",()=>stageRuntime.status()).register("stage.svg",()=>stageRuntime.svg());
   queries.register("scene.svg.preview",()=>{
     const c=cameraController.snapshot();
@@ -2986,6 +3128,9 @@ export async function createWebRuntime({
     .register("game.domains.status.s182",()=>domains182.status())
     .register("game.spatial.pilot.status.s179",()=>regionalPilot179.status())
     .register("game.scale.jump.status.s157", () => gameRuntime.scaleJumpStatus157())
+    .register("game.demo.r12.music.status",()=>demoMusicR12.status())
+    .register("game.audio.status",()=>gameAudio.status())
+    .register("game.demo.r11.status", () => ({active:Boolean(demoR11)&&gameRuntime.state==="running",enemy:gameRuntime.status().demoEnemyJ27??null}))
     .register("game.status", () => gameRuntime.status())
     .register("game.state.status", () => gameSessionState.snapshot())
     .register("game.presentation.status", () => gamePresentation.snapshot())
@@ -3049,17 +3194,20 @@ export async function createWebRuntime({
     };
   };
 
+  const bindGeometricMusicCommands=registerGeometricMusicCommands(commands);
   const runtime = new SpatialSeedRuntime({
     commands,
     queries,
     events,
     capabilities
   });
-  runtime.onDispose(()=>{unsubscribePeerProjectionP4B();peerProjectionP4B.clear();});
+  runtime.onDispose(()=>{demoMusicR12.reset();unsubscribePeerProjectionP4B();peerProjectionP4B.clear();});
   const unsubscribeGame = gameRuntime.subscribe(
     (snapshot, event) => {
       runtime.emit("game.changed", { snapshot, event });
       if (event?.type === "stopped") {
+        demoMusicR12.reset();
+        clearDemoR11();
         stopGameSessionAnimation("game-session-ended");
         gamePresentation.stop();
         globalThis.queueMicrotask?.(() => gameSessionState.stop()) ??
@@ -3128,6 +3276,28 @@ export async function createWebRuntime({
     queries,
     facade: toolCapabilities,
     workspace: toolWorkspace
+  });
+  const guidedPreview = new GuidedFeaturePreview({
+    renderer, geometryRegistry, workspace: toolWorkspace,
+    facade: toolCapabilities, parameters: toolParameters, pathTools
+  });
+  const scheduleGuidedPreview = () => guidedPreview.schedule();
+  const stopGuidedObservers = [
+    toolWorkspace.subscribe(scheduleGuidedPreview),
+    editor.selection.subscribe((_snapshot, event) => {
+      // Scene selection is capture only while selecting, not while editing a gizmo.
+      if (event?.type !== "initial" && event?.type !== "context" &&
+          editContext.status().tool === "select" && toolWorkspace.guidedToolId) {
+        toolWorkspace.captureSelection();
+      }
+    }),
+    toolParameters.subscribe(scheduleGuidedPreview),
+    editContext.subscribe(scheduleGuidedPreview),
+    sandbox.subscribe(scheduleGuidedPreview)
+  ];
+  runtime.onDispose(() => {
+    for (const stop of stopGuidedObservers) stop();
+    guidedPreview.dispose();
   });
   const unsubscribeToolCapabilities = toolCapabilities.subscribe(
     snapshot => runtime.emit("authoring.tools.changed", snapshot)
@@ -3509,6 +3679,7 @@ export async function createWebRuntime({
         coordination: viewerCoordinator.status().performance,
         renderer: renderer.getIncrementalDiagnostics(),
         sceneProjection: sceneProjection.status(),
+        scheduler: cooperativeScheduler.status(),
         pathSketch: pathSketch.status(),
         pathTools: pathTools.getLocalityDiagnostics?.() ?? null,
         selectionOperations:
@@ -3589,8 +3760,50 @@ export async function createWebRuntime({
     subscribeSketch: listener => pathSketch.subscribe(listener),
     subscribePlanarSketch: listener => planarSketch.subscribe(listener),
     subscribeToolParameters: listener => toolParameters.subscribe(listener),
-    subscribeToolWorkspace: listener => toolWorkspace.subscribe(listener)
+    subscribeToolWorkspace: listener => toolWorkspace.subscribe(listener),
+    subscribeGuidedPreview: listener => guidedPreview.subscribe(listener),
+    subscribeGuidedSelection: listener => editor.selection.subscribe(listener)
   });
+  // Commands stay outside the scrollable/contextual HUD while a polyline is active.
+  const draftDoc = editHudRoot.ownerDocument;
+  const draftActions = draftDoc.createElement("aside");
+  draftActions.setAttribute("aria-label", "Polilinha em andamento");
+  Object.assign(draftActions.style, {
+    position: "fixed", left: "50%", bottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
+    transform: "translateX(-50%)", zIndex: "5000", maxWidth: "calc(100vw - 20px)",
+    padding: "6px", borderRadius: "9px", background: "#172331", color: "#fff",
+    boxShadow: "0 2px 12px #0008", gap: "6px", alignItems: "center", flexWrap: "wrap",
+    justifyContent: "center", display: "none", fontSize: "13px"
+  });
+  const draftStatus = draftDoc.createElement("span");
+  draftStatus.setAttribute("aria-live", "polite");
+  draftActions.append(draftStatus);
+  const draftButtons = [
+    ["Concluir", "planar.sketch.finish"],
+    ["Desfazer ponto", "planar.sketch.point.remove"],
+    ["Cancelar", "planar.sketch.cancel"]
+  ].map(([label, command]) => {
+    const button = draftDoc.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    Object.assign(button.style, { minHeight: "40px", padding: "5px 9px", touchAction: "manipulation" });
+    button.addEventListener("click", async () => {
+      try { await runtime.execute(command, {}); }
+      catch (error) { draftStatus.textContent = error?.message ?? String(error); }
+    });
+    draftActions.append(button);
+    return button;
+  });
+  draftDoc.body.append(draftActions);
+  const unsubscribeDraftActions = planarSketch.subscribe(status => {
+    const visible = status.active && status.mode === "polyline";
+    draftActions.style.display = visible ? "flex" : "none";
+    draftStatus.textContent = status.error ?? `${status.pointCount} pontos`;
+    draftButtons[0].disabled = !status.canFinish || status.committing;
+    draftButtons[1].disabled = status.pointCount < 1 || status.committing;
+    draftButtons[2].disabled = status.committing;
+  });
+  runtime.onDispose(() => { unsubscribeDraftActions(); draftActions.remove(); });
   const editHud = new EditHud({
     root: editHudRoot,
     query: (id, args) => runtime.query(id, args),
@@ -3603,15 +3816,18 @@ export async function createWebRuntime({
       const unsubscribeDrawingTarget = drawingTarget.subscribe(() =>
         listener(editContext.status())
       );
+      const unsubscribePlanar = planarSketch.subscribe(() => listener(editContext.status()));
       return () => {
         unsubscribeContext();
         unsubscribeToolParameters();
         unsubscribeDrawingTarget();
+        unsubscribePlanar();
       };
     },
     subscribeHistory: listener => sandbox.subscribe(() => listener()),
     subscribeTools: listener => toolCapabilities.subscribe(listener)
   });
+  runtime.onDispose(() => renderer.disposeGilG03());
   runtime.onDispose(() => renderer.disposeToolGestureNavigation());
   runtime.onDispose(() => renderer.disposeGameCollisionDebug());
   runtime.onDispose(() => editHud.dispose());
@@ -3918,8 +4134,10 @@ export async function createWebRuntime({
       surfaceScatterS1.sync(state);
       transformPreviews.projectionApplied(revision);
     },
-    interactionActive: () => Boolean(pathSketch.status().drawing)
+    interactionActive: () => Boolean(pathSketch.status().drawing),
+    defer: run => cooperativeScheduler.enqueue("presentation", "scene.projection", run)
   });
+  commands.register("viewer.projection.flush.r17",()=>{sceneProjection.flushPending();return true;},{category:"viewer",mutates:false});
   let initialSceneProjected = false;
   const unsubscribeSandbox = sandbox.subscribe(
     (state, changes) => {
@@ -4005,6 +4223,7 @@ export async function createWebRuntime({
   );
   runtime.onDispose(() => surfaceScatterS1.dispose());
   runtime.onDispose(() => sceneProjection.dispose());
+  runtime.onDispose(() => cooperativeScheduler.dispose());
 
   const unsubscribeSelection = editor.selection.subscribe(
     snapshot => {
@@ -4132,6 +4351,14 @@ export async function createWebRuntime({
     }
   }
 
+  // Attach before bindWebInterface installs its existing control handlers.
+  inputRuntime.attach(canvas?.ownerDocument?.defaultView ?? globalThis);
+  runtime.onDispose(()=>inputRuntime.dispose());
+  const realtimeHost=canvas?.ownerDocument?.defaultView ?? globalThis;
+  const unlockRealtime=()=>realtimeAudio.unlock();
+  realtimeHost.addEventListener?.("pointerdown",unlockRealtime,{capture:true,passive:true});
+  realtimeHost.addEventListener?.("keydown",unlockRealtime,{capture:true,passive:true});
+  runtime.onDispose(()=>{realtimeHost.removeEventListener?.("pointerdown",unlockRealtime,true);realtimeHost.removeEventListener?.("keydown",unlockRealtime,true);realtimeAudio.dispose();});
   return Object.freeze({
     buildInfo,
     runtime,
@@ -4150,6 +4377,7 @@ export async function createWebRuntime({
       modules,
       runtimeExtensions: activeWebExtensions.manifests,
       devConsole,
+      bindGeometricMusicCommands,
       procedureCatalog,
       procedureCatalogEditor,
       procedureCatalogUiPanel,
@@ -4195,6 +4423,9 @@ export async function createWebRuntime({
       animationCommands,
       characterAnimation,
       gameRuntime,
+      inputRuntime,
+      cooperativeScheduler,
+      realtimeAudio,
       gameSessionState,
       sharedAnimations,
       transformPreviews,

@@ -212,8 +212,8 @@ export class RenderDemandScheduler {
       const reasons = Object.freeze([...this.#dirtyReasons]);
       this.#dirty = false;
       this.#dirtyReasons.clear();
-      this.#render(Object.freeze({ timestampMs, deltaSeconds, reasons }));
-      this.#statistics.renderedFrames += 1;
+      if (this.#render(Object.freeze({ timestampMs, deltaSeconds, reasons })) === false) this.#statistics.idleFrames += 1;
+      else this.#statistics.renderedFrames += 1;
     } else {
       this.#statistics.idleFrames += 1;
     }

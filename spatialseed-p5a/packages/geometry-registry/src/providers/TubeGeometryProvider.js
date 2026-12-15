@@ -88,8 +88,16 @@ export const TubeGeometryProvider = Object.freeze({
   },
 
   create(descriptor) {
+    const curve = curveFromDescriptor(descriptor);
+    // A closed polyline with one longitudinal segment per edge must retain
+    // its vertices. This is the existing planar-stroke budget (including
+    // rectangles); other tube resolutions keep arc-length sampling.
+    if (curve instanceof PolylineCurve3 && descriptor.closed &&
+        descriptor.points.length >= 3 && descriptor.tubularSegments === descriptor.points.length) {
+      curve.enableVertexSampling();
+    }
     return new THREE.TubeGeometry(
-      curveFromDescriptor(descriptor),
+      curve,
       descriptor.tubularSegments,
       descriptor.radius,
       descriptor.radialSegments,
@@ -177,6 +185,42 @@ class PolylineCurve3 extends THREE.Curve {
       this.totalLength += length;
       this.lengths.push(this.totalLength);
     }
+  }
+
+  enableVertexSampling() {
+    // Degenerate paths retain the legacy behavior.
+    this.vertexSampling = this.lengths.every((length, index) =>
+      length - (this.lengths[index - 1] ?? 0) > 1e-12
+    );
+  }
+
+  getPointAt(u, target = new THREE.Vector3()) {
+    if (!this.vertexSampling) return super.getPointAt(u, target);
+    const scaled = THREE.MathUtils.clamp(u, 0, 1) * this.points.length;
+    const index = Math.floor(scaled);
+    const start = index % this.points.length;
+    return target.copy(this.points[start]).lerp(
+      this.points[(start + 1) % this.points.length], scaled - index
+    );
+  }
+
+  getTangentAt(u, target = new THREE.Vector3()) {
+    if (!this.vertexSampling) return super.getTangentAt(u, target);
+    const count = this.points.length;
+    const scaled = THREE.MathUtils.clamp(u, 0, 1) * count;
+    const index = Math.round(scaled);
+    if (Math.abs(scaled - index) > 1e-9) {
+      const start = Math.floor(scaled) % count;
+      return target.subVectors(this.points[(start + 1) % count], this.points[start]).normalize();
+    }
+    // The same bisector at the first/last ring closes the seam consistently.
+    const current = this.points[index % count];
+    const outgoing = new THREE.Vector3().subVectors(
+      this.points[(index + 1) % count], current
+    ).normalize();
+    target.subVectors(current, this.points[(index + count - 1) % count])
+      .normalize().add(outgoing);
+    return target.lengthSq() > 1e-12 ? target.normalize() : target.copy(outgoing);
   }
 
   getPoint(t, target = new THREE.Vector3()) {

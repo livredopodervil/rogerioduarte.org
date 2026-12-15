@@ -47,6 +47,7 @@ export class PlanarSketchController {
   #active = null;
   #listeners = new Set();
   #preview = null;
+  #polylinePreview = null;
   #previewFrame = null;
   #previewDirty = false;
   #handoffFrames = [];
@@ -62,7 +63,6 @@ export class PlanarSketchController {
     sandbox = null,
     drawingTarget = null,
     createObject,
-    createStroke = null,
     onCompleted = () => {},
     onEnded = () => {}
   }) {
@@ -82,15 +82,11 @@ export class PlanarSketchController {
         "PlanarSketchController exige comando público de criação."
       );
     }
-    if (createStroke !== null && typeof createStroke !== "function") {
-      throw new TypeError("createStroke deve ser função quando informado.");
-    }
     this.renderer = renderer;
     this.geometryRegistry = geometryRegistry;
     this.sandbox = sandbox;
     this.#drawingTarget = drawingTarget;
     this.createObject = createObject;
-    this.createStroke = createStroke;
     this.onCompleted = onCompleted;
     this.onEnded = onEnded;
     this.#bind(true);
@@ -108,6 +104,8 @@ export class PlanarSketchController {
         "a projeção de primitivas 2D entra no casting 0042d."
       );
     }
+    this.#cancelPreviewHandoff();
+    this.#hidePreview();
     const settings = normalizeSettings({ ...DEFAULTS, ...options });
     const frame = resolveDrawingFrame(
       this.renderer,
@@ -122,6 +120,7 @@ export class PlanarSketchController {
       pointerId: null,
       pointerType: null,
       dragging: false,
+      polylinePress: null,
       committing: false,
       commitRequestId: null,
       lastResult: null,
@@ -132,7 +131,7 @@ export class PlanarSketchController {
       navigationToken:
         this.renderer.acquireToolGestureNavigation?.("planar-sketch") ?? null
     };
-    this.#ensurePreview(settings.color);
+    if (settings.mode !== "polyline") this.#ensurePreview(settings.color);
     this.renderer.setTransformMode?.("navigate");
     if (!this.#active.navigationToken && this.renderer.orbit) {
       this.renderer.orbit.enabled = false;
@@ -172,16 +171,10 @@ export class PlanarSketchController {
       rotation: plan.rotation,
       color: settings.color
     };
-    const result = this.createStroke &&
-      settings.style === "stroke" &&
-      plan.geometry.type === "tube"
-      ? this.createStroke({
-          ...creation,
-          autoFuse: settings.autoFuse,
-          fusionTolerance: settings.fusionTolerance,
-          source: "planar-sketch"
-        })
-      : this.createObject(creation);
+    // A planar sketch is an independent semantic object, not a freehand
+    // stroke bundle. Preserve its object-local frame and profile/path roles.
+    // Legacy autoFuse options are accepted but have no effect on this tool.
+    const result = this.createObject(creation);
     return Object.freeze({
       ...result,
       tool: "planar-primitive",
@@ -204,7 +197,7 @@ export class PlanarSketchController {
 
   refreshDrawingFrame() {
     const active = this.#active;
-    if (!active || active.dragging || active.points.length || active.committing) {
+    if (!active || active.dragging || active.pointerId !== null || active.points.length || active.committing) {
       return this.status();
     }
     if (this.#drawingTarget?.status?.().type === "surface") {
@@ -249,9 +242,11 @@ export class PlanarSketchController {
         "Concluir pontos explicitamente só se aplica à polilinha."
       );
     }
-    if (active.points.length < 2) {
-      throw new Error("A polilinha exige ao menos dois pontos.");
+    const minimum = active.settings.closed && active.settings.style === "fill" ? 3 : 2;
+    if (active.points.length < minimum) {
+      throw new Error(`O desenho exige ao menos ${minimum} pontos.`);
     }
+    this.#clearPolylinePress();
     this.#commit([...active.points]);
     return this.status();
   }
@@ -262,6 +257,7 @@ export class PlanarSketchController {
         active.committing) {
       return this.status();
     }
+    this.#clearPolylinePress();
     active.points.pop();
     active.hover = null;
     active.error = null;
@@ -289,6 +285,7 @@ export class PlanarSketchController {
     active.dragging = false;
     active.pointerId = null;
     active.pointerType = null;
+    active.polylinePress = null;
     active.error = null;
     this.#hidePreview();
     this.#notify();
@@ -304,6 +301,8 @@ export class PlanarSketchController {
       return this.status();
     }
     this.#clearCommitObservation();
+    this.#cancelPreviewFrame();
+    this.#cancelPreviewHandoff();
     this.#finishInteraction({ restoreTool: true });
     this.#active = null;
     this.#disposePreview();
@@ -323,7 +322,7 @@ export class PlanarSketchController {
       pointCount: active?.points.length ?? 0,
       canFinish: Boolean(
         active?.settings.mode === "polyline" &&
-        active.points.length >= 2 &&
+        active.points.length >= (active.settings.closed && active.settings.style === "fill" ? 3 : 2) &&
         !active.committing
       ),
       frame: active?.frame ?? null,
@@ -360,7 +359,8 @@ export class PlanarSketchController {
     if (!active || active.committing) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (this.renderer.isToolNavigationGesture?.(event)) {
-      this.cancelDraft();
+      if (active.settings.mode === "polyline") this.#clearPolylinePress();
+      else this.cancelDraft();
       return;
     }
     const point = this.#worldPoint(event);
@@ -378,16 +378,16 @@ export class PlanarSketchController {
       return;
     }
     if (active.settings.mode === "polyline") {
-      if (!near3(point, active.points.at(-1))) {
-        active.points.push(point);
-      }
-      active.hover = point;
+      // A second finger may still turn this press into a navigation gesture.
+      // Commit the vertex only on release of an isolated, short tap.
+      if (active.polylinePress) return;
+      this.#cancelPreviewHandoff();
+      active.pointerId = event.pointerId;
+      active.pointerType = event.pointerType || "mouse";
+      active.polylinePress = { x: event.clientX, y: event.clientY, point, moved: false };
+      active.hover = null;
+      if (active.pointerType !== "touch") this.renderer.canvas.setPointerCapture?.(event.pointerId);
       this.#schedulePreview();
-      if (Number(event.detail ?? 0) >= 2 && active.points.length >= 2) {
-        this.#commit([...active.points]);
-      } else {
-        this.#notify();
-      }
       return;
     }
     active.pointerId = event.pointerId;
@@ -406,8 +406,17 @@ export class PlanarSketchController {
     const active = this.#active;
     if (!active || active.committing) return;
     if (this.renderer.isToolNavigationGesture?.(event)) {
-      if (active.dragging || active.points.length) this.cancelDraft();
+      if (active.settings.mode === "polyline") this.#clearPolylinePress();
+      else if (active.dragging || active.points.length) this.cancelDraft();
       return;
+    }
+    if (active.settings.mode === "polyline") {
+      const press = active.polylinePress;
+      if (press && event.pointerId === active.pointerId) {
+        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) press.moved = true;
+      }
+      // Touch has no hover: never extend the path after a finger is lifted.
+      if (event.pointerType === "touch" || press || event.buttons || !active.points.length) return;
     }
     if (active.settings.mode !== "polyline" &&
         (!active.dragging || event.pointerId !== active.pointerId)) {
@@ -429,7 +438,23 @@ export class PlanarSketchController {
   #onPointerUp = event => {
     const active = this.#active;
     if (active && this.renderer.isToolNavigationGesture?.(event)) {
-      if (active.dragging || active.points.length) this.cancelDraft();
+      if (active.settings.mode === "polyline") this.#clearPolylinePress();
+      else if (active.dragging || active.points.length) this.cancelDraft();
+      return;
+    }
+    if (active?.settings.mode === "polyline") {
+      if (active.committing || !active.polylinePress || event.pointerId !== active.pointerId) return;
+      const press = active.polylinePress;
+      const valid = !press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 8;
+      event.preventDefault();
+      if (event.pointerType !== "touch") event.stopImmediatePropagation();
+      this.#clearPolylinePress();
+      if (valid && !near3(press.point, active.points.at(-1))) {
+        active.points.push(Object.freeze([...press.point]));
+        active.error = null;
+      }
+      this.#schedulePreview();
+      this.#notify();
       return;
     }
     if (!active || active.committing ||
@@ -458,6 +483,10 @@ export class PlanarSketchController {
 
   #onPointerCancel = event => {
     const active = this.#active;
+    if (active?.settings.mode === "polyline") {
+      if (event.pointerId === active.pointerId) this.#clearPolylinePress();
+      return;
+    }
     if (!active || !active.dragging ||
         event.pointerId !== active.pointerId) {
       return;
@@ -474,7 +503,7 @@ export class PlanarSketchController {
     if (!active) return;
     if (event.key === "Enter" && active.settings.mode === "polyline") {
       event.preventDefault();
-      this.finish();
+      if (this.status().canFinish) this.finish();
       return;
     }
     if (event.key === "Backspace" &&
@@ -489,6 +518,23 @@ export class PlanarSketchController {
     if (active.points.length || active.dragging) this.cancelDraft();
     else this.cancel();
   };
+
+  #clearPolylinePress() {
+    const active = this.#active;
+    if (!active || active.settings.mode !== "polyline") return;
+    const hadHover = active.hover !== null;
+    if (active.pointerId !== null && active.pointerType !== "touch") {
+      const canvas = this.renderer.canvas;
+      if (!canvas.hasPointerCapture || canvas.hasPointerCapture(active.pointerId)) {
+        canvas.releasePointerCapture?.(active.pointerId);
+      }
+    }
+    active.pointerId = null;
+    active.pointerType = null;
+    active.polylinePress = null;
+    active.hover = null;
+    if (hadHover) this.#schedulePreview();
+  }
 
   #worldPoint(event) {
     const active = this.#active;
@@ -700,6 +746,11 @@ export class PlanarSketchController {
 
   #flushPreview() {
     const active = this.#active;
+    if (active?.settings.mode === "polyline" && this.#previewDirty) {
+      this.#previewDirty = false;
+      this.#flushPolylinePreview(active);
+      return;
+    }
     const points = this.#previewDirty ? this.#draftPoints() : [];
     this.#previewDirty = false;
     if (!active || !points.length) {
@@ -730,6 +781,61 @@ export class PlanarSketchController {
     }
   }
 
+  #flushPolylinePreview(active) {
+    if (!active.points.length) { this.#hidePreview(); return; }
+    if (this.#preview) this.#preview.visible = false;
+    if (!this.#polylinePreview) {
+      const group = new THREE.Group();
+      group.name = "planar-polyline-draft";
+      const lineMaterial = new THREE.LineBasicMaterial({ depthTest: false, depthWrite: false });
+      const markersMaterial = new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, depthTest: false, depthWrite: false });
+      const hoverMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.45, depthTest: false, depthWrite: false });
+      const line = new THREE.Line(new THREE.BufferGeometry(), lineMaterial);
+      const markers = new THREE.Points(new THREE.BufferGeometry(), markersMaterial);
+      const hover = new THREE.Line(new THREE.BufferGeometry(), hoverMaterial);
+      for (const item of [line, markers, hover]) {
+        item.frustumCulled = false;
+        item.renderOrder = 1498;
+        group.add(item);
+      }
+      group.visible = false;
+      this.renderer.scene.add(group);
+      this.#polylinePreview = { group, line, markers, hover, points: null, count: 0, last: null, local: [] };
+    }
+    const cache = this.#polylinePreview;
+    const { group, line, markers, hover } = cache;
+    group.position.fromArray(active.frame.origin);
+    group.quaternion.fromArray(active.frame.quaternion);
+    // Exact piecewise-linear path; no tube arc-length resampling or recentering.
+    const update = (item, vertices) => {
+      const next = new THREE.BufferGeometry();
+      next.setAttribute("position", new THREE.Float32BufferAttribute(vertices.flat(), 3));
+      item.geometry = updateDynamicPreviewGeometry(item.geometry, next);
+    };
+    if (cache.points !== active.points || cache.count !== active.points.length || cache.last !== active.points.at(-1)) {
+      cache.points = active.points;
+      cache.count = active.points.length;
+      cache.last = active.points.at(-1);
+      cache.local = active.points.map(point => {
+        const [x,y] = planarFrameCoordinates(active.frame, point);
+        return [x,y,0];
+      });
+      update(line, cache.local);
+      update(markers, cache.local);
+    }
+    const local = cache.local;
+    for (const item of [line, markers, hover]) item.material.color.set(active.settings.color);
+    line.visible = local.length >= 2;
+    markers.visible = true;
+    hover.visible = Boolean(active.hover && !near3(active.hover, active.points.at(-1)));
+    if (hover.visible) {
+      const [x,y] = planarFrameCoordinates(active.frame, active.hover);
+      update(hover, [local.at(-1), [x,y,0]]);
+    }
+    group.visible = true;
+    this.renderer.invalidateRender?.("planar-sketch-preview");
+  }
+
   #ensurePreview(color) {
     if (this.#preview) return;
     this.#preview = new THREE.Mesh(
@@ -750,8 +856,10 @@ export class PlanarSketchController {
   }
 
   #hidePreview() {
-    if (!this.#preview?.visible) return false;
-    this.#preview.visible = false;
+    const visible = this.#preview?.visible || this.#polylinePreview?.group.visible;
+    if (!visible) return false;
+    if (this.#preview) this.#preview.visible = false;
+    if (this.#polylinePreview) this.#polylinePreview.group.visible = false;
     this.renderer.invalidateRender?.("planar-sketch-preview-clear");
     return true;
   }
@@ -809,6 +917,15 @@ export class PlanarSketchController {
   }
 
   #disposePreview() {
+    if (this.#polylinePreview) {
+      const { group, line, markers, hover } = this.#polylinePreview;
+      this.renderer.scene.remove(group);
+      for (const item of [line, markers, hover]) {
+        item.geometry.dispose();
+        item.material.dispose();
+      }
+      this.#polylinePreview = null;
+    }
     if (!this.#preview) return;
     this.renderer.scene.remove(this.#preview);
     this.#preview.geometry.dispose();
@@ -909,24 +1026,28 @@ export function createPlanarPrimitive({
   if (!Array.isArray(points) || !points.length) {
     throw new TypeError("A ferramenta 2D exige pontos no plano.");
   }
-  const local = points.map(point =>
+  let local = points.map(point =>
     planarFrameCoordinates(normalizedFrame, point)
   );
   const mode = normalizedSettings.mode;
-  const complete = plan => freezePlan({
-    ...plan,
-    sketch: planarSketchForPlan({
+  const complete = (plan, strokeClosed = null) => {
+    const sketch = planarSketchForPlan({
       mode,
       style: normalizedSettings.style,
       local,
-      objectOrigin: planarFrameCoordinates(
-        normalizedFrame,
-        plan.position
+      objectOrigin: planarFrameCoordinates(normalizedFrame, plan.position),
+      settings: normalizedSettings
+    });
+    return freezePlan({
+      ...plan,
+      geometry: strokeClosed === null ? plan.geometry : strokeGeometry(
+        sketch.points.map(([x, y]) => [x, y, 0]),
+        normalizedSettings,
+        strokeClosed
       ),
-      settings: normalizedSettings,
-      geometry: plan.geometry
-    })
-  });
+      sketch
+    });
+  };
   if (mode === "point") {
     const [x, y] = local[0];
     return complete({
@@ -946,20 +1067,29 @@ export function createPlanarPrimitive({
     if (local.length < 2) {
       throw new Error("A polilinha exige ao menos dois pontos.");
     }
+    const filled = normalizedSettings.closed && normalizedSettings.style === "fill";
+    if (filled && local.length > 2 &&
+        Math.hypot(local[0][0] - local.at(-1)[0], local[0][1] - local.at(-1)[1]) <= EPSILON) {
+      local = local.slice(0, -1);
+    }
+    if (filled && !preview && local.length < 3) {
+      throw new Error("O polígono preenchido exige ao menos três pontos distintos.");
+    }
     const center = localBoundsCenter(local);
+    const contour = local.map(([x, y]) => [x - center[0], y - center[1]]);
+    const fillReady = filled && contour.length >= 3;
+    if (fillReady) validateFilledContour(contour);
     return complete({
-      name: "Polilinha 2D",
-      geometry: strokeGeometry(
-        local.map(([x, y]) => [x - center[0], y - center[1], 0]),
-        normalizedSettings,
-        normalizedSettings.closed
-      ),
+      name: fillReady ? "Polígono livre 2D" : "Polilinha 2D",
+      geometry: fillReady
+        ? { type: "shape", contour, holes: [], curveSegments: 1 }
+        : null,
       position: planarFramePoint(
         normalizedFrame,
         [center[0], center[1], 0]
       ),
       rotation: normalizedFrame.quaternion
-    });
+    }, fillReady ? null : normalizedSettings.closed && !filled);
   }
   if (local.length < 2) {
     throw new Error(`A ferramenta ${mode} exige dois pontos.`);
@@ -976,16 +1106,12 @@ export function createPlanarPrimitive({
     const center = [(first[0] + last[0]) / 2, (first[1] + last[1]) / 2];
     return complete({
       name: "Segmento 2D",
-      geometry: strokeGeometry([
-        [first[0] - center[0], first[1] - center[1], 0],
-        [last[0] - center[0], last[1] - center[1], 0]
-      ], normalizedSettings, false),
       position: planarFramePoint(
         normalizedFrame,
         [center[0], center[1], 0]
       ),
       rotation: normalizedFrame.quaternion
-    });
+    }, false);
   }
   if (mode === "rectangle") {
     const center = [(first[0] + last[0]) / 2, (first[1] + last[1]) / 2];
@@ -994,22 +1120,9 @@ export function createPlanarPrimitive({
     if (width <= EPSILON || height <= EPSILON) {
       throw new Error("O retângulo exige largura e altura não nulas.");
     }
-    const halfX = width / 2;
-    const halfY = height / 2;
     const geometry = normalizedSettings.style === "fill"
-      ? {
-          type: "plane",
-          width,
-          height,
-          widthSegments: 1,
-          heightSegments: 1
-        }
-      : strokeGeometry([
-          [-halfX, -halfY, 0],
-          [halfX, -halfY, 0],
-          [halfX, halfY, 0],
-          [-halfX, halfY, 0]
-        ], normalizedSettings, true);
+      ? { type: "plane", width, height, widthSegments: 1, heightSegments: 1 }
+      : null;
     return complete({
       name: "Retângulo 2D",
       geometry,
@@ -1018,7 +1131,7 @@ export function createPlanarPrimitive({
         [center[0], center[1], 0]
       ),
       rotation: normalizedFrame.quaternion
-    });
+    }, geometry ? null : true);
   }
   const center = [first[0], first[1]];
   const radius = distance;
@@ -1079,15 +1192,7 @@ export function createPlanarPrimitive({
           radius,
           startAngleDeg: startAngle
         }
-      : strokeGeometry(
-          regularPolygonPoints(
-            normalizedSettings.sides,
-            radius,
-            startAngle
-          ),
-          normalizedSettings,
-          true
-        );
+      : null;
     return complete({
       name: "Polígono 2D",
       geometry,
@@ -1096,7 +1201,7 @@ export function createPlanarPrimitive({
         [center[0], center[1], 0]
       ),
       rotation: normalizedFrame.quaternion
-    });
+    }, geometry ? null : true);
   }
   if (!preview) {
     throw new RangeError(`Ferramenta 2D desconhecida: ${mode}.`);
@@ -1148,8 +1253,7 @@ function planarSketchForPlan({
   style,
   local,
   objectOrigin,
-  settings,
-  geometry
+  settings
 }) {
   const relative = points => points.map(point => [
     point[0] - objectOrigin[0],
@@ -1267,6 +1371,42 @@ function sampleArcPoints(
     ) * Math.PI / 180;
     return [Math.cos(angle) * radius, Math.sin(angle) * radius];
   });
+}
+
+// Filled free polygons are simple closed contours. Preserve the canonical
+// sketch; triangulation belongs to the existing ShapeGeometryProvider.
+function validateFilledContour(contour) {
+  if (contour.length > 4096) throw new RangeError("Polígono excede 4096 pontos.");
+  const extent = Math.max(...contour.flatMap(point => point.map(Math.abs)));
+  if (!Number.isFinite(extent) || extent <= 0) throw new Error("Polígono degenerado.");
+  const points = contour.map(([x, y]) => [x / extent, y / extent]);
+  const eps = 1e-10;
+  const cross = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+  const between = (a, b, x) => x >= Math.min(a,b)-eps && x <= Math.max(a,b)+eps;
+  const on = (a,b,c) => Math.abs(cross(a,b,c)) <= eps &&
+    between(a[0],b[0],c[0]) && between(a[1],b[1],c[1]);
+  const sign = x => x > eps ? 1 : x < -eps ? -1 : 0;
+  let area = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i+1)%points.length], c = points[(i+2)%points.length];
+    if (Math.hypot(b[0]-a[0], b[1]-a[1]) <= eps ||
+        on(a,b,c) || on(b,c,a)) throw new Error("Polígono contém aresta degenerada ou sobreposta.");
+    area += a[0]*b[1] - a[1]*b[0];
+    for (let j = i+2; j < points.length; j++) {
+      if (i === 0 && j === points.length-1) continue;
+      const c = points[j], d = points[(j+1)%points.length];
+      if (Math.max(a[0],b[0])+eps < Math.min(c[0],d[0]) ||
+          Math.max(c[0],d[0])+eps < Math.min(a[0],b[0]) ||
+          Math.max(a[1],b[1])+eps < Math.min(c[1],d[1]) ||
+          Math.max(c[1],d[1])+eps < Math.min(a[1],b[1])) continue;
+      if ((sign(cross(a,b,c))*sign(cross(a,b,d)) < 0 &&
+           sign(cross(c,d,a))*sign(cross(c,d,b)) < 0) ||
+          on(a,b,c) || on(a,b,d) || on(c,d,a) || on(c,d,b)) {
+        throw new Error("Polígono preenchido contém autointerseção.");
+      }
+    }
+  }
+  if (Math.abs(area) <= eps) throw new Error("Polígono preenchido sem área.");
 }
 
 function localBoundsCenter(points) {

@@ -145,7 +145,8 @@
     },
     "packages/experiment-plugin": {
       "target": "procedural",
-      "disposition": "convert-to-catalog-contribution"
+      "disposition": "convert-to-catalog-contribution",
+      "role": "diagnostics"
     },
     "packages/experiment-runtime": {
       "target": "procedural",
@@ -396,6 +397,18 @@
     "packages/character-animation-three": {
       "target": "renderer-three",
       "disposition": "retain-as-replaceable-three-animation-backend"
+    },
+    "packages/acoustic-runtime": {
+      "target": "platform-web",
+      "disposition": "preserve-host-audio-adapters-and-extract-pure-scheduling-contracts-to-viewer"
+    },
+    "packages/gil-program": {
+      "target": "document",
+      "disposition": "preserve-gil-source-validation-and-pure-compiled-programs"
+    },
+    "packages/gil-texture": {
+      "target": "renderer-three",
+      "disposition": "preserve-shared-dynamic-texture-cache-and-inject-browser-surface-adapter"
     }
   },
   "historicalSurfaces": {

@@ -15,7 +15,9 @@ export class MeshEditPanel {
     subscribeSketch = null,
     subscribePlanarSketch = null,
     subscribeToolParameters = null,
-    subscribeToolWorkspace = null
+    subscribeToolWorkspace = null,
+    subscribeGuidedPreview = null,
+    subscribeGuidedSelection = null
   }) {
     if (!root) throw new TypeError("MeshEditPanel exige root.");
     this.root = root;
@@ -31,6 +33,7 @@ export class MeshEditPanel {
     this.parameterToolId = "draw.tube";
     this.unsubscribeToolParameters = null;
     this.unsubscribeToolWorkspace = null;
+    this.guidedPreviewReady = false;
     this.unsubscribe = subscribe?.(snapshot => this.refresh(snapshot)) ?? null;
     this.unsubscribeContext = subscribeContext?.(() => this.refresh()) ?? null;
     this.unsubscribeSketch = subscribeSketch?.(snapshot =>
@@ -70,6 +73,19 @@ export class MeshEditPanel {
     this.unsubscribeToolWorkspace = subscribeToolWorkspace?.(() => {
       this.#refreshToolParameterPanel();
     }) ?? null;
+    this.unsubscribeGuidedPreview = subscribeGuidedPreview?.(status => {
+      this.guidedPreviewReady = status.ready;
+      if (this.guidedDock) {
+        this.guidedStatus.textContent = status.message;
+        if (!this.guidedDock.hidden && status.message !== "Atualizando prévia…") {
+          this.#renderToolInputSlots();
+        }
+        this.#refreshGuidedApply();
+      }
+    });
+    this.unsubscribeGuidedSelection = subscribeGuidedSelection?.(() => {
+      if (this.guidedDock && !this.guidedDock.hidden) this.#renderToolInputSlots();
+    });
     this.#restoreRememberedToolControls();
     this.#renderBrushGeometryParameters();
     this.refresh();
@@ -148,7 +164,7 @@ export class MeshEditPanel {
     this.#element("edit-workspace-delete").disabled = false;
     const modeLabels = { vertex: "vértices", edge: "arestas", face: "faces" };
     this.#text("mesh-edit-status", active
-      ? `${state.objectName} — ${state.selectedCount}/${
+      ? `${state.objectName}${state.pathControlMode ? " — caminho gerador" : ""} — ${state.selectedCount}/${
           state.componentMode === "vertex"
             ? state.vertexCount
             : state.componentMode === "edge"
@@ -254,7 +270,8 @@ export class MeshEditPanel {
     const selectedPath = selectedReference?.geometryType === "tube";
     this.#element("path-convert-bezier").disabled =
       active || !selectedPath || selectedReference?.curveType === "bezier";
-    this.#element("path-edit-controls").disabled = active || !selectedPath;
+    this.#element("path-edit-controls").disabled = active || !selectedPath || !state.canEnter;
+    this.#element("edit-workspace-face").disabled = Boolean(state.pathControlMode);
     this.#applyAdaptiveVisibility(state, context);
     this.#refreshToolParameterPanel();
   }
@@ -790,6 +807,10 @@ export class MeshEditPanel {
     this.unsubscribePlanarSketch?.();
     this.unsubscribeToolParameters?.();
     this.unsubscribeToolWorkspace?.();
+    this.unsubscribeGuidedPreview?.();
+    this.unsubscribeGuidedSelection?.();
+    this.#restoreGuidedPanel();
+    this.guidedDock?.remove();
     document.removeEventListener("keydown", this.onKeyDown, true);
     globalThis.removeEventListener?.(
       "spatialseed:geometry-default-changed",
@@ -798,6 +819,7 @@ export class MeshEditPanel {
   }
 
   #bindToolParameterPanel() {
+    this.#createGuidedDock();
     const select = this.#element("edit-tool-parameter-select");
     select.replaceChildren(...this.toolDefinitions.map(definition => {
       const option = this.root.ownerDocument.createElement("option");
@@ -816,7 +838,8 @@ export class MeshEditPanel {
     select.addEventListener("change", () => {
       this.parameterToolId = select.value;
       this.#execute("authoring.tool.focus", {
-        toolId: this.parameterToolId
+        toolId: this.parameterToolId,
+        guided: this.#isGuidedDefinition(this.#toolDefinition())
       });
       this.#element("edit-tool-parameter-panel").open = true;
       this.#renderToolParameterFields();
@@ -824,6 +847,8 @@ export class MeshEditPanel {
     this.#element("edit-tool-apply").addEventListener("click", () => {
       const definition = this.#toolDefinition();
       const continuous = definition?.kind === "continuous";
+      const guided = this.guidedDock && !this.guidedDock.hidden;
+      if (guided && !this.guidedPreviewReady) return;
       const result = this.#execute(
         continuous
           ? "authoring.tool.activate"
@@ -833,6 +858,7 @@ export class MeshEditPanel {
           : { toolId: this.parameterToolId }
       );
       if (result) {
+        if (guided && result.changed !== false) this.#execute("authoring.tool.focus.clear");
         this.#text(
           "edit-tool-parameter-status",
           `${definition?.label ?? "Ferramenta"} ${
@@ -860,6 +886,7 @@ export class MeshEditPanel {
   #refreshToolParameterPanel() {
     const select = this.#element("edit-tool-parameter-select");
     const workspace = this.query("authoring.tool.workspace") ?? {};
+    this.#syncGuidedDock(workspace);
     const status = this.query("authoring.tool.status") ?? {};
     const active = (
       workspace.focusedToolId &&
@@ -941,18 +968,31 @@ export class MeshEditPanel {
     const workspace = this.query("authoring.tool.workspace", {
       toolId: definition.id
     }) ?? { inputs: [], ready: true };
-    container.replaceChildren(...(workspace.inputs ?? []).map(input =>
-      this.#toolInputField(definition, input)
-    ));
+    const inputKey = JSON.stringify([definition.id, workspace.guided, workspace.captureInputId, workspace.inputs]);
+    if (workspace.guided && this.guidedPrompt) {
+      const next = workspace.inputs.find(input => input.id === workspace.captureInputId);
+      this.guidedPrompt.textContent = next
+        ? `${next.binding ? "Substitua" : "Selecione na cena"}: ${next.label}. ${guidedInputPurpose(next)}`
+        : "Entradas capturadas. Ajuste a geometria ou confirme a criação.";
+      this.guidedTitle.textContent = workspace.tool?.label ?? "Modelagem guiada";
+    }
+    // Avoid destroying a native select under the user's finger on unrelated refreshes.
+    if (inputKey !== this.toolInputRenderKey) {
+      this.toolInputRenderKey = inputKey;
+      container.replaceChildren(...(workspace.inputs ?? []).map((input, index) =>
+        this.#toolInputField(definition, input, workspace.guided, index, input.id === workspace.captureInputId)
+      ));
+    }
     const state = this.query("authoring.tool.status", {
       toolId: definition.id
     })?.state ?? { available: true };
     const apply = this.#element("edit-tool-apply");
     apply.hidden = !definition.operations?.execute;
     apply.disabled = !workspace.ready || !state.available;
-    apply.textContent = definition.kind === "continuous"
-      ? "Ativar ferramenta"
-      : "Aplicar ferramenta";
+    apply.textContent = workspace.guided ? "Confirmar criação" : definition.kind === "continuous"
+      ? "Ativar ferramenta" : "Aplicar ferramenta";
+    this.guidedInputsReady = workspace.ready && state.available;
+    if (workspace.guided) this.#refreshGuidedApply();
     if (!workspace.ready || !state.available) {
       this.#text(
         "edit-tool-parameter-status",
@@ -961,12 +1001,13 @@ export class MeshEditPanel {
     }
   }
 
-  #toolInputField(definition, input) {
+  #toolInputField(definition, input, guided = false, index = 0, capturing = false) {
     const document = this.root.ownerDocument;
     const field = document.createElement("div");
     field.className = "edit-tool-input-slot";
+    if (guided && capturing) field.dataset.capturing = "true";
     const title = document.createElement("span");
-    title.textContent = input.label;
+    title.textContent = guided ? `${index + 1}. ${input.label}` : input.label;
     const source = document.createElement("small");
     if (input.binding?.source === "gesture") {
       source.textContent = "Será capturado pelo gesto de desenho.";
@@ -983,7 +1024,7 @@ export class MeshEditPanel {
     const select = document.createElement("select");
     const automatic = document.createElement("option");
     automatic.value = "";
-    automatic.textContent = "Usar seleção automaticamente";
+    automatic.textContent = guided ? "Não capturado" : "Usar seleção automaticamente";
     select.append(automatic, ...(input.compatibleReferences ?? []).map(reference => {
       const option = document.createElement("option");
       option.value = reference.id;
@@ -992,7 +1033,7 @@ export class MeshEditPanel {
       }`;
       return option;
     }));
-    if (input.binding?.source !== "selection" && input.binding?.objectId) {
+    if ((guided || input.binding?.source !== "selection") && input.binding?.objectId) {
       select.value = input.binding.objectId;
     }
     const extraction = document.createElement("select");
@@ -1044,7 +1085,7 @@ export class MeshEditPanel {
     });
     const useSelection = document.createElement("button");
     useSelection.type = "button";
-    useSelection.textContent = "Usar seleção";
+    useSelection.textContent = guided ? "Capturar seleção atual" : "Usar seleção";
     useSelection.addEventListener("click", () => {
       this.#execute("authoring.tool.input.use-selection", {
         toolId: definition.id,
@@ -1053,10 +1094,133 @@ export class MeshEditPanel {
       this.#refreshToolParameterPanel();
     });
     source.textContent = input.binding?.objectName
-      ? `${input.binding.objectName} · ${input.binding.extraction}`
+      ? `Capturado: ${input.binding.objectName} · ${extractionLabel(input.binding.extraction)}`
+      : input.invalidBinding ? `Referência inválida: ${input.invalidBinding.objectName}. Substitua ou remova.`
       : input.required ? "Entrada obrigatória." : "Entrada opcional.";
-    field.append(title, select, extraction, useSelection, source);
+    if (guided) {
+      const hint = document.createElement("small");
+      hint.textContent = guidedInputPurpose(input);
+      const capture = document.createElement("button");
+      capture.type = "button";
+      capture.textContent = capturing ? "Aguardando seleção na cena" : input.binding ? "Substituir na cena" : "Selecionar na cena";
+      capture.addEventListener("click", () => this.#execute("authoring.tool.input.arm", { inputId: input.id }));
+      const advanced = document.createElement("details");
+      advanced.className = "guided-input-advanced";
+      const summary = document.createElement("summary");
+      summary.textContent = "Lista de objetos e extração";
+      advanced.append(summary, select, extraction, useSelection);
+      field.append(title, hint, source, capture, advanced);
+      if (input.binding?.objectId) {
+        const selectForEdit = document.createElement("button");
+        selectForEdit.type = "button";
+        selectForEdit.textContent = "Selecionar para editar";
+        selectForEdit.addEventListener("click", () => this.#execute("selection.select-object", {
+          id: input.binding.objectId
+        }));
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.textContent = "Remover referência";
+        clear.addEventListener("click", () => this.#execute("authoring.tool.input.clear", {
+          toolId: definition.id, inputId: input.id
+        }));
+        field.append(selectForEdit, clear);
+      } else if (input.invalidBinding) {
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.textContent = "Remover referência inválida";
+        clear.addEventListener("click", () => this.#execute("authoring.tool.input.clear", {
+          toolId: definition.id, inputId: input.id
+        }));
+        field.append(clear);
+      }
+    } else field.append(title, select, extraction, useSelection, source);
     return field;
+  }
+
+  #isGuidedDefinition(definition) {
+    return Boolean(definition?.kind === "operation" && definition?.capabilities?.preview);
+  }
+
+  #createGuidedDock() {
+    const doc = this.root.ownerDocument;
+    const details = this.#element("edit-tool-parameter-panel");
+    this.guidedHome = { parent: details.parentNode, next: details.nextSibling, details };
+    const dock = doc.createElement("aside");
+    dock.id = "guided-feature-dock";
+    dock.hidden = true;
+    dock.setAttribute("aria-label", "Modelagem guiada por referências");
+    const header = doc.createElement("header");
+    const title = doc.createElement("strong");
+    title.textContent = "Modelagem guiada";
+    const close = doc.createElement("button");
+    close.type = "button";
+    close.textContent = "Encerrar";
+    close.addEventListener("click", () => this.#execute("authoring.tool.focus.clear"));
+    header.append(title, close);
+    const prompt = doc.createElement("strong");
+    prompt.className = "guided-feature-prompt";
+    prompt.setAttribute("aria-live", "polite");
+    const confirm = doc.createElement("button");
+    confirm.type = "button";
+    confirm.textContent = "Confirmar criação";
+    confirm.disabled = true;
+    confirm.addEventListener("click", () => this.#element("edit-tool-apply").click());
+    const status = doc.createElement("small");
+    status.setAttribute("role", "status");
+    status.textContent = "Capture as entradas.";
+    const error = doc.createElement("small");
+    error.setAttribute("role", "alert");
+    error.className = "guided-feature-error";
+    const actions = doc.createElement("div");
+    actions.className = "guided-feature-transform";
+    for (const [toolId, label] of [
+      ["selection.select", "Selecionar"], ["transform.translate", "Mover"],
+      ["transform.rotate", "Girar"], ["transform.scale", "Escalar"]
+    ]) {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => this.#execute("authoring.tool.activate", { toolId }));
+      actions.append(button);
+    }
+    dock.append(header, prompt, status, error, confirm, actions);
+    doc.body.append(dock);
+    this.guidedDock = dock;
+    this.guidedTitle = title;
+    this.guidedPrompt = prompt;
+    this.guidedConfirm = confirm;
+    this.guidedStatus = status;
+    this.guidedError = error;
+  }
+
+  #syncGuidedDock(workspace) {
+    if (!this.guidedDock) return;
+    if (workspace.guided && this.#isGuidedDefinition(this.toolDefinitions.find(
+      item => item.id === workspace.focusedToolId))) {
+      if (this.guidedDock.hidden) {
+        this.guidedPreviewReady = false;
+        this.guidedDock.hidden = false;
+        this.guidedError.textContent = "";
+        this.guidedDock.append(this.guidedHome.details);
+        this.guidedHome.details.open = true;
+      }
+    } else this.#restoreGuidedPanel();
+  }
+
+  #restoreGuidedPanel() {
+    if (!this.guidedDock || this.guidedDock.hidden) return;
+    const { parent, next, details } = this.guidedHome;
+    parent.insertBefore(details, next?.parentNode === parent ? next : null);
+    this.guidedDock.hidden = true;
+    this.guidedPreviewReady = false;
+  }
+
+  #refreshGuidedApply() {
+    if (this.guidedDock && !this.guidedDock.hidden) {
+      const disabled = !this.guidedInputsReady || !this.guidedPreviewReady;
+      this.#element("edit-tool-apply").disabled = disabled;
+      this.guidedConfirm.disabled = disabled;
+    }
   }
 
   #toolDefinition() {
@@ -1373,6 +1537,11 @@ export class MeshEditPanel {
       if (result) this.#execute("edit.context.tool.set", { mode: "translate" });
     });
 
+    for (const button of this.root.querySelectorAll("[data-guided-feature-id]")) {
+      button.addEventListener("click", () => this.#execute("authoring.tool.focus", {
+        toolId: button.dataset.guidedFeatureId, guided: true
+      }));
+    }
     this.#element("path-reference-object").addEventListener("change", () =>
       this.#refreshExtractionSelects()
     );
@@ -1909,13 +2078,15 @@ export class MeshEditPanel {
       control.hidden = adaptive && !compatible;
       control.disabled = !state?.active || !compatible;
     }
-    if (state?.pathControlMode && adaptive) {
-      this.#element("mesh-mode-face").hidden = true;
+    this.#element("mesh-mode-face").hidden = Boolean(state?.pathControlMode && adaptive);
+    if (state?.pathControlMode) {
+      this.#element("mesh-mode-face").disabled = true;
       for (const section of this.root.querySelectorAll('[data-mesh-section="topology"]')) {
-        section.hidden = true;
+        if (!state.pathCanSplit) section.hidden = true;
+        for (const button of section.querySelectorAll("button")) {
+          if (button.id !== "mesh-split" || !state.pathCanSplit) button.disabled = true;
+        }
       }
-    } else {
-      this.#element("mesh-mode-face").hidden = false;
     }
     this.root.dataset.contextTool = context?.tool ?? "select";
     this.root.dataset.componentMode = mode;
@@ -2037,9 +2208,11 @@ export class MeshEditPanel {
     try {
       const result = this.execute(command, args);
       this.#text("mesh-edit-error", "");
+      if (this.guidedError) this.guidedError.textContent = "";
       return result;
     } catch (error) {
       this.#text("mesh-edit-error", error.message);
+      if (this.guidedError) this.guidedError.textContent = error.message;
       return null;
     }
   }
@@ -2074,7 +2247,7 @@ export class MeshEditPanel {
   }
 
   #element(id) {
-    const element = this.root.querySelector(`#${id}`);
+    const element = this.root.querySelector(`#${id}`) ?? this.guidedDock?.querySelector(`#${id}`);
     if (!element) throw new Error(`Controle ausente: ${id}.`);
     return element;
   }
@@ -2559,4 +2732,11 @@ function normalizeColor(value) {
   if (short) return `#${[...short[1]].map(char => char + char).join("")}`.toLowerCase();
   if (!/^#[0-9a-f]{6}$/i.test(source)) throw new Error(`Cor inválida: ${value}.`);
   return source.toLowerCase();
+}
+
+function guidedInputPurpose(input) {
+  if (input.id === "axis") return "Segmento reto que define o eixo da rotação.";
+  if (input.role === "revolution-profile") return "Curva geratriz que será girada.";
+  if (input.role === "profile") return "Contorno fechado que define a seção da geometria.";
+  return "Linha ou curva que define a trajetória longitudinal.";
 }

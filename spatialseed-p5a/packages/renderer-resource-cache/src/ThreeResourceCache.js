@@ -1,10 +1,13 @@
 import * as THREE from "three";
+import {GilCacheG03} from "../../gil-texture/src/index.js";
+import {normalizeGilG03} from "../../gil-program/src/index.js";
 import { normalizeProceduralM2, generateProceduralM2 } from "./ProceduralTextureM2.mjs";
 import { RefCountCache } from "./RefCountCache.js";
 
 export class ThreeResourceCache {
   constructor({ textureLoader = new THREE.TextureLoader() } = {}) {
     this.textureLoader = textureLoader;
+    this.gil = new GilCacheG03(THREE);
 
     this.geometries = new RefCountCache({
       retainReleased: 3,
@@ -20,8 +23,10 @@ export class ThreeResourceCache {
 
     this.textures = new RefCountCache({
       deferDisposal: true,
-      create: (_, descriptor) =>
-        loadTexture(this.textureLoader, descriptor)
+      create: (key, descriptor) => descriptor.gil
+        ? this.gil.create(key,descriptor,configureTexture)
+        : loadTexture(this.textureLoader, descriptor),
+      dispose: (texture,key) => {if(!this.gil.release(key))texture?.dispose?.();}
     });
   }
 
@@ -47,7 +52,7 @@ export class ThreeResourceCache {
 
   acquireTexture(textureState) {
     const descriptor = normalizeTextureState(textureState);
-    if (!descriptor.src && !descriptor.procedural) return null;
+    if (!descriptor.src && !descriptor.procedural && !descriptor.gil) return null;
 
     const key = JSON.stringify(descriptor);
     return this.textures.acquire(key, descriptor);
@@ -60,7 +65,7 @@ export class ThreeResourceCache {
   stats() {
     return Object.freeze({
       geometries: this.geometries.stats(),
-      textures: this.textures.stats()
+      textures: this.textures.stats(), gil: this.gil.stats()
     });
   }
 }
@@ -73,7 +78,8 @@ export function normalizeTextureState(textureState = null) {
   const state = textureState ?? {};
 
   return {
-    src: state.procedural ? "" : String(state.src ?? ""),
+    src: state.procedural || state.gil ? "" : String(state.src ?? ""),
+    ...(state.gil ? {gil:normalizeGilG03(state.gil)} : {}),
     ...(state.procedural ? {procedural: normalizeProceduralM2(state.procedural)} : {}),
     ...(state.channel != null ? {channel: Math.max(0,Math.min(3,Math.trunc(finite(state.channel))))} : {}),
     colorSpace: String(state.colorSpace ?? "srgb"),

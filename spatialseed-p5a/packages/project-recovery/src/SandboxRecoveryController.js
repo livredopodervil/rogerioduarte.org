@@ -56,7 +56,7 @@ export class SandboxRecoveryController {
     this.sandboxId = null;
   }
 
-  async initialize() {
+  async initialize({ resumeDraft = false } = {}) {
     if (this.#started) return this.status();
     this.#started = true;
     this.sandboxId = this.identity.current();
@@ -79,6 +79,15 @@ export class SandboxRecoveryController {
         this.#attach();
         this.#schedulePersist();
         return this.status("restored-clean", { result });
+      }
+      if (resumeDraft) {
+        try {
+          return await this.continueRecovery();
+        } catch (error) {
+          // Preserve the saved draft for manual recovery/export. Never write
+          // the startup scene over a draft that could not be restored.
+          this.#lastError = error;
+        }
       }
       return this.status("draft");
     } catch (error) {

@@ -1,7 +1,7 @@
 {
   "version": "0.2.4",
-  "build": "20261202-p5b-o4-r1",
-  "channel": "experiment/distributed-worlds-p4b3",
-  "revision": "20261202-p5b-o4-r1",
-  "base_commit": "e7aebac1a9ef35bc76bc2343770473387f23d856"
+  "build": "20261214-game-r17",
+  "channel": "candidate/game-r17",
+  "revision": "20261214-game-r17",
+  "base_commit": "88e42c0fc2e70798d76eacf2d85ffe45667a5cc3"
 }

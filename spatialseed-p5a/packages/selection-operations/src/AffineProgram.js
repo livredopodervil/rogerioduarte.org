@@ -175,7 +175,20 @@ export function evaluateCompiledAffineExpression(
 ) {
   validateBackend(backend);
 
-  const evaluationContext = createAffineEvaluationContext({
+  const evaluationContext = normalizeExpressionContextR16(context);
+
+  return backend.toNumber(
+    evaluateCompiled(
+      compiled,
+      evaluationContext,
+      backend
+    )
+  );
+}
+
+// Reuse the canonical normalized context across independent expressions.
+function normalizeExpressionContextR16(context) {
+  return createAffineEvaluationContext({
     variables: context,
     index: context.i ?? 0,
     count: context.count ?? 1,
@@ -198,14 +211,12 @@ export function evaluateCompiledAffineExpression(
       ]
     }
   });
+}
 
-  return backend.toNumber(
-    evaluateCompiled(
-      compiled,
-      evaluationContext,
-      backend
-    )
-  );
+export function evaluateCompiledAffineExpressionsR16(compiled, context = {}, {backend=NativeAffineMathBackend}={}) {
+  validateBackend(backend);
+  const normalized=normalizeExpressionContextR16(context);
+  return compiled.map(value=>backend.toNumber(evaluateCompiled(value,normalized,backend)));
 }
 
 export function evaluateAffineVector(

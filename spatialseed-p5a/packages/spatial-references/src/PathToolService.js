@@ -488,7 +488,13 @@ export class PathToolService {
     });
   }
 
-  createTube({
+  createTube(args = {}) {
+    this.#assertCanMutate("criar geometria por referência");
+    const { creation, ...metadata } = this.prepareTube(args);
+    return Object.freeze({ ...this.selectionOperations.createGeometry(creation), ...metadata });
+  }
+
+  prepareTube({
     path = {},
     name = null,
     radius = 0.25,
@@ -499,10 +505,9 @@ export class PathToolService {
     tension = 0.5,
     color = "#66aadd"
   } = {}) {
-    this.#assertCanMutate("criar tubo por caminho");
     const resolved = this.resolver.resolvePath({ ...path, closed });
     const localized = localizedPoints(ensureTubePoints(resolved.points));
-    const result = this.selectionOperations.createGeometry({
+    const creation = {
       name: name || `Tubo — ${resolved.objectName}`,
       position: localized.origin,
       geometry: {
@@ -516,15 +521,21 @@ export class PathToolService {
         tension: finite(tension, "tension")
       },
       color
-    });
+    };
     return Object.freeze({
-      ...result,
+      creation: Object.freeze(creation),
       tool: "tube-along-reference",
       reference: summary(resolved)
     });
   }
 
-  createSweep({
+  createSweep(args = {}) {
+    this.#assertCanMutate("criar geometria por referência");
+    const { creation, ...metadata } = this.prepareSweep(args);
+    return Object.freeze({ ...this.selectionOperations.createGeometry(creation), ...metadata });
+  }
+
+  prepareSweep({
     path = {},
     profile = {},
     name = null,
@@ -538,7 +549,6 @@ export class PathToolService {
     caps = true,
     color = "#7f9cff"
   } = {}) {
-    this.#assertCanMutate("criar varredura por caminho");
     const resolvedPath = this.resolver.resolvePath({
       ...path,
       closed: closedPath
@@ -559,14 +569,14 @@ export class PathToolService {
       caps: Boolean(caps),
       initialNormal: resolvedProfile.xAxis
     });
-    const result = this.selectionOperations.createGeometry({
+    const creation = {
       name: name || `Varredura — ${resolvedProfile.objectName} × ${resolvedPath.objectName}`,
       position: sweep.origin,
       geometry: sweep.geometry,
       color
-    });
+    };
     return Object.freeze({
-      ...result,
+      creation: Object.freeze(creation),
       tool: "sweep-along-reference",
       path: summary(resolvedPath),
       profile: summary(resolvedProfile),
@@ -574,7 +584,13 @@ export class PathToolService {
     });
   }
 
-  createExtrude({
+  createExtrude(args = {}) {
+    this.#assertCanMutate("criar geometria por referência");
+    const { creation, ...metadata } = this.prepareExtrude(args);
+    return Object.freeze({ ...this.selectionOperations.createGeometry(creation), ...metadata });
+  }
+
+  prepareExtrude({
     profile = {},
     name = null,
     depth = 1,
@@ -587,9 +603,8 @@ export class PathToolService {
     bevelSegments = 3,
     color = "#70c8ff"
   } = {}) {
-    this.#assertCanMutate("extrudar um perfil existente");
     const resolvedProfile = this.resolver.resolveProfile(profile);
-    const result = this.selectionOperations.createGeometry({
+    const creation = {
       name: name || `Extrusão — ${resolvedProfile.objectName}`,
       position: resolvedProfile.origin,
       rotation: resolvedProfile.quaternion,
@@ -607,25 +622,33 @@ export class PathToolService {
         bevelSegments: integerAtLeast(bevelSegments, 0, "bevelSegments")
       },
       color
-    });
+    };
     return Object.freeze({
-      ...result,
+      creation: Object.freeze(creation),
       tool: "extrude-profile-reference",
       profile: summary(resolvedProfile)
     });
   }
 
-  createRevolve({
+  createRevolve(args = {}) {
+    this.#assertCanMutate("criar geometria por referência");
+    const { creation, ...metadata } = this.prepareRevolve(args);
+    return Object.freeze({ ...this.selectionOperations.createGeometry(creation), ...metadata });
+  }
+
+  prepareRevolve({
     profile = {},
+    axis = null,
     name = null,
     revolveSegments = 32,
     phiStartDeg = 0,
     phiLengthDeg = 360,
     color = "#70c8ff"
   } = {}) {
-    this.#assertCanMutate("revolucionar um perfil existente");
-    const resolvedProfile = this.resolver.resolveProfile(profile);
-    const result = this.selectionOperations.createGeometry({
+    const resolvedProfile = axis
+      ? this.#resolveRevolutionWithAxis(profile, axis)
+      : this.resolver.resolveProfile(profile);
+    const creation = {
       name: name || `Revolução — ${resolvedProfile.objectName}`,
       position: resolvedProfile.origin,
       rotation: resolvedProfile.quaternion,
@@ -637,12 +660,57 @@ export class PathToolService {
         phiLengthDeg: positive(phiLengthDeg, "phiLengthDeg")
       },
       color
-    });
+    };
     return Object.freeze({
-      ...result,
+      creation: Object.freeze(creation),
       tool: "revolve-profile-reference",
       profile: summary(resolvedProfile)
     });
+  }
+
+  #resolveRevolutionWithAxis(profile, axis) {
+    const resolvedAxis = this.resolver.resolvePath(axis);
+    if (resolvedAxis.closed || resolvedAxis.points.length !== 2) {
+      throw new Error("O eixo de revolução exige um segmento aberto de dois pontos.");
+    }
+    const origin = new THREE.Vector3().fromArray(resolvedAxis.points[0]);
+    const y = new THREE.Vector3().fromArray(resolvedAxis.points[1]).sub(origin);
+    if (y.lengthSq() < 1e-18) throw new Error("Eixo de revolução degenerado.");
+    y.normalize();
+    let resolved;
+    let worldPoints;
+    // Profiles declared as paths keep their original ordered points, including open curves.
+    try {
+      resolved = this.resolver.resolvePath(profile);
+      worldPoints = [...resolved.points];
+      if (resolved.closed) worldPoints.push(worldPoints[0]);
+    } catch (pathError) {
+      const planar = this.resolver.resolveProfile(profile);
+      resolved = planar;
+      const q = new THREE.Quaternion().fromArray(planar.quaternion);
+      const o = new THREE.Vector3().fromArray(planar.origin);
+      worldPoints = planar.points.map(([x, y]) =>
+        new THREE.Vector3(x, y, 0).applyQuaternion(q).add(o).toArray());
+      worldPoints.push(worldPoints[0]);
+    }
+    const deltas = worldPoints.map(point => new THREE.Vector3().fromArray(point).sub(origin));
+    const radial = deltas.map(delta => delta.clone().addScaledVector(y, -delta.dot(y)));
+    const z = radial.reduce((best, value) => value.lengthSq() > best.lengthSq() ? value : best,
+      new THREE.Vector3()).clone();
+    if (z.lengthSq() < 1e-18) throw new Error("O perfil está inteiramente sobre o eixo.");
+    const tolerance = deltas.reduce((max, delta) => Math.max(max, delta.length()), 1) * 1e-7;
+    z.normalize();
+    const x = y.clone().cross(z).normalize();
+    if (deltas.some(delta => Math.abs(delta.dot(x)) > tolerance)) {
+      throw new Error("Perfil e eixo devem pertencer ao mesmo plano.");
+    }
+    if (radial.some(delta => delta.dot(z) < -tolerance)) {
+      throw new Error("O perfil cruza o eixo; use um contorno de um único lado.");
+    }
+    return Object.freeze({ ...resolved, points: deltas.map((delta, i) =>
+      [Math.max(0, radial[i].dot(z)), delta.dot(y)]), origin: origin.toArray(),
+      quaternion: new THREE.Quaternion().setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(x, y, z)).toArray() });
   }
 
   arraySelection({

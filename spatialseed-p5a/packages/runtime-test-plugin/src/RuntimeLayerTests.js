@@ -1481,6 +1481,112 @@ export function createRuntimeLayerTests() {
         assertEqual(plan.sketch.roles.includes("boundary"), true);
       },
 
+      "contorno retangular preserva todos os cantos na malha e no conjunto de traços"() {
+        const registry = createDefaultGeometryRegistry();
+        const frames = [
+          planarFrameFromPoints([[0, 0, 0], [1, 0, 0], [0, 1, 0]]),
+          planarFrameFromPoints([[7, 8, 9], [8, 9, 9], [6, 9, 10]])
+        ];
+        for (const frame of frames) {
+          for (const [width, height] of [[6, 2], [2, 6], [3, 3], [7.3, 0.8]]) {
+            for (const preview of [true, false]) {
+              const plan = createPlanarPrimitive({
+                frame,
+                points: [planarFramePoint(frame, [width, height, 0]), frame.origin],
+                settings: { mode: "rectangle", style: "stroke" },
+                preview
+              });
+              const tube = registry.normalize(plan.geometry);
+              const expected = plan.sketch.points.map(([x, y]) => [x, y, 0]);
+              assertEqual(tube.tubularSegments, 4);
+              for (const descriptor of [tube, strokeBundleFromStroke({ id: "rect", ...tube })]) {
+                const mesh = registry.create(descriptor);
+                try {
+                  const positions = mesh.getAttribute("position");
+                  const stride = tube.radialSegments + 1;
+                  assertEqual(positions.count, 5 * stride);
+                  for (let i = 0; i <= 4; i++) {
+                    const center = new THREE.Vector3();
+                    for (let j = 0; j < tube.radialSegments; j++) {
+                      center.add(new THREE.Vector3().fromBufferAttribute(positions, i * stride + j));
+                    }
+                    center.divideScalar(tube.radialSegments);
+                    assertVectorNear(center.toArray(), expected[i % 4], 1e-6);
+                    const world = center.applyQuaternion(new THREE.Quaternion(...plan.rotation))
+                      .add(new THREE.Vector3(...plan.position));
+                    assertNear(planarFrameCoordinates(frame, world.toArray())[2], 0, 1e-6);
+                  }
+                } finally { mesh.dispose(); }
+              }
+            }
+          }
+        }
+      },
+
+      "figuras planares independentes conservam caminho e perfil sem fusão"() {
+        const region = new Region({ id: "independent-planar", type: "box-region" },
+          { schemaVersion: 1, objects: [] });
+        const sandbox = new Sandbox(region, boxRegionReducer);
+        const editor = new EditorState();
+        const geometryRegistry = createDefaultGeometryRegistry();
+        const ops = new SelectionOperations({ sandbox, editor, regionId: region.id,
+          geometryRegistry, appearanceRuntime: new AppearanceRuntime() });
+        const fusion = new StrokeFusionService({ sandbox, editor, regionId: region.id,
+          geometryRegistry });
+        const resolver = new SpatialReferenceResolver({ sandbox, editor, geometryRegistry });
+        const frame = planarFrameFromPoints([[7, 8, 9], [8, 9, 9], [6, 9, 10]]);
+        const world = ([x, y]) => planarFramePoint(frame, [x, y, 0]);
+        const controller = new PlanarSketchController({ renderer: createPathSketchRendererStub(),
+          geometryRegistry, createObject: args => ops.createGeometry(args),
+          createStroke: args => fusion.createStroke(args) });
+        try {
+          const ids = [];
+          for (const mode of ["rectangle", "polygon", "line", "polyline", "circle", "arc", "point"]) {
+            for (const autoFuse of [true, false]) {
+              const p = mode === "point" ? [[0, 0]] : mode === "polyline"
+                ? [[0, 0], [6, 0], [6, 2]] : [[0, 0], [6, 2]];
+              const result = controller.create({ mode, frame, points: p.map(world),
+                closed: mode === "polyline", autoFuse, strokeWidth: autoFuse ? .1 : .4 });
+              assertEqual(result.changed, true);
+              const object = sandbox.getObject(result.id);
+              assertEqual(object.kind === "stroke-bundle", false);
+              assertEqual(object.parentId ?? null, null);
+              assertEqual(object.sketch.primitive.type, mode);
+              ids.push(result.id);
+              if (mode !== "point") {
+                const path = resolver.resolvePath({ objectId: result.id });
+                assertEqual(path.extraction, "sketch");
+                assertEqual(path.points.length, object.sketch.points.length);
+                for (const point of path.points) assertNear(planarFrameCoordinates(frame, point)[2], 0, 1e-6);
+                if (object.geometry.type === "tube") assertDeepEqual(object.geometry.points,
+                  object.sketch.points.map(([x,y]) => [x,y,0]));
+                if (object.sketch.roles.includes("profile")) {
+                  const profile = resolver.resolveProfile({ objectId: result.id });
+                  assertEqual(profile.extraction, "sketch");
+                  assertEqual(profile.points.length, object.sketch.points.length);
+                }
+              }
+            }
+          }
+          assertEqual(new Set(ids).size, 14);
+          assertEqual(sandbox.objectCount, 14);
+          const rectangle = sandbox.getObject(ids[0]);
+          const path = resolver.resolvePath({ objectId: ids[0] });
+          for (const [i, xy] of [[0,[0,0]], [1,[6,0]], [2,[6,2]], [3,[0,2]]])
+            assertVectorNear(path.points[i], world(xy), 1e-6);
+          assertDeepEqual(rectangle.sketch.points, sandbox.getObject(ids[1]).sketch.points);
+          const tube = { type: "tube", points: [[0,0,0],[1,0,0]], radius: .05,
+            radialSegments: 6, tubularSegments: 2, curveType: "polyline" };
+          const first = fusion.createStroke({ geometry: tube, position: world([0,0]), source: "path-sketch" });
+          const second = fusion.createStroke({ geometry: tube, position: [world([0,0])[0]+1,world([0,0])[1],world([0,0])[2]], source: "path-sketch" });
+          assertEqual(second.fused, true);
+          assertEqual(first.objectId, second.objectId);
+          assertEqual(sandbox.objectCount, 15);
+          assertEqual(sandbox.getObject(first.objectId).geometry.strokeCount, 2);
+          assertDeepEqual(sandbox.getObject(ids[0]).sketch, rectangle.sketch);
+        } finally { controller.dispose(); }
+      },
+
       "gesto 2D publica uma vez e rearma sem varrer a cena"() {
         const renderer = createPathSketchRendererStub();
         const calls = [];
@@ -2721,6 +2827,55 @@ export function createRuntimeLayerTests() {
         assertNear(revolved.geometry.phiLengthDeg, 180);
         assertEqual(extrude.profile.objectId, "profile-source");
         assertEqual(revolve.profile.objectId, "profile-source");
+      },
+
+      "preparação por referências não altera documento e confirma a mesma geometria"() {
+        const fixture = createPathToolFixture();
+        const service = fixture.service;
+        const profile = { objectId: "profile-source", extraction: "contour" };
+        const path = { objectId: "path-source", extraction: "centerline" };
+        for (const [kind, args] of [
+          ["Tube", { path, radius: .2, tubularSegments: 12 }],
+          ["Sweep", { path, profile, segments: 12, twistDegrees: 25, scaleEnd: .7 }],
+          ["Extrude", { profile, depth: 2.2, bevelEnabled: false }],
+          ["Revolve", { profile, phiLengthDeg: 90 }]
+        ]) {
+          const before = fixture.sandbox.getSnapshot();
+          const plan = service[`prepare${kind}`](args);
+          assertEqual(fixture.sandbox.getSnapshot(), before);
+          const result = service[`create${kind}`](args);
+          const object = fixture.sandbox.getObject(result.id);
+          assertDeepEqual(object.geometry, service.resolver.geometryRegistry.normalize(plan.creation.geometry));
+          assertVectorNear(object.position, plan.creation.position);
+          assertVectorNear(object.rotation, plan.creation.rotation ?? [0, 0, 0, 1]);
+        }
+      },
+
+      "revolução por segmento preserva perfil aberto e eixo transformado"() {
+        const fixture = createPathToolFixture();
+        const service = fixture.service;
+        const createLine = (name, points, position) => service.selectionOperations.createGeometry({
+          name, position, geometry: { type: "tube", points, curveType: "polyline", closed: false,
+            radius: .02, tubularSegments: 4, radialSegments: 6 }
+        }).id;
+        const axisId = createLine("Eixo", [[0,0,0],[0,2,0]], [3,4,5]);
+        const curveId = createLine("Geratriz", [[0,0,0],[1,0,0],[2,2,0]], [3,4,5]);
+        const args = { profile: {objectId: curveId}, axis: {objectId: axisId}, revolveSegments: 16 };
+        const before = fixture.sandbox.getSnapshot();
+        const plan = service.prepareRevolve(args);
+        assertEqual(fixture.sandbox.getSnapshot(), before);
+        assertDeepEqual(plan.creation.geometry.points, [[0,0],[1,0],[2,2]]);
+        const q = new THREE.Quaternion().fromArray(plan.creation.rotation);
+        assertVectorNear(new THREE.Vector3(0,1,0).applyQuaternion(q).toArray(), [0,1,0]);
+        assertVectorNear(new THREE.Vector3(0,0,1).applyQuaternion(q).toArray(), [1,0,0]);
+        assertVectorNear(plan.creation.position, [3,4,5]);
+        fixture.sandbox.dispatch({type:"object.transform", id:curveId, position:[4,4,5], rotation:[0,0,0,1],scale:[1,1,1]});
+        const moved = service.prepareRevolve(args);
+        assertDeepEqual(moved.creation.geometry.points, [[1,0],[2,0],[3,2]]);
+        const result = service.createRevolve(args);
+        assertDeepEqual(fixture.sandbox.getObject(result.id).geometry.points, moved.creation.geometry.points);
+        const invalid = createLine("Curva não coplanar", [[1,0,0],[1,1,1],[2,2,0]], [3,4,5]);
+        assertThrowsMessage(() => service.prepareRevolve({...args, profile:{objectId:invalid}}), "mesmo plano");
       },
 
       "resolver usa pontos declarados do tubo no espaço mundial"() {
@@ -12393,6 +12548,52 @@ assets: {
         assertEqual(target.sandbox.canUndo, true);
         assertEqual(target.sandbox.undo(), true);
         assertEqual(target.sandbox.objectCount, 0);
+        target.controller.dispose();
+      },
+
+      async "autoria retoma automaticamente o rascunho e preserva undo"() {
+        const sandboxId = "sandbox-test-auto-resume";
+        const store = new MemoryRecoveryStore();
+        const source = createRecoveryHarness({ sandboxId, store });
+        await source.controller.initialize({ resumeDraft: true });
+        source.sandbox.dispatch({
+          type: "object.create", id: "auto-recovered",
+          position: [0, 1, 0], size: [1, 1, 1]
+        });
+        await source.controller.flush();
+        source.controller.dispose();
+        const target = createRecoveryHarness({ sandboxId, store });
+        const status = await target.controller.initialize({ resumeDraft: true });
+        assertEqual(status.mode, "continued");
+        assertEqual(status.pending, null);
+        assertEqual(target.sandbox.objectCount, 1);
+        assertEqual(target.sandbox.canUndo, true);
+        await target.controller.flush();
+        assertEqual((await store.load(sandboxId)).commands.length, 1);
+        target.controller.dispose();
+      },
+
+      async "falha da retomada automática conserva o rascunho"() {
+        const sandboxId = "sandbox-test-auto-failure";
+        const store = new MemoryRecoveryStore([createRecoveryRecord({
+          sandboxId, checkpoint: recoveryCheckpoint("Preservar"),
+          commands: [{ type: "object.create", id: "draft",
+            position: [0, 1, 0], size: [1, 1, 1] }],
+          baseVersion: 0, revision: 1, dirty: true,
+          updatedAt: "2026-07-24T12:00:00.000Z"
+        })]);
+        const target = createRecoveryHarness({ sandboxId, store });
+        const restore = target.projectService.restoreRecovery;
+        target.projectService.restoreRecovery = () => { throw new Error("restore failed"); };
+        const status = await target.controller.initialize({ resumeDraft: true });
+        assertEqual(status.mode, "draft");
+        assertEqual(status.lastError, "restore failed");
+        assertEqual(status.pending.commandCount, 1);
+        assertEqual(await target.controller.flush(), false);
+        assertEqual((await store.load(sandboxId)).commands[0].id, "draft");
+        target.projectService.restoreRecovery = restore;
+        assertEqual((await target.controller.continueRecovery()).mode, "continued");
+        assertEqual(target.sandbox.objectCount, 1);
         target.controller.dispose();
       },
 

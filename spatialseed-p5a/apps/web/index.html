@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script id="ss-player-route">(()=>{const u=new URL(location.href);if(u.searchParams.get('demo')==='vale'){const q=u.searchParams;if(q.get('project')!=='new'||q.get('profile')!=='runtime'||q.get('viewer')!=='authority'||!/^vale-r12-[a-z0-9-]{12,80}$/.test(q.get('sandbox')||'')){q.set('project','new');q.set('profile','runtime');q.set('viewer','authority');q.set('sandbox','vale-r12-'+(globalThis.crypto?.randomUUID?.()??(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))));location.replace(u);return;}document.documentElement.dataset.ssR12Demo='vale';}if(!u.search&&!u.hash){location.replace(new URL('./player/',u));return;}if(u.searchParams.get('playerFrame')==='1'&&window.parent!==window)document.documentElement.classList.add('ss-player-frame');})();</script>
+<style>html.ss-player-frame body>:not(#world):not(#game-hud):not(#error-box):not(#ss-player-scene-controls):not(#ss-player-overlay){visibility:hidden!important;pointer-events:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111d">
 <meta name="application-name" content="Spatial Seed">
@@ -11,7 +13,7 @@
 <link rel="icon" href="./icons/spatial-seed.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./systems/stage.css">
-<link rel="stylesheet" href="./workspace.css?build=20261202-p5b-o4-r1">
+<link rel="stylesheet" href="./workspace.css?build=20261203-p5c2-camera-r1">
 <title>SpatialSeed 0.2.4 — P5B estabilidade experimental</title>
 <script type="importmap">
 {
@@ -21,14 +23,102 @@
   }
 }
 </script>
-<script defer src="/js/analytics.js" data-rd-analytics="ga4"></script>
-</head>
+<script id="ss-boot-audit">
+(() => {
+  if (new URL(location.href).searchParams.get('bootAudit') !== '1') return;
+  try {
+    const marks=[], cap=2048;
+    performance.setResourceTimingBufferSize?.(cap);
+    let overflow=false, completed=null;
+    performance.addEventListener?.('resourcetimingbufferfull',()=>{overflow=true;});
+    const round=n=>Number.isFinite(n)?Math.round(n*100)/100:null;
+    const path=u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname:x.origin;}catch{return 'unknown';}};
+    const mark=d=>{if(marks.length<64)marks.push({stage:String(d.stage),percent:d.percent,ms:d.ms});};
+    const snapshot=(state)=>{
+      const n=performance.getEntriesByType('navigation')[0];
+      const items=performance.getEntriesByType('resource').slice(0,cap).map(r=>({path:path(r.name),type:r.initiatorType,startMs:round(r.startTime),durationMs:round(r.duration),transferBytes:r.transferSize,encodedBytes:r.encodedBodySize,decodedBytes:r.decodedBodySize,workerStartMs:round(r.workerStart),responseEndMs:round(r.responseEnd)}));
+      return {schema:'spatialseed.boot-audit/1',timestamp:new Date().toISOString(),url:path(location.href),build:document.documentElement.dataset.build??null,controllerBuild:document.documentElement.dataset.controllerBuild??null,controller:navigator.serviceWorker?.controller?path(navigator.serviceWorker.controller.scriptURL):null,online:navigator.onLine,visibility:document.visibilityState,standalone:matchMedia('(display-mode: standalone)').matches,scenario:new URL(location.href).searchParams.get('scenario')?.slice(0,40)??null,state,elapsedMs:round(performance.now()),marks:marks.map((m,i)=>({...m,sincePreviousMs:i?m.ms-marks[i-1].ms:m.ms})),navigation:n?Object.fromEntries(['type','startTime','workerStart','fetchStart','responseStart','responseEnd','domInteractive','domContentLoadedEventEnd','loadEventEnd','transferSize','encodedBodySize','decodedBodySize'].map(k=>[k,n[k]])):null,paints:performance.getEntriesByType('paint').map(p=>({name:p.name,ms:round(p.startTime)})),resourceCount:items.length,resourceBufferPossiblyTruncated:overflow||items.length>=cap,transferBytesReported:items.reduce((a,r)=>a+(r.transferBytes||0),0),encodedBytesReported:items.reduce((a,r)=>a+(r.encodedBytes||0),0),slowestResources:[...items].sort((a,b)=>b.durationMs-a.durationMs).slice(0,20),resources:items};
+    };
+    const finish=state=>{try{completed=snapshot(state);}catch(e){console.warn('Auditoria de boot:',e);}};
+    window.__SS_BOOT_AUDIT__={mark,finish};
+    const install=()=>{
+      const b=document.createElement('button');b.type='button';b.textContent='Baixar auditoria';b.setAttribute('aria-label','Baixar auditoria de carregamento');
+      b.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483647;padding:8px 12px;background:#17334e;color:white;border:1px solid #91b9da;border-radius:6px;font:13px sans-serif';
+      b.onclick=()=>{try{const report={...(completed??snapshot('partial'))};try{report.runtimeMetricsAtDownload=window.__SPATIAL_SEED__?.metrics?.()??null;}catch{report.runtimeMetricsAtDownload=null;}const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='spatialseed-boot-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){console.warn('Exportação da auditoria:',e);}};
+      document.body.append(b);
+    };
+    if(document.body)install();else document.addEventListener('DOMContentLoaded',install,{once:true});
+  } catch(e){console.warn('Auditoria indisponível:',e);}
+})();
+</script>
+<script>document.documentElement.dataset.ssR05Boot="loading";</script>
+<style id="ss-r05-boot-style">
+html[data-ss-r05-boot]:not([data-ss-r05-boot="ready"]) body> :not(#ss-r05-loading):not(script):not(style){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#ss-r05-loading{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#08101a;color:#e8edf1;padding:24px;font:16px system-ui,sans-serif}
+#ss-r05-loading[hidden]{display:none!important}#ss-r05-loading section{width:min(420px,90vw);display:grid;gap:14px;text-align:center}#ss-r05-loading progress{width:100%;height:12px;accent-color:#81b3c9}#ss-r05-loading button{padding:10px;color:#e8edf1;background:#243a4b;border:1px solid #8297a5;border-radius:8px}#ss-r05-loading p{margin:0;font-size:14px;overflow-wrap:anywhere}
+</style>
+<style id="game-r03-layout">
+/* Preserve the SVG commands for internal use; do not expose the unfinished view. */
+#stage-svg-tools,#stage-svg-view,#scene-svg-toggle,#scene-svg-download{display:none!important}
+body.ss-game-mode #game-r03-settings{position:fixed!important;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));left:auto;bottom:auto;width:auto;max-width:min(310px,calc(100vw - 24px));z-index:30;pointer-events:auto;color:#f4f5f6;text-align:left}
+body.ss-game-mode #game-r03-settings>summary{display:block;margin-left:auto;width:44px;height:44px;line-height:44px;text-align:center;font-size:23px;background:rgba(15,23,32,.8);border:1px solid #8b98a5;border-radius:12px;cursor:pointer;list-style:none}
+body.ss-game-mode #game-r03-settings>summary::-webkit-details-marker{display:none}
+body.ss-game-mode #game-r03-settings:not([open])>.game-r03-settings-body{display:none!important}
+body.ss-game-mode #game-r03-settings[open]>.game-r03-settings-body{display:grid;gap:10px;padding:12px;margin-top:5px;background:rgba(15,23,32,.95);border:1px solid #8b98a5;border-radius:12px;max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain}
+body.ss-game-mode #game-r03-settings :is(.game-look-option,#game-status,#game-exit,#game-collision-debug,#game-character-visual-details,p){position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-width:100%!important;margin:0!important;pointer-events:auto!important;white-space:normal}
+body.ss-game-mode #game-r03-settings #game-status{font-size:11px;overflow-wrap:anywhere}
+/* R10: game HUD owns visibility of the one console while it is docked here.
+   Editor floating-panel geometry is not authoritative in this slot. */
+#game-r10-console-slot[hidden]{display:none!important}
+body.ss-game-mode #game-hud #game-r10-console-slot:not([hidden]){position:fixed!important;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:10000!important;overflow:auto!important;background:#15232e;color:#e8edf1;border:1px solid #8297a5;border-radius:9px;overscroll-behavior:contain;padding:8px}
+body.ss-game-mode #game-hud #game-r10-console-slot #console-panel:not([hidden]){position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;min-width:0!important;max-width:none!important;max-height:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;display:block!important;margin:0!important;overflow:visible!important}
+body.ss-game-mode #game-hud #game-r10-console-slot #console-panel :is(header,#developer-console,textarea,.actions){visibility:visible!important;pointer-events:auto!important;opacity:1!important}
+body.ss-game-mode #game-hud #game-r10-console-slot #developer-console{display:block!important}
+body.ss-game-mode #game-hud #game-r10-console-slot textarea{display:block!important;width:100%!important;min-height:5em;box-sizing:border-box}
+
+#game-r11-attack[hidden],#game-r11-drag[hidden],#game-r11-status[hidden]{display:none!important}
+/* R12: one responsive HUD; use the existing native controls, not clones. */
+body.ss-game-mode #game-hud{--rd-pad:clamp(42px,13.2vw,62px);--rd-joy:clamp(86px,32vw,144px);--rd-gap:clamp(5px,1.8vw,9px)}
+body.ss-game-mode #game-hud #game-direction-control{position:fixed!important;left:max(10px,env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:max(16px,env(safe-area-inset-bottom))!important;width:var(--rd-joy)!important;height:var(--rd-joy)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;touch-action:none;box-sizing:border-box}
+body.ss-game-mode #game-hud .game-action-pad{position:fixed!important;left:auto!important;right:max(10px,env(safe-area-inset-right))!important;top:auto!important;bottom:max(16px,env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(3,var(--rd-pad));grid-template-rows:repeat(2,var(--rd-pad));gap:var(--rd-gap)!important;align-items:center;justify-items:center;width:calc(3*var(--rd-pad) + 2*var(--rd-gap))!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;pointer-events:none!important}
+body.ss-game-mode #game-hud .game-action-pad>button:not([hidden]){position:static!important;display:grid!important;place-content:center!important;box-sizing:border-box;width:var(--rd-pad)!important;height:var(--rd-pad)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1.5px solid rgba(230,246,243,.72)!important;background:rgba(16,29,33,.67)!important;color:#fff!important;font:600 clamp(10px,2.8vw,13px)/1.1 system-ui,sans-serif!important;text-align:center;white-space:normal;pointer-events:auto!important;touch-action:none;user-select:none;box-shadow:0 2px 6px #0004}
+body.ss-game-mode #game-hud .game-action-pad>button:active,body.ss-game-mode #game-hud .game-action-pad>button[data-active="true"]{background:#517b6c!important}
+body.ss-game-mode #game-hud .game-action-pad>button[data-game-control="jump"]{grid-column:2;grid-row:1}
+body.ss-game-mode #game-hud .game-action-pad>button[data-game-control="sprint"]{grid-column:1;grid-row:2}
+body.ss-game-mode #game-hud #game-r11-attack{grid-column:3;grid-row:2}
+body.ss-game-mode #game-hud #game-r11-drag{grid-column:2;grid-row:2}
+body.ss-game-mode #game-hud #game-r11-status:not([hidden]){position:absolute!important;bottom:calc(100% + 5px)!important;top:auto!important;right:0!important;left:auto!important;max-width:100%!important;font:11px system-ui;color:#fff;background:#15252bcc;border-radius:5px;padding:3px 6px;pointer-events:none}
+@media (orientation:landscape){body.ss-game-mode #game-hud{--rd-pad:clamp(42px,14dvh,65px);--rd-joy:clamp(86px,34dvh,150px)}}
+@media (orientation:portrait) and (max-width:350px){body.ss-game-mode #game-hud{--rd-pad:42px;--rd-joy:88px;--rd-gap:5px}}
+/* The standalone demo has no editing chrome. Keep the native HUD and errors. */
+html[data-ss-r12-demo] body> :not(#world):not(#game-hud):not(#ss-r05-loading):not(#ss-r12-launch):not(#error-box):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
+#ss-r12-launch{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:radial-gradient(ellipse at 65% 10%,#2e5148,#0c1721 72%);color:#f0f6f2;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));font:16px system-ui,sans-serif;overflow:auto}
+html[data-ss-r05-boot="ready"] body #ss-r12-launch:not([hidden]){display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#ss-r12-launch[hidden],#ss-r12-launch [hidden]{display:none!important}
+#ss-r12-launch section{width:min(420px,100%);text-align:center;display:grid;gap:15px}
+#ss-r12-launch h1{font-size:clamp(24px,6vw,36px);line-height:1.15;margin:0}
+#ss-r12-launch p{font-size:15px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+#ss-r12-launch progress{width:100%;height:12px;accent-color:#a6c8a0}
+#ss-r12-launch button,#ss-r12-launch a{box-sizing:border-box;padding:13px 16px;border-radius:9px;border:1px solid #a9c6b4;font:600 16px system-ui;color:#f0f6f2;background:#315748;text-decoration:none;cursor:pointer}
+#ss-r12-launch a{background:transparent;font-size:14px}
+#game-r12-music[hidden]{display:none!important}
+
+</style>
+<script defer src="/js/analytics.js" data-rd-analytics="ga4"></script></head>
 <body>
+<div id="ss-r05-loading" role="status" aria-live="polite"><section><strong>SpatialSeed</strong><p id="ss-r05-stage">Preparando o ambiente…</p><progress id="ss-r05-progress" max="100" value="0" aria-label="Inicialização"></progress><p id="ss-r05-percent">0%</p><p id="ss-r05-note"></p><button type="button" id="ss-r05-update" hidden>Atualizar versão</button><button type="button" id="ss-r05-retry" hidden>Recarregar</button></section></div>
+<script id="ss-r05-boot-ui">
+(()=>{const d=document,root=d.documentElement,$=id=>d.getElementById(id),box=$('ss-r05-loading'),started=Date.now();let timer=null,last='';
+ const retry=$('ss-r05-retry'),update=$('ss-r05-update');retry.onclick=()=>location.reload();update.onclick=()=>{const original=$('pwa-update-button');if(original&&!original.disabled)original.click();};
+ function refresh(){const p=window.__SS_BOOT_PROGRESS__;if(p){const n=Math.max(0,Math.min(100,Number(p.percent)||0));const key=String(p.stage)+'|'+n+'|'+String(p.code??'');if(key!==last){last=key;$('ss-r05-stage').textContent=String(p.stage);$('ss-r05-progress').value=n;$('ss-r05-percent').textContent=n+'%';}if(p.code==='PWA_BUILD_MISMATCH'){update.hidden=false;retry.hidden=false;$('ss-r05-note').textContent='A versão do cache precisa ser atualizada.';}else if(p.code==='BOOT_FAILED'){retry.hidden=false;$('ss-r05-note').textContent=String(p.error??'Falha na inicialização.');clearInterval(timer);}else if(n===100&&window.__SPATIAL_SEED__){root.dataset.ssR05Boot='ready';box.hidden=true;clearInterval(timer);return;} }if(Date.now()-started>30000){retry.hidden=false;if(!p?.code)$('ss-r05-note').textContent='O carregamento continua. Se necessário, recarregue.';}}
+ timer=setInterval(refresh,120);refresh();window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT'&&String(e.target.src).includes('/boot.js')){$('ss-r05-stage').textContent='Falha ao carregar o módulo inicial';retry.hidden=false;clearInterval(timer);}},true);
+})();
+</script>
+<div id="ss-r12-launch" hidden role="region" aria-labelledby="ss-r12-title"><section><h1 id="ss-r12-title">SpatialSeed</h1><p id="ss-r12-stage" role="status" aria-live="polite">Carregando o cenário…</p><progress id="ss-r12-progress" aria-label="Carregamento do cenário" max="100"></progress><button id="ss-r12-play" type="button" hidden>Jogar em tela cheia</button><button id="ss-r12-retry" type="button" hidden>Tentar novamente</button><button id="ss-r12-cancel" type="button" hidden>Voltar ao editor</button><a id="ss-r12-editor" href="./?project=new" hidden>Abrir editor SpatialSeed</a></section></div>
 <canvas id="world"></canvas>
   <img id="stage-svg-view" hidden alt="Projeção vetorial ao vivo">
 <aside id="game-hud" hidden aria-label="Controles do modo jogo">
   <details id="stage-hud" hidden><summary>Experimento</summary><output id="stage-game-status"></output><div id="stage-controls"></div><div id="stage-meters"></div><svg id="stage-chart" viewBox="0 0 240 84" role="img" aria-label="Série de estado"></svg><details><summary>Animações disponíveis</summary><output id="stage-clips"></output><select id="stage-clip-select" aria-label="Animação disponível"></select><button id="stage-clip-play" type="button">Testar pose</button><button id="stage-clip-cancel" type="button">Voltar ao movimento</button></details></details>
-  <output id="game-status" aria-live="polite">Preparando personagem…</output>
   <div id="game-player-hud" class="game-player-hud" aria-live="polite"></div>
   <div id="game-world-text-layer" class="game-world-text-layer" aria-hidden="true"></div>
   <section id="game-dialog" class="game-dialog" role="dialog" aria-modal="true" hidden>
@@ -42,15 +132,30 @@
     <span id="game-direction-thumb" class="game-direction-thumb" aria-hidden="true"></span>
   </div>
   <div class="game-action-pad">
-    <button id="game-collision-debug" type="button"
-            aria-pressed="false" aria-label="Mostrar colisores">Colisão</button>
     <button type="button" data-game-control="sprint" aria-label="Correr">Corrida</button>
     <button type="button" data-game-control="jump" aria-label="Pular">Pular</button>
+    <button type="button" id="game-r11-attack" data-game-action="attack" hidden>Soco</button>
+    <button type="button" id="game-r11-drag" data-game-action="drag" aria-label="Arrastar ou soltar objeto" hidden>Objeto</button>
+    <output id="game-r11-status" hidden aria-live="off"></output>
   </div>
+  <div id="stage-svg-tools"><button id="stage-svg-toggle" type="button">Ver SVG</button><button id="stage-svg-download" type="button">Exportar SVG</button><output id="stage-svg-status"></output></div>
+  <details id="game-r03-settings"><summary aria-label="Configurações e saída do jogo">⚙</summary>
+    <div class="game-r03-settings-body">
   <p>Círculo/WASD move · Espaço pula · arraste para olhar · Esc sai</p>
   <label class="game-look-option">
-    <input id="game-invert-yaw" type="checkbox"> Inverter mouse horizontal
+    <input id="game-invert-yaw" type="checkbox"> Inverter câmera horizontal (mouse)
   </label>
+  <label class="game-look-option">
+    <input id="game-r04-touch-yaw" type="checkbox"> Inverter horizontal (toque)
+  </label>
+  <label class="game-look-option">
+    <input id="game-r04-touch-pitch" type="checkbox"> Inverter vertical (toque)
+  </label>
+  <label class="game-look-option">Animação da vegetação <select id="game-r05-preview"><option value="balanced" selected>Equilibrada</option><option value="economy">Econômica</option><option value="original">Taxa original</option><option value="static">Congelada (teste)</option><option value="gilOnly">Somente GIL (teste)</option><option value="scatterOnly">Somente relva (teste)</option></select></label>
+  <button type="button" id="game-r08-console">Abrir console</button>
+  <button type="button" id="game-r10-diagnostics">Copiar diagnóstico</button><output id="game-r10-diag-status" aria-live="polite"></output>
+  <label class="game-look-option"><input id="game-r09-grass-shadow" type="checkbox"> Sombras da relva próxima</label>
+  <button type="button" id="game-r05-measure">Iniciar medição</button><output id="game-r05-measure-result" aria-live="polite"></output>
   <label class="game-look-option">
     Movimento
     <select id="game-movement-reference" title="Câmera: W/S seguem frente/trás da câmera e A/D seguem esquerda/direita; Mundo mantém um frame fixo opcional">
@@ -61,13 +166,20 @@
   <details id="game-character-visual-details" class="game-character-visual-details">
     <summary>Visual do personagem</summary>
   </details>
-  <div id="stage-svg-tools"><button id="stage-svg-toggle" type="button">Ver SVG</button><button id="stage-svg-download" type="button">Exportar SVG</button><output id="stage-svg-status"></output></div>
+    <button id="game-collision-debug" type="button"
+            aria-pressed="false" aria-label="Mostrar colisores">Colisão</button>
+  <output id="game-status" aria-live="off">Preparando personagem…</output>
+  <button id="game-r12-music" type="button" hidden aria-pressed="true">Música: ligada</button>
+  <button id="game-r12-fullscreen" type="button">Tela cheia</button>
   <button id="game-exit" type="button">Sair do jogo</button>
+    </div>
+  </details>
+  <div id="game-r10-console-slot" role="region" aria-label="Console durante o jogo" hidden></div>
 </aside>
 <dialog id="stage-dialog" aria-labelledby="stage-title">
   <h2 id="stage-title">Autoria de ambientes interativos</h2>
   <p>Carregue o exemplo Wilson ou um pacote .stage.json. A preparação não altera a cena; iniciar confirma a criação e entra no modo jogo. Use um projeto novo para o exemplo.</p>
-  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><button id="stage-flight" type="button">Corredor orbital</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
+  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
   <label>Entrada do jogador (centro X,Y,Z) <input id="stage-entry" value="0,0.85,3.1" type="text"></label>
   <label>Pacote de autoria (JSON com as duas fontes .ss)<textarea id="stage-source" rows="8" spellcheck="false"></textarea></label>
   <div class="stage-row"><button id="stage-prepare" type="button">Preparar SES</button><button id="stage-start" type="button" disabled>Confirmar e jogar</button><button id="stage-close" type="button">Fechar</button></div>
@@ -210,7 +322,10 @@
 <header id="toolbar" aria-label="Ações do projeto">
   <strong id="workspace-brand">SpatialSeed</strong>
   <button id="systems-lab-open" type="button">Sistemas</button>
-  <button id="stage-open" type="button">Experimento 3D</button>
+  <button id="stage-open" type="button">Experimento 3D / abrir pacote</button>
+  <button id="historical-experiments" type="button">Experimentos históricos</button>
+  <button id="laboratory-script" type="button">Abrir script</button>
+  <button id="reference-grid" type="button" aria-pressed="false" title="Mostrar ou ocultar o grid de referência (somente edição)">Grid: off</button>
   <button id="scene-svg-toggle" type="button">Ver SVG</button>
   <button id="scene-svg-download" type="button">Exportar SVG</button>
   <button id="agent-handbook-export" type="button">Exportar capacidades</button>
@@ -282,7 +397,7 @@
   <button id="mesh-editor">Edição detalhada</button>
   <button id="geometry-create">Objetos e geometrias</button>
   <button id="experiment-lab" title="Explorar construções paramétricas">
-    ∿ Experimentos
+    Experimentos paramétricos
   </button>
   <button id="animation" title="Abrir espaço de trabalho de animação">
     ▶ Animar
@@ -290,6 +405,7 @@
   <button id="game-mode" title="Jogar com o objeto selecionado">
     ▶ Jogar
   </button>
+  <button id="game-r10-bake" type="button" title="Opcional: preparar quadros GIL antes de jogar">Preparar animações GIL</button><output id="game-r10-bake-status" aria-live="polite"></output>
   <select id="toolbar-layout" aria-label="Disposição da barra">
     <option value="horizontal">Barra horizontal</option>
     <option value="vertical">Barra vertical</option>
@@ -304,6 +420,7 @@
     <option value="free">HUD livre configurável</option>
   </select>
   <button id="project-save">Salvar</button>
+  <button id="project-save-compact" type="button" title="Baixar projeto híbrido sem perdas (.ssbin)">Salvar compacto</button>
   <button id="project-open">Abrir</button>
   <button id="project-new">Novo</button>
   <button id="mesh-import-stl" type="button" title="Importar uma malha STL ASCII ou binária como objeto editável">Importar STL</button>
@@ -313,10 +430,11 @@
   <button id="procedure-library-open">Importar procedimentos</button>
   <button id="procedure-editor">Editor de procedimentos</button>
   <button id="pwa-install">Como instalar</button>
-  <input id="project-file-input" type="file"
-    accept=".spatialseed,.json,application/json" hidden>
+  <!-- Android document providers may hide custom extensions under a MIME filter.
+       The existing project gateway and validator check the content instead. -->
+  <input id="project-file-input" type="file" hidden>
   <input id="project-file-input-new-window" type="file"
-    accept=".spatialseed,.json,application/json" hidden>
+    accept=".spatialseed,.ssbin,.json,application/json,application/octet-stream" hidden>
   <input id="mesh-stl-file-input" type="file"
     accept=".stl,model/stl,application/sla" hidden>
   <input id="character-glb-file-input" type="file"
@@ -495,8 +613,8 @@
     </div>
     <div id="edit-hud-draw-tools" class="edit-hud-group" data-edit-hud-group="draw" aria-label="Autoria por desenho"></div>
     <div id="edit-hud-creation-tools" class="edit-hud-group edit-hud-context-actions" data-edit-hud-group="creation" aria-label="Criação e procedimentos">
-      <button id="edit-hud-tube-from-object" type="button" title="Criar tubo usando objeto selecionado como caminho">⌇</button>
-      <button id="edit-hud-sweep-from-objects" type="button" data-authoring-feature-id="feature.sweep" title="Criar varredura usando perfil e caminho selecionados">⇝</button>
+      <button id="edit-hud-tube-from-object" type="button" title="Configurar tubo: capturar caminho e visualizar">⌇</button>
+      <button id="edit-hud-sweep-from-objects" type="button" data-authoring-feature-id="feature.sweep" title="Configurar varredura: capturar perfil e caminho">⇝</button>
       <button id="edit-hud-array-along-path" type="button" title="Distribuir seleção ao longo do caminho selecionado">⋯</button>
     </div>
     <div class="edit-hud-group edit-hud-context-actions" data-edit-hud-group="actions" aria-label="Ações contextuais">
@@ -1175,6 +1293,13 @@
       </div>
 
       <div class="path-context-group" data-path-context="object">
+        <p class="mesh-section-note">Modelagem guiada: capture e edite as referências antes de confirmar.</p>
+        <div class="actions">
+          <button type="button" data-guided-feature-id="path.tube">Tubo guiado</button>
+          <button type="button" data-guided-feature-id="feature.sweep">Varredura guiada</button>
+          <button type="button" data-guided-feature-id="feature.extrude">Extrusão guiada</button>
+          <button type="button" data-guided-feature-id="feature.revolve">Revolução guiada</button>
+        </div>
         <div class="mesh-form-grid">
           <label><span>Objeto de caminho</span><select id="path-reference-object"></select></label>
           <label><span>Extração</span><select id="path-reference-extraction"><option value="auto">Automática</option><option value="sketch">Esboço semântico</option><option value="centerline">Linha central declarada</option><option value="boundary">Maior contorno</option><option value="loose-edges">Arestas soltas</option></select></label>
@@ -1437,6 +1562,10 @@
     <button id="close-experiment-panel" type="button">×</button>
   </header>
   <div class="ss-experiment-content">
+    <label>Importar definições de experimentos (.json)
+      <input id="experiment-catalog-file" type="file" accept=".json,application/json">
+    </label>
+    <output id="experiment-import-status" role="status" aria-live="polite"></output>
     <label class="ss-experiment-catalog-field">
       <span>Experimento</span>
       <select data-experiment-catalog></select>
@@ -1627,7 +1756,11 @@
 </section>
 
 <pre id="error-box" hidden></pre>
-<script type="module" src="./systems/editor-actions.js"></script>
-<script type="module" src="./boot.js?build=20261202-p5b-o4-r1&revision=20260910-0054nf1-s112"></script>
+<script type="module" data-ss-capability="authoring.navigation">
+if (!document.documentElement.classList.contains("ss-player-frame")) {
+  await import("./systems/editor-actions.js");
+}
+</script>
+<script type="module" src="./boot.js?build=20261214-game-r12a&revision=20261214-game-r12a"></script>
 </body>
 </html>

@@ -2542,3 +2542,35 @@ body.ss-game-mode:has(#game-dialog:not([hidden])) #game-direction-control,
 body.ss-game-mode:has(#game-dialog:not([hidden])) .game-action-pad{
   opacity:.18;
 }
+
+/* R3: the existing parameter panel is docked independently during guided features. */
+#guided-feature-dock:not([hidden]) {
+  position: fixed; z-index: 45; right: .55rem; top: var(--ss-toolbar-clearance, 4rem);
+  width: min(350px, 44vw); max-height: min(70dvh, 620px);
+  overflow: auto; overscroll-behavior: contain; padding: .55rem;
+  border: 1px solid #87bfff55; border-radius: .6rem; background: #08101af7;
+  color: #e4f0ff; box-sizing: border-box;
+}
+#guided-feature-dock > header { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+#guided-feature-dock > small { display: block; margin: .4rem 0; }
+#guided-feature-dock .guided-feature-error { color: #ffb6aa; }
+#guided-feature-dock .edit-tool-input-slot { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+#guided-feature-dock .edit-tool-input-slot > span, #guided-feature-dock .edit-tool-input-slot > small { grid-column: 1/-1; }
+#guided-feature-dock .edit-tool-input-slot > * { min-width: 0; }
+#guided-feature-dock button, #guided-feature-dock select { min-height: 34px; white-space: normal; }
+#guided-feature-dock .mesh-form-grid { grid-template-columns: minmax(0,1fr); }
+#guided-feature-dock .actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+@media (max-width: 700px) {
+  #guided-feature-dock:not([hidden]) { top: auto; bottom: .5rem; width: min(340px, calc(100vw - 1.1rem)); max-height: 40dvh; }
+}
+
+#guided-feature-dock .guided-feature-transform { display: flex; flex-wrap: wrap; gap: .3rem; margin: .35rem 0; }
+body.ss-game-mode #guided-feature-dock, body.ss-scene-only #guided-feature-dock { display: none !important; }
+
+/* R4: the next scene capture and confirmation are visible before advanced parameters. */
+#guided-feature-dock .guided-feature-prompt { display:block; margin:.4rem 0; color:#c1e4ff; font-size:.9rem; }
+#guided-feature-dock > button { width:100%; }
+#guided-feature-dock #edit-tool-apply { display:none; }
+#guided-feature-dock .edit-tool-input-slot[data-capturing="true"] { border-color:#80c9ff; }
+#guided-feature-dock .guided-input-advanced { grid-column:1/-1; }
+#guided-feature-dock .guided-input-advanced > :is(select,button) { width:100%; margin-top:.25rem; }

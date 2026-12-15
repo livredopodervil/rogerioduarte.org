@@ -55,6 +55,10 @@ complementa, sem substituir:
 - Programas e experimentos recebem capabilities mínimas, produzem planos
   revisáveis e não acessam DOM, renderer ou sandbox.
 - Recursos equivalentes permanecem compartilhados enquanto a semântica permitir.
+- Figuras planares são objetos semânticos independentes. Não encaminhar seus
+  contornos à fusão automática de traços livres. Caminho e perfil derivam dos
+  pontos do esboço, não da espessura da apresentação; manter a compatibilidade
+  dos descritores legados até uma migração explícita e testada.
 
 ## Paridade operacional da linguagem SpatialSeed
 
@@ -185,3 +189,71 @@ confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
 Preserve autoridade do DynamicSystem, GUI/CLI e contratos prévios. Entrada normalizada deve escrever somente slots explicitamente declarados. O modo direto reutiliza GameRuntime e controles nativos sem física humanoide; regras de movimento/colisão analítica pertencem à fonte do autor. SVG é observador de buffers geométricos e estados existentes, com orçamento e desligamento; não implemente um segundo motor geométrico ou relógio. Compare as mesmas cargas antes/depois e faça aceitação visual Android antes de publicar. Não alegue exportação autônoma, colisão física móvel, interpolação ou persistência de vínculos nesta fatia. Base P5A publicada `b33c6c128cf5efe6bd7f78248a77062b2aacde61`; confirme HEAD real. Veja `docs/authoring/INTERACTIVE_STAGES.md`.
 
 - Cada mudança distribuída no PWA precisa de identidade de build própria, alinhada a boot/platform e precache. Cache de execução imutável por build; metadados online não sobrescrevem o fallback offline. Não remover armazenamento do usuário para resolver atualização. Autoria deve convergir na mesma superfície, com adaptadores de formatos versionados e revisão de plano, não novos interpretadores nem novas janelas independentes.
+
+## Convergência matemática e geométrica
+
+- Antes de introduzir uma operação, inventariar funções, contratos, dependências e algoritmos equivalentes no projeto. Reutilizar ou generalizar a implementação existente; especializar apenas quando a diferença matemática justificar. Evitar estruturas paralelas responsáveis pelo mesmo conceito.
+- Compor abstrações de nível superior a partir de primitivas encapsuladas, testáveis e independentes de GUI/renderização; melhorias de algoritmo nas primitivas devem beneficiar todos os consumidores, sem duplicar implementações.
+- Desenho planar, edição de malhas e modelagem 3D devem compartilhar invariantes, operadores e transações quando matematicamente equivalentes. Separar geometria conceitual, apresentação e materialização explícita. Não transformar linhas em tubos implicitamente.
+- Verificar regressões, identidade/conectividade, desempenho antes/depois com cargas equivalentes e aceitação visual real quando pertinente. Não confundir testes de núcleo com validação de interface.
+
+
+## Continuidade operacional — 2026-12-03 · LAB-R1
+
+A cada operação relevante, registrar base (branch, HEAD, build), escopo, decisões, arquivos, testes realmente executados, limitações e próximo passo em `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` e na documentação viva pertinente. Preservar histórico e atualizar o handout gerado quando suas fontes mudarem. Três cópias: checkout local do usuário (autoridade operacional), snapshot/patch de trabalho da IA (parcial quando for diagnóstico), remoto GitHub (última publicação autorizada). Registrar divergências; não declarar sincronização, commit remoto ou teste humano sem evidência. Não fazer push, merge ou reset automaticamente. Entregáveis usam identificador de versão único, sem sufixo `(1)`.
+
+## Diretriz acústica — I5.1
+
+Princípio de Rogério Duarte: descrever, instanciar e transformar o som com a mesma generalidade da geometria, separando representação e realização. Priorizar repertório clássico de domínio público e edições MIDI com licença compatível comprovada (inclusive atribuições); preferências Bach, Mozart, Wagner e Vivaldi. Bancos instrumentais externos só com proveniência e licença auditáveis; manter opcional e independente quando apropriado. Não inferir licença pela idade da obra. Explicar o escopo da próxima entrega no handoff.
+
+<!-- D1.4-ARCHITECTURE:BEGIN -->
+
+## D1.4 — Arquitetura por capacidades
+
+Referência de arquitetura: [ADR D1.4 — Modularidade e distribuição seletiva](docs/project/ADR_D14_CAPABILITY_ARCHITECTURE.md). Proposta registrada; migração ainda pendente. Reutilizar contratos e registros existentes, resolver capacidades e recursos do projeto atual, sem planos específicos de build nem exceções por título/hash. Aplicar os gates e etapas do ADR antes de homologar.
+
+<!-- D1.4-ARCHITECTURE:END -->
+
+
+<!-- D1.4.1 -->
+D1.4.1: consultar `docs/project/DISTRIBUTION_D141.md` (em relação a `ADR_D14_CAPABILITY_ARCHITECTURE.md`): contrato público de recursos de personagem, seleção condicional experimental e auditoria. Runtime ainda conservador; D1.6 Atlas Arquitetural planejado (grafo real, subgrafos colapsáveis, navegação SpatialSeed). Não considerar candidato homologado sem testes reais.
+
+
+<!-- D1.4.2a -->
+D1.4.2a: consultar `docs/project/DISTRIBUTION_D142A.md`. Fronteira nativa `authoring.navigation`; navegação histórica e manual não são raízes da distribuição Player. O HUD de estágios e os módulos executáveis compartilhados foram preservados. Verificar regressões no Android, atualidade do handbook e manifesto PWA antes de publicar. D1.4.2b: composição dos serviços de autoria e execução; D1.6: Atlas Arquitetural.
+
+
+<!-- AUDIO-A2a -->
+A2a: consultar `docs/project/AUDIO_CORE_A2A.md`. Relógio acústico único por AudioContext; agendamento antecipado de trajetórias e SMF/MIDI; gravação do barramento WAV Float32 ou codec nativo comprimido. A2b–A8 permanecem pendentes; preservar regressões e validar Android, SF2, PWA e distribuição antes de integração. Sem commit/push.
+
+
+<!-- AUDIO-A2b1 -->
+Consultar `docs/project/AUDIO_OBJECTS_A2B.md`: objetos musicais hierárquicos, semântica por domínio e primeira correção de escala mista. Animação persistente, mute de grupos, timeline, calibração SF2 e unificação acústica permanecem pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2 -->
+Consultar `docs/project/AUDIO_GROUPS_A2B2.md`: mute/solo por grupo, identidade das vozes e fase comum. A2b.3 (base e animação), sequenciador, objetos, compositor e calibração SF2 pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2d -->
+Consultar `docs/project/AUDIO_LIMITS_A2B2A.md`: consolidação dos limites e otimização A2b.2p; incidente intermitente não reproduzido; simuladores DOM compatibilizados; consultar `docs/project/AUDIO_ARCHITECTURE_A2B2D.md`; A2b.3 pendente.
+
+
+<!-- AUDIO-A2b2e -->
+Consultar `docs/project/AUDIO_TRANSPOSITION_A2B2E.md`: transposição local logarítmica, escala espacial separada, projeções acústicas L1/L2 no roadmap. Validação Android pendente.
+
+
+<!-- AUDIO-A2b3a -->
+Consultar `docs/project/AUDIO_PROJECTIONS_A2B3A.md`: projeções acústicas L1/L2, cache seletivo e reconhecimento de retas suporte axiais. Benchmark comparativo; validar Android; próximas etapas: revisão semântica, transformações comuns explícitas, índice espacial, objetos hierárquicos e congelamento.
+
+## Publicação candidata A2b.3a
+Base 0872f8c4d03295d77d7e2b10b2b73336f6b3ff62. D1.4.2a e A2b.3a; testes em outros ambientes pendentes. Versão I5.4l preservada em `versions/i54l/` e branch de backup. Congelamento acústico, animação não destrutiva e HTML único ainda pendentes. Normalização dos mocks DOM legados de testes conforme contrato do navegador, sem alteração do motor.
+
+## Autoria guiada R3 — referências persistentes durante a operação
+D-060: reutilizar slots e comandos canônicos, capturar referências explicitamente, preservar o foco da operação ao selecionar/transformar, preparar a mesma geometria para preview e commit. Ver `docs/project/GUIDED_REFERENCES_R3.md`. Validação visual Android e preview contínuo durante o arrasto permanecem pendentes. Sem reescrita do núcleo nem publicação.
+
+## Autoria guiada R4 — seleção direta
+D-061 complementa D-060: seleção prévia compatível é capturada ao ativar a operação; a próxima entrada é indicada na cena, sem clique adicional de captura. Referências capturadas permanecem estáveis até substituição explícita. Consultar `docs/project/GUIDED_SELECTION_R4.md`.
+
+## Recuperação de autoria R5 — D-062
+Em autoria local, usar `http://127.0.0.1:8955/apps/web/?project=new` (sem `profile=runtime`). O perfil runtime explicitamente desativa recuperação, reservado a execuções efêmeras. Manter IndexedDB e identidade por sandbox; retomar rascunhos válidos automaticamente, preservar a decisão manual se a restauração falhar e reutilizar a proteção de saída do Player apenas na autoria de topo. Não aprisionar histórico; confirmar no navegador e validar no Android. Ver `docs/project/AUTHORING_RECOVERY_R5.md`.

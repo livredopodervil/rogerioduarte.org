@@ -33,6 +33,16 @@ export class ThreeCharacterAnimationBackend {
     this.loaderFactory = loaderFactory;
   }
 
+  // Cache immutable source templates, not animated poses or retargeted UUID tracks.
+  async #loadSharedAssetR14(loader, source, key) {
+    if (!this.#sharedAssets.has(key)) {
+      const pending = loadGltf(loader, source).catch(error => { this.#sharedAssets.delete(key); throw error; });
+      this.#sharedAssets.set(key, pending);
+    }
+    const template = await this.#sharedAssets.get(key);
+    return { ...template, scene: cloneSkeleton(template.scene) };
+  }
+
   async load({ characterId, source, options = {} } = {}) {
     const id = requiredId(characterId);
     await this.unload(id);
@@ -42,16 +52,11 @@ export class ThreeCharacterAnimationBackend {
     const recipeURL = compositionURL(key);
     if (recipeURL) {
       gltf = await loadComposition(THREE, recipeURL, {
-        load: src => loadGltf(loader, { src }),
+        load: src => this.#loadSharedAssetR14(loader, { src }, src),
         normalize: (clips, scene) => normalizeRootMotionClips(clips, scene, "in-place-horizontal")
       });
     } else if (key) {
-      if (!this.#sharedAssets.has(key)) {
-        const pending = loadGltf(loader, source).catch(error => { this.#sharedAssets.delete(key); throw error; });
-        this.#sharedAssets.set(key, pending);
-      }
-      const template = await this.#sharedAssets.get(key);
-      gltf = { ...template, scene: cloneSkeleton(template.scene) };
+      gltf = await this.#loadSharedAssetR14(loader, source, key);
     } else gltf = await loadGltf(loader, source);
     const root = gltf?.scene;
     if (!root?.isObject3D) throw new Error("GLB/glTF não possui cena visual.");

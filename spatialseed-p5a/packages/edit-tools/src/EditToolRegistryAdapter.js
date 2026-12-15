@@ -181,7 +181,7 @@ const PATH_SKETCH_PRESETS = Object.freeze([
     id: "feature.revolve",
     label: "Revolução de perfil",
     description:
-      "Revoluciona um perfil existente em torno do eixo Y de seu plano.",
+      "Revoluciona um perfil; capture um segmento para definir o eixo, ou use o Y do perfil fechado.",
     family: "feature",
     kind: "operation",
     preset: Object.freeze({ mode: "revolve" }),
@@ -198,7 +198,8 @@ const PATH_SKETCH_PRESETS = Object.freeze([
     ]),
     executeCommand: "profile.revolve.create",
     inputs: Object.freeze([
-      sketchInput("profile", "profile", ["selection", "reference"], "Perfil de revolução")
+      sketchInput("profile", "revolution-profile", ["selection", "reference"], "Perfil de revolução"),
+      Object.freeze({ ...sketchInput("axis", "path", ["selection", "reference"], "Eixo de revolução (segmento)"), required: false })
     ]),
     presentation: Object.freeze({
       label: "Revolução",
@@ -534,7 +535,7 @@ function presetDescriptor(legacy, preset) {
       parameters: true
     }),
     capabilities: Object.freeze({
-      preview: continuous,
+      preview: continuous || preset.family === "feature",
       undo: true,
       repeat: true,
       procedural: true,
@@ -578,7 +579,7 @@ function legacyDescriptor(legacy) {
       parameters: legacy.parameters.length > 0
     }),
     capabilities: Object.freeze({
-      preview: continuous,
+      preview: continuous || ["path.tube", "path.sweep"].includes(legacy.id),
       undo: true,
       repeat: true,
       procedural: !continuous,
@@ -611,9 +612,10 @@ function parametersForPreset(parameters, presetDefinition) {
   }));
 }
 
-function operationArguments(entry, input) {
+// Shared by execution and non-mutating geometry preparation.
+export function referenceOperationArguments(toolId, input) {
   const source = normalizePatch(input);
-  if (entry.descriptor.id === "feature.sweep") {
+  if (toolId === "feature.sweep") {
     const {
       sweepSegments,
       sweepTwistDegrees,
@@ -629,14 +631,19 @@ function operationArguments(entry, input) {
       closedPath: closed
     };
   }
-  if (entry.descriptor.id === "feature.extrude") {
+  if (toolId === "feature.extrude") {
     const { extrudeColor, ...rest } = source;
     return { ...rest, color: extrudeColor };
   }
-  if (entry.descriptor.id === "feature.revolve") {
+  if (toolId === "feature.revolve") {
     const { revolveColor, ...rest } = source;
     return { ...rest, color: revolveColor };
   }
+  return source;
+}
+
+function operationArguments(entry, input) {
+  const source = referenceOperationArguments(entry.descriptor.id, input);
   if (!entry.native.id.startsWith("mesh.")) {
     return source;
   }

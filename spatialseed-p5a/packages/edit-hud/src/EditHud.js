@@ -169,6 +169,7 @@ export class EditHud {
       button.dataset.active = button.dataset.editSubject === state.subjectLevel
         ? "true"
         : "false";
+      button.disabled = button.dataset.editSubject === "face" && Boolean(state.pathControlMode);
     }
     for (const button of this.root.querySelectorAll("[data-edit-tool]")) {
       button.dataset.active = button.dataset.editTool === state.tool
@@ -1413,7 +1414,10 @@ export class EditHud {
     for (const button of this.root.querySelectorAll("[data-hud-context]")) {
       const contexts = button.dataset.hudContext.split(/\s+/).filter(Boolean);
       const inContext = contexts.some(context => tokens.has(context));
-      const enabled = inContext && availability[button.id] !== false;
+      const pathBlocked = state.pathControlMode && heuristic.meshActive &&
+        ["create-vertex","create-edge","create-face","fill","weld","extrude","extrude-options","inset","collapse","flip-edge","bridge","subdivide","flip-normal","duplicate","delete","recalculate-normals","cleanup"].some(id => button.id === `edit-hud-${id}`);
+      const enabled = inContext && availability[button.id] !== false && !pathBlocked &&
+        !(state.pathControlMode && button.id === "edit-hud-split" && !state.pathCanSplit);
       button.hidden = !inContext;
       button.disabled = !enabled;
       button.dataset.available = enabled ? "true" : "false";
@@ -1423,7 +1427,7 @@ export class EditHud {
     if (group) group.dataset.contextHidden = visible ? "false" : "true";
     const creation = this.root.querySelector('[data-edit-hud-group="creation"]');
     if (creation) creation.dataset.contextHidden = heuristic.meshActive ? "true" : "false";
-    this.#element("edit-hud-tube-from-object").disabled = !heuristic.canTubeFromObject;
+    this.#element("edit-hud-tube-from-object").disabled = heuristic.meshActive;
     this.#element("edit-hud-sweep-from-objects").disabled = !heuristic.canSweepFromObjects;
     this.#element("edit-hud-array-along-path").disabled = !heuristic.canArrayAlongPath;
     this.#element("edit-hud-create").dataset.active =
@@ -1646,20 +1650,13 @@ export class EditHud {
   }
 
   #createTubeFromHeuristic() {
-    const reference = this.#heuristic?.pathReference;
-    if (!reference) return this.#reportError(
-      "Selecione um objeto que possa fornecer um caminho."
-    );
-    return this.#execute("authoring.tool.execute", {
-      toolId: "path.tube",
-      input: {
-        path: { source: "object", objectId: reference.id, extraction: "auto" }
-      }
-    });
+    return this.#focusFeature("path.tube");
   }
 
   #focusFeature(toolId) {
-    const result = this.#execute("authoring.tool.focus", { toolId });
+    const guided = toolId === "path.tube" || toolId.startsWith("feature.");
+    const result = this.#execute("authoring.tool.focus", { toolId, guided });
+    if (guided) return result;
     this.#element("edit-hud-open").click();
     globalThis.requestAnimationFrame?.(() => {
       const panel = this.root.ownerDocument.querySelector(
@@ -2059,7 +2056,7 @@ const HUD_HINT_DETAILS = Object.freeze({
   "edit-hud-selection-add": ["Adicionar à seleção", "A próxima seleção acrescenta objetos, vértices, arestas ou faces ao conjunto atual."],
   "edit-hud-selection-remove": ["Remover da seleção", "A próxima seleção remove os componentes atingidos do conjunto atual."],
   "edit-hud-selection-toggle": ["Alternar seleção", "Cada componente atingido alterna entre selecionado e não selecionado."],
-  "edit-hud-tube-from-object": ["Tubo por caminho", "Cria um tubo usando o objeto-caminho selecionado e o raio memorizado."],
+  "edit-hud-tube-from-object": ["Tubo por caminho", "Captura um objeto-caminho e permite ajustar a representação antes de confirmar."],
   "edit-hud-sweep-from-objects": ["Varredura de perfil", "Cria uma malha varrendo um objeto-perfil ao longo de um objeto-caminho selecionado."],
   "edit-hud-array-along-path": ["Distribuir no caminho", "Distribui os objetos selecionados ao longo do caminho selecionado e alinha cada cópia à tangente."],
   "edit-hud-open": ["Painel Editar", "Abre o workspace completo com parâmetros numéricos, criação, materiais, luzes, caminhos e operações de malha."],

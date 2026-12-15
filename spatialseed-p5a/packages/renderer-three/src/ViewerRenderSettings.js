@@ -47,6 +47,8 @@ export const DEFAULT_VIEWER_RENDER_SETTINGS = deepFreeze({
     bias: -0.0004,
     normalBias: 0.03,
     floorEnabled: true,
+    adaptiveGame: true,
+    floorInGame: false,
     floorSize: 200,
     floorY: 0,
     floorOpacity: 0.28
@@ -114,6 +116,10 @@ const PRESETS = deepFreeze({
         colorMode: "project"
       }
     }
+  },
+  "outdoor-valley": {
+    label: "Vale a céu aberto",
+    settings: { environment: { enabled: true, preset: "outdoor-valley", intensity: 0.65, background: true, backgroundBlur: 0, backgroundIntensity: 1 } }
   },
   "studio-shadows": {
     label: "Estúdio com sombras",
@@ -317,7 +323,7 @@ export function normalizeViewerRenderSettings(
       enabled: Boolean(source.environment?.enabled),
       preset: choice(
         source.environment?.preset,
-        ["studio-blue", "studio-neutral", "studio-warm"],
+        ["studio-blue", "studio-neutral", "studio-warm", "outdoor-valley"],
         "studio-blue"
       ),
       intensity: bounded(
@@ -397,6 +403,8 @@ export function normalizeViewerRenderSettings(
         0.03
       ),
       floorEnabled: Boolean(source.shadows?.floorEnabled),
+      adaptiveGame: Boolean(source.shadows?.adaptiveGame),
+      floorInGame: Boolean(source.shadows?.floorInGame),
       floorSize: positive(source.shadows?.floorSize, 200),
       floorY: finite(source.shadows?.floorY, 0),
       floorOpacity: bounded(

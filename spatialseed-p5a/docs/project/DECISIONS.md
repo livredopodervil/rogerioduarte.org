@@ -1019,6 +1019,14 @@ texturas não são interpretadas como perfil. Referências continuam snapshots
 até o grafo procedural posterior. Consulte
 [`SEMANTIC_SKETCH_INPUTS_0047G.md`](../SEMANTIC_SKETCH_INPUTS_0047G.md).
 
+**Complemento R2 (11/12/2026):** figuras planares contornadas ou preenchidas
+não entram na fusão automática de traços. Cada gesto conserva seu próprio ID,
+referencial local e `SketchDescriptor`; os contornos poligonais tubulares são
+construídos a partir dos pontos desse descritor na criação. A fusão de traço
+livre permanece disponível. O contrato futuro de caminho 2D/3D independente de
+estilo e a edição sincronizada de pontos não estão concluídos; ver
+[`PLANAR_PATH_R2.md`](PLANAR_PATH_R2.md).
+
 ## D-051 — Substituição de projeto cancela transientes e erro operacional é recuperável
 
 **Estado:** implementada inicialmente no incremento 0047g.
@@ -1236,6 +1244,26 @@ Consulte [`KINEMATIC_PLATFORMS_0054MY.md`](../KINEMATIC_PLATFORMS_0054MY.md).
   backend candidato condicionado a threat model e benchmark.
 - **Compatibilidade integral com CGA antes de topologia e operadores próprios:**
   rejeitada no horizonte próximo.
+
+## D-060 — Operações de referência possuem captura explícita e preparação única
+
+Estado: candidato R3, implementação parcial. Concepção: Rogério Duarte.
+
+O workspace canônico mantém os IDs e papéis dos objetos de entrada durante a edição de seus constituintes. A seleção atual não substitui uma captura guiada; uma referência inválida bloqueia a confirmação até ser removida ou substituída. As ferramentas de seleção e transformação não encerram o fluxo. Preparação da geometria é não mutante e compartilhada entre prévia e commit. A representação temporária pertence ao viewer, não ao documento. Preservar chamadas legadas e esquemas persistidos.
+
+A revolução pode receber um segmento como eixo e uma geratriz aberta; perfil e eixo devem ser coplanares, sem atravessar o eixo na R3. O caminho sem eixo explícito preserva o comportamento anterior. Prévia reflete transformações já confirmadas no documento; overlay durante arrasto, edição paramétrica persistente e outras operações serão avaliados separadamente.
+
+Evidência: testes `tool-capabilities`, `path-references`, `tools/test_guided_reference_preview_r3.mjs`; validação visual Android pendente.
+
+## D-061 — Captura guiada por seleção direta
+
+Estado: candidato R4, complementa D-060. O workspace usa a seleção existente ao iniciar uma nova operação; não reaproveita vínculos de uma sessão anterior. A varredura trata uma única curva inicialmente selecionada como trajetória quando compatível; se houver perfil e trajetória aberta pré-selecionados, prioriza a trajetória aberta. Ao faltar uma entrada, a seleção de cena em modo selecionar preenche somente a entrada indicada. Quando todas estão satisfeitas, selecionar e transformar não substitui vínculos. Substituição explícita arma um slot. Geratriz aberta exige eixo; perfil fechado conserva o eixo padrão opcional. A geometria provisória permanece não mutante e a confirmação continua explícita. Não altera o núcleo geométrico, formatos de arquivo ou os comandos de desenho direto.
+
+Evidência: `tool-capabilities` 17/17; runtime 747/752 (cinco falhas preexistentes, três testes DOM omitidos); testes da prévia e UI estática. Validação visual Android pendente.
+
+## D-062 — Recuperação de autoria e saída protegida
+
+Estado: candidato R5 sobre R4. O endereço das entregas R1–R4 continha `profile=runtime`, que desativa inicialização, adoção e flush da recuperação na interface. Para autoria, usar o perfil padrão, sem esse parâmetro. `project=new` inicializa uma cena vazia antes da recuperação, não apaga o rascunho persistido; iniciar novo documento de propósito pelo comando da interface. Reusar o controlador, IndexedDB, identidade e histórico existentes. Retomar automaticamente um rascunho válido, conservar o registro e o diálogo de recuperação/exportação se a retomada falhar. Proteção de saída do Player reutilizada na janela principal de autoria, com overscroll desativado e `beforeunload`, sem manipular o histórico nem interferir com o Player embutido. O perfil runtime continua efêmero. Confirmação e persistência final são limitadas pelas políticas do navegador e pelo encerramento forçado do sistema. Evidência e roteiro em `docs/project/AUTHORING_RECOVERY_R5.md`.
 
 ## Processo para novas decisões
 

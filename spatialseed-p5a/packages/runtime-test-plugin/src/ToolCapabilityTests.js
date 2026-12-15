@@ -504,6 +504,95 @@ export function createToolCapabilityTests() {
       fixture.dispose();
     },
 
+    "captura guiada mantém entradas ao transformar, substituir e excluir referências"() {
+      const fixture = createFacadeFixture();
+      const selection = { members: [], activeMember: null };
+      let references = [
+        { id: "p", name: "Perfil", pathExtractions: ["auto", "sketch"], profileExtractions: ["auto", "sketch"] },
+        { id: "p2", name: "Perfil 2", pathExtractions: ["auto", "sketch"], profileExtractions: ["auto", "sketch"] },
+        { id: "c", name: "Caminho aberto", pathExtractions: ["auto", "sketch"], profileExtractions: [] },
+        { id: "axis", name: "Eixo", pathExtractions: ["auto", "sketch"], profileExtractions: [] }
+      ];
+      const workspace = new ToolWorkspaceController({ facade: fixture.facade,
+        selection: () => selection, references: () => references });
+      const commands = new RegistryFixture(), queries = new RegistryFixture();
+      installToolCapabilityRuntime({ commands, queries, facade: fixture.facade, workspace });
+      commands.execute("authoring.tool.focus", { toolId: "feature.sweep", guided: true });
+      assertEqual(workspace.status().ready, false);
+      selection.members = [{ objectId: "p" }]; selection.activeMember = selection.members[0];
+      commands.execute("authoring.tool.input.use-selection", { inputId: "profile" });
+      selection.members = [{ objectId: "c" }]; selection.activeMember = selection.members[0];
+      assertEqual(workspace.status().inputs[0].binding.objectId, "p");
+      assertEqual(workspace.status().inputs[1].binding, null);
+      commands.execute("authoring.tool.input.use-selection", { inputId: "path" });
+      commands.execute("authoring.tool.activate", { toolId: "transform.translate" });
+      assertEqual(workspace.guidedToolId, "feature.sweep");
+      assertEqual(workspace.status().ready, true);
+      commands.execute("authoring.tool.input.bind", { inputId: "profile", binding: { objectId: "p2" } });
+      assertEqual(workspace.resolve("feature.sweep").profile.objectId, "p2");
+      assertEqual(workspace.resolve("feature.sweep").path.objectId, "c");
+      commands.execute("authoring.tool.focus", { toolId: "feature.revolve", guided: true });
+      commands.execute("authoring.tool.input.use-selection", { inputId: "profile" });
+      commands.execute("authoring.tool.input.bind", { inputId: "axis", binding: { objectId: "axis" } });
+      assertEqual(workspace.resolve("feature.revolve").profile.objectId, "c");
+      references = references.filter(ref => ref.id !== "axis");
+      assertEqual(workspace.status().ready, false);
+      assertThrowsMessage(() => workspace.resolve("feature.revolve"), "eixo de revolução");
+      commands.execute("authoring.tool.input.clear", { inputId: "axis" });
+      assertEqual(workspace.status().ready, false);
+      assertEqual(workspace.status().captureInputId, "axis");
+      commands.execute("authoring.tool.focus.clear");
+      assertEqual(workspace.guidedToolId, null);
+      workspace.dispose(); fixture.dispose();
+    },
+
+    "modelagem guiada captura seleção inicial e próxima entrada sem painel intermediário"() {
+      const fixture = createFacadeFixture();
+      const selection = { members: [], activeMember: null };
+      const select = (...ids) => { selection.members = ids.map(objectId => ({objectId})); selection.activeMember = selection.members[0] ?? null; };
+      const references = [
+        { id: "c", name: "Caminho", pathExtractions: ["auto"], profileExtractions: [] },
+        { id: "p", name: "Perfil", pathExtractions: ["auto"], profileExtractions: ["auto"] },
+        { id: "p2", name: "Perfil 2", pathExtractions: ["auto"], profileExtractions: ["auto"] },
+        { id: "axis", name: "Eixo", pathExtractions: ["auto"], profileExtractions: [] },
+        { id: "mesh", name: "Incompatível", pathExtractions: [], profileExtractions: [] }
+      ];
+      const workspace = new ToolWorkspaceController({ facade: fixture.facade, selection: () => selection, references: () => references });
+      const commands = new RegistryFixture(), queries = new RegistryFixture();
+      installToolCapabilityRuntime({ commands, queries, facade: fixture.facade, workspace });
+      select("c");
+      commands.execute("authoring.tool.focus", { toolId: "feature.sweep", guided: true });
+      assertEqual(workspace.status().inputs.find(input => input.id === "path").binding.objectId, "c");
+      assertEqual(workspace.status().captureInputId, "profile");
+      select("mesh"); workspace.captureSelection();
+      assertEqual(workspace.status().ready, false);
+      select("p"); workspace.captureSelection();
+      assertEqual(workspace.status().ready, true);
+      select("p2"); workspace.captureSelection();
+      assertEqual(workspace.resolve("feature.sweep").profile.objectId, "p");
+      commands.execute("authoring.tool.input.arm", { inputId: "profile" });
+      workspace.captureSelection();
+      assertEqual(workspace.resolve("feature.sweep").profile.objectId, "p2");
+      assertEqual(workspace.resolve("feature.sweep").path.objectId, "c");
+      assertEqual(workspace.status().captureInputId, null);
+      commands.execute("authoring.tool.focus.clear");
+      select("p", "c");
+      commands.execute("authoring.tool.focus", { toolId: "feature.sweep", guided: true });
+      assertEqual(workspace.resolve("feature.sweep").profile.objectId, "p");
+      assertEqual(workspace.resolve("feature.sweep").path.objectId, "c");
+      select("p");
+      commands.execute("authoring.tool.focus", { toolId: "feature.extrude", guided: true });
+      assertEqual(workspace.status().ready, true);
+      assertEqual(workspace.resolve("feature.extrude").profile.objectId, "p");
+      select("c");
+      commands.execute("authoring.tool.focus", { toolId: "feature.revolve", guided: true });
+      assertEqual(workspace.status().captureInputId, "axis");
+      select("axis"); workspace.captureSelection();
+      assertEqual(workspace.status().ready, true);
+      assertEqual(workspace.resolve("feature.revolve").axis.objectId, "axis");
+      workspace.dispose(); fixture.dispose();
+    },
+
     "console textual consome a porta canônica sem conhecer adapters"() {
       const fixture = createFacadeFixture();
       const commands = new RegistryFixture();

@@ -13,6 +13,7 @@ const TOOL_OPERATIONS = Object.freeze([
 const TOOL_INPUT_ROLES = new Set([
   "path",
   "profile",
+  "revolution-profile",
   "selection",
   "boundary",
   "point"

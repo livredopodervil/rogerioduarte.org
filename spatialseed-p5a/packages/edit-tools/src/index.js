@@ -24,7 +24,8 @@ export {
   TransformToolAdapter
 } from "./TransformToolAdapter.js?build=20260802-0047g";
 export {
-  EditToolRegistryAdapter
+  EditToolRegistryAdapter,
+  referenceOperationArguments
 } from "./EditToolRegistryAdapter.js?build=20260802-0047g";
 export {
   ToolWorkspaceController

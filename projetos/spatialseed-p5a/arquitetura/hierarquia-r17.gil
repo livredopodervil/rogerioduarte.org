@@ -1,0 +1,21 @@
+gil timeline 0.1 {
+stage {"width":720,"height":400,"duration":8,"background":"#f6f0df","camera":"cam"}
+resource camera camera {"z":16,"fov":45}
+resource sun light.directional {"x":-4,"y":7,"z":8,"intensity":1.2}
+resource group group {}
+resource geometry mesh.box {"size":1.8,"color":"#087e88","layer":2}
+resource title text {"text":"Uma definição • três ocorrências","fontSize":24,"color":"#921332","layer":4}
+resource subtitle text {"text":"Transformações locais + grupo","fontSize":19,"color":"#111110","layer":4}
+object cam camera - {}
+object lamp sun - {}
+object label title - {"y":3.4}
+object note subtitle - {"y":-3.4}
+object parent group - {"rx":15}
+object a geometry parent {"x":-3.5,"ry":20}
+object b geometry parent {"ry":40}
+object c geometry parent {"x":3.5,"ry":60}
+animate parent ry {"expr":"18*sin(t*0.7853981634)"}
+animate a ry {"expr":"20+45*t"}
+animate b ry {"expr":"40-45*t"}
+animate c ry {"expr":"60+45*t"}
+}

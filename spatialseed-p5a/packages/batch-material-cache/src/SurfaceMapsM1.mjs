@@ -1,3 +1,4 @@
+import {normalizeGilG03} from "../../gil-program/src/index.js";
 import { normalizeProceduralM2 } from "../../renderer-resource-cache/src/ProceduralTextureM2.mjs";
 // SpatialSeed M1 — visual maps only; no displacement or collision changes.
 const slots = Object.freeze({base:'map',alpha:'alphaMap',light:'lightMap',normal:'normalMap',bump:'bumpMap',roughness:'roughnessMap',metalness:'metalnessMap',ao:'aoMap',emissive:'emissiveMap',clearcoat:'clearcoatMap',clearcoatRoughness:'clearcoatRoughnessMap',clearcoatNormal:'clearcoatNormalMap',transmission:'transmissionMap',thickness:'thicknessMap',iridescence:'iridescenceMap',iridescenceThickness:'iridescenceThicknessMap'});
@@ -6,13 +7,14 @@ const bounded=(v,lo,hi,d)=>v==null||!Number.isFinite(Number(v))?d:Math.max(lo,Ma
 function textureDescriptor(value, colorSpace) {
   if (value == null) return null;
   const t=typeof value==='string'?{src:value}:value;
-  if(typeof t!=='object'||(!t.procedural&&(typeof t.src!=='string'||!t.src.trim())))throw new TypeError('Mapa de superfície exige src.');
-  const src=t.procedural?"":t.src.trim();
+  if(typeof t!=='object'||(!t.procedural&&!t.gil&&(typeof t.src!=='string'||!t.src.trim())))throw new TypeError('Mapa de superfície exige src.');
+  if(t.gil&&t.procedural)throw new TypeError("Escolha uma fonte de textura.");
+  const src=t.procedural||t.gil?"":t.src.trim();
   if(/^data:/i.test(src)&&!/^data:image\/(png|jpeg|webp);base64,/i.test(src))throw new TypeError('Mapa data URI inválido.');
   if(/^[a-z][a-z0-9+.-]*:/i.test(src)&&!/^https?:|^data:image\//i.test(src))throw new TypeError('Protocolo de textura não suportado.');
   const vector=(value,fallback)=>{if(value==null)return fallback;if(!Array.isArray(value)||value.length!==2||value.some(x=>!Number.isFinite(Number(x))||Math.abs(Number(x))>10000))throw new TypeError('UV inválido');return value.map(Number);};
   if(t.rotationDeg!=null&&!Number.isFinite(Number(t.rotationDeg)))throw new TypeError('Rotação UV inválida');
-  return {src,...(t.procedural?{procedural:normalizeProceduralM2(t.procedural)}:{}),...(t.channel!=null?{channel:Math.trunc(bounded(t.channel,0,3,0))}:{}),colorSpace,flipY:t.flipY??true,wrap:t.wrap??'repeat',repeat:vector(t.repeat,[1,1]),offset:vector(t.offset,[0,0]),rotationDeg:t.rotationDeg??0};
+  return {src,...(t.gil?{gil:normalizeGilG03(t.gil)}:{}),...(t.procedural?{procedural:normalizeProceduralM2(t.procedural)}:{}),...(t.channel!=null?{channel:Math.trunc(bounded(t.channel,0,3,0))}:{}),colorSpace,flipY:t.flipY??true,wrap:t.wrap??'repeat',repeat:vector(t.repeat,[1,1]),offset:vector(t.offset,[0,0]),rotationDeg:t.rotationDeg??0};
 }
 export function normalizeSurfaceMapsM1(parameters={}) {
   const raw=parameters?.surfaceMaps;
@@ -30,6 +32,7 @@ export function attachSurfaceMapsM1(record,surface,resourceCache) {
   if(!surface)return;
   const m=record.material;
   if(surface.maps.alpha){m.transparent=true;m.alphaTest=surface.alphaTest;}
+  if(surface.maps.base?.gil&&!surface.maps.base.gil.opaque)m.alphaTest=Math.max(m.alphaTest??0,surface.maps.base.gil.alphaTest);
   if(surface.maps.light)m.lightMapIntensity=surface.lightIntensity;
   if(surface.maps.normal)m.normalScale.set(...surface.normalScale);
   if(surface.maps.bump)m.bumpScale=surface.bumpScale;

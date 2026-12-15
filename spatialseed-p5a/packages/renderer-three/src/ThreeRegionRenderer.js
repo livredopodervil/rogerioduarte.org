@@ -165,6 +165,11 @@ export class ThreeRegionRenderer {
   #selectionOutlines = null;
   #interactionMode = "select";
   #runtimePresentationMode = "authoring";
+  #gilVisibilityAtR06 = -Infinity;
+  #gilVisibilityModeR06 = null;
+  #stageFurnitureIdsR8b2 = new Set();
+  #referenceGrid = null;
+  #referenceGridRequested = false;
   #selectionOperation = "replace";
   #objectTransformFrame = {
     mode: "world",
@@ -212,6 +217,7 @@ export class ThreeRegionRenderer {
   };
   #frameListeners = new Set();
   #renderDemand = null;
+  #presentationCoveredR17 = false;
   #cameraListeners = new Set();
   #transformPreviewListeners = new Set();
   #sharedTransformPreviews = new Map();
@@ -452,10 +458,13 @@ export class ThreeRegionRenderer {
     );
     this.#renderDemand = new RenderDemandScheduler({
       prepareFrame: () => {
+        if(this.#presentationCoveredR17)return {changed:false,continue:false};
         const changed = Boolean(this.orbit.update());
-        return Object.freeze({ changed, continue: changed });
+        this.#refreshGilVisibilityR06();
+        const gilActive=this.#resourceCache.gil.tick();
+        return Object.freeze({ changed, continue: changed || gilActive });
       },
-      render: () => this.#renderWithGameShadowJ21()
+      render: () => {if(this.#presentationCoveredR17)return false;this.#renderWithGameShadowJ21();}
     });
 
     this.transformAnchor = new THREE.Group();
@@ -515,6 +524,9 @@ export class ThreeRegionRenderer {
 
     const grid = new THREE.GridHelper(200, 100, 0x6688aa, 0x243142);
     grid.position.y = 0.01;
+    grid.name = "viewer-reference-grid";
+    grid.visible = false;
+    this.#referenceGrid = grid;
     this.scene.add(grid);
 
     this.raycaster = new THREE.Raycaster();
@@ -632,6 +644,22 @@ export class ThreeRegionRenderer {
     this.invalidateRender("initial");
   }
 
+  #meshEditBatchSource(id) {
+    const proxy = this.#meshes.get(id);
+    if (!proxy || proxy.userData.logicalOnly) return null;
+    const location = this.#batchManager.locationOf(id);
+    const batch = location ? this.#batchManager.getBatch(location.batchKey) : null;
+    if (batch) return {batch, instanceId: null};
+    // One drawn stroke has a chunk resource id, distinct from its owner id.
+    // The controller validates the generator before entering; multiple visual
+    // resources are still excluded here.
+    const resources = this.#heterogeneousBatchManager.resourcesForOwner(id);
+    if (!proxy.userData.heterogeneousBatch || resources.length !== 1) return null;
+    const heterogeneous = this.#heterogeneousBatchManager.locationOf(resources[0]);
+    const other = heterogeneous ? this.#heterogeneousBatchManager.getBatch(heterogeneous.batchKey) : null;
+    return other ? {batch: other, instanceId: heterogeneous.instanceId} : null;
+  }
+
   canBeginMeshEdit(objectId) {
     const id = String(objectId ?? "").trim();
     if (!id) return Object.freeze({ ok: false, reason: "object-id-empty" });
@@ -647,12 +675,7 @@ export class ThreeRegionRenderer {
     if (this.#sharedTransformObjectIds.has(id)) {
       return Object.freeze({ ok: false, reason: "shared-preview-active" });
     }
-    const proxy = this.#meshes.get(id);
-    const location = this.#batchManager.locationOf(id);
-    const batch = location
-      ? this.#batchManager.getBatch(location.batchKey)
-      : null;
-    if (!proxy || !batch || proxy.userData.logicalOnly) {
+    if (!this.#meshEditBatchSource(id)) {
       return Object.freeze({ ok: false, reason: "object-not-renderable" });
     }
     return Object.freeze({ ok: true, reason: null });
@@ -661,6 +684,7 @@ export class ThreeRegionRenderer {
   beginMeshEdit({
     objectId,
     geometry,
+    projectGeometry = null,
     objectWorldMatrix,
     selectedIndices = [],
     componentMode = "vertex",
@@ -690,18 +714,17 @@ export class ThreeRegionRenderer {
         "A malha não pode ser editada agora."
       );
     }
-    const proxy = this.#meshes.get(id);
-    const location = this.#batchManager.locationOf(id);
-    const batch = this.#batchManager.getBatch(location.batchKey);
+    const source = this.#meshEditBatchSource(id);
     const descriptor = this.#geometryRegistry.normalize(geometry);
-    const editGeometry = this.#geometryRegistry.create(descriptor);
+    const project = typeof projectGeometry === "function" ? projectGeometry : null;
+    const editGeometry = this.#geometryRegistry.create(project ? project(descriptor) : descriptor);
     const group = new THREE.Group();
     group.name = `mesh-edit:${id}`;
     group.matrixAutoUpdate = false;
     group.matrix.fromArray(objectWorldMatrix);
     group.matrixWorldNeedsUpdate = true;
 
-    const material = this.#cloneBatchMaterial(batch, id);
+    const material = this.#cloneBatchMaterial(source.batch, id, source.instanceId);
     const mesh = new THREE.Mesh(editGeometry, material);
     mesh.name = `mesh-edit-surface:${id}`;
     mesh.castShadow = this.#viewerRenderSettings.shadows.enabled;
@@ -721,6 +744,7 @@ export class ThreeRegionRenderer {
         polygonOffsetUnits: -1
       })
     );
+    wire.visible = !project;
     wire.name = `mesh-edit-wire:${id}`;
     wire.frustumCulled = false;
 
@@ -823,6 +847,7 @@ export class ThreeRegionRenderer {
     this.#meshEdit = {
       objectId: id,
       descriptor,
+      projectGeometry: project,
       objectWorldMatrix: [...objectWorldMatrix],
       group,
       mesh,
@@ -874,11 +899,7 @@ export class ThreeRegionRenderer {
   updateMeshEditGeometry(geometry) {
     const edit = this.#requireMeshEdit();
     const descriptor = this.#geometryRegistry.normalize(geometry);
-    const nextGeometry = this.#geometryRegistry.create(descriptor);
-    const previousGeometry = edit.mesh.geometry;
-    edit.mesh.geometry = nextGeometry;
-    edit.wire.geometry = nextGeometry;
-    if (previousGeometry !== nextGeometry) previousGeometry.dispose?.();
+    if (!edit.projectGeometry) this.#replaceMeshEditSurface(edit, descriptor);
     edit.descriptor = descriptor;
     edit.topology = buildMeshTopology(descriptor);
     edit.lastSnapCandidate = null;
@@ -1054,8 +1075,7 @@ export class ThreeRegionRenderer {
     edit.snapLine.material.dispose?.();
     if (restoreBatch) {
       const proxy = this.#meshes.get(edit.objectId);
-      const matrix = proxy?.userData.canonicalWorldMatrix;
-      if (matrix) this.#meshEditVisibility.setHidden(edit.objectId, false, matrix);
+      if (proxy) this.#meshEditVisibility.setHidden(edit.objectId, false, this.#batchMatrixForProxy(proxy));
     } else {
       this.#meshEditVisibility.remove(edit.objectId);
     }
@@ -1667,7 +1687,7 @@ export class ThreeRegionRenderer {
     });
   }
 
-  readGameCollisionWorld(characterId) {
+  readGameCollisionWorld(characterId, { includeOwner = () => true } = {}) {
     const id = String(characterId ?? "").trim();
     if (!id) throw new TypeError("Personagem do modo jogo não informado.");
     this.#refreshHierarchyForTargets([id]);
@@ -1681,7 +1701,7 @@ export class ThreeRegionRenderer {
     const excluded = new Set([id, ...this.#hierarchy.descendantsOf(id)]);
     const colliders = [];
     for (const [objectId, object] of this.#objectsById) {
-      if (excluded.has(objectId)) continue;
+      if (excluded.has(objectId) || !includeOwner(objectId)) continue;
       colliders.push(...this.#gameCollidersForObject(objectId, object));
     }
     return Object.freeze({
@@ -1697,7 +1717,7 @@ export class ThreeRegionRenderer {
   }
 
   readGameKinematicCollisionFrame(characterId, {
-    sinceRevision = null
+    sinceRevision = null, includeOwner = () => true
   } = {}) {
     const id = String(characterId ?? "").trim();
     if (!id) throw new TypeError("Personagem do modo jogo não informado.");
@@ -1709,7 +1729,7 @@ export class ThreeRegionRenderer {
     const activeOwnerIds = [...this.#animationTargetIds]
       .map(String)
       .filter(objectId => !excluded.has(objectId))
-      .filter(objectId => this.#objectsById.has(objectId))
+      .filter(objectId => this.#objectsById.has(objectId) && includeOwner(objectId))
       .sort();
     const revision = activeOwnerIds.map(objectId =>
       `${objectId}:${this.#gameCollisionPoseRevisions.get(objectId) ?? 0}`
@@ -1739,6 +1759,26 @@ export class ThreeRegionRenderer {
     });
   }
 
+  // Ephemeral stage-scoped opt-in; original Gamebras ID policy remains unchanged.
+  setStageFurnitureIdsR8b2(ids = []) {
+    if (!Array.isArray(ids) || ids.length > 24 || ids.some(id => typeof id !== "string")) throw Error("Móveis do estágio inválidos");
+    this.#stageFurnitureIdsR8b2 = new Set(ids);
+  }
+
+  setReferenceGridVisible(visible) {
+    this.#referenceGridRequested = Boolean(visible);
+    this.#syncReferenceGrid();
+    return this.#referenceGridRequested;
+  }
+
+  #syncReferenceGrid() {
+    if (this.#referenceGrid) {
+      this.#referenceGrid.visible = this.#referenceGridRequested &&
+        this.#runtimePresentationMode === "authoring";
+      this.invalidateRender("reference-grid");
+    }
+  }
+
   getRuntimePresentationMode() {
     return this.#runtimePresentationMode;
   }
@@ -1752,10 +1792,14 @@ export class ThreeRegionRenderer {
       return Object.freeze({ changed: false, mode: next });
     }
     this.#runtimePresentationMode = next;
+    this.#resourceCache.gil.setGamePreviewR14(next === "game");
+    if (next === "authoring") this.#stageFurnitureIdsR8b2.clear();
+    this.#syncReferenceGrid();
     this.#configureTransformForEditor();
     this.#updateSelectionAppearance();
     this.#updateVertexMarkers();
     this.#updateCameraVisualAppearance();
+    this.invalidateRender("runtime-presentation-mode");
     return Object.freeze({ changed: true, mode: next });
   }
 
@@ -2181,12 +2225,41 @@ export class ThreeRegionRenderer {
 
   // Copy in the same task as render, before WebGL discards its drawing buffer.
   captureFrame() {
-    if (this.renderer.getContext().isContextLost()) {
-      throw new Error("Contexto WebGL perdido.");
-    }
-    this.#renderWithGameShadowJ21();
-    return createImageBitmap(this.canvas);
+    const capture=()=>{
+      if(this.renderer.getContext().isContextLost())throw new Error("Contexto WebGL perdido.");
+      this.#renderWithGameShadowJ21();
+      return createImageBitmap(this.canvas);
+    };
+    return this.#resourceCache.gil.active?this.#resourceCache.gil.withExactFrame(capture):capture();
   }
+
+  bindGilClockG03(readTime,isPlaying){this.#resourceCache.gil.bind({readTime,isPlaying,invalidate:reason=>this.invalidateRender(reason)});}
+  setGilPreviewRateR05(hz){return this.#resourceCache.gil.setPreviewRate(hz);}
+  setGilGlobalBudgetR06(hz){return this.#resourceCache.gil.setGlobalBudgetR06(hz);}
+  bakeGilCyclesR07(args={}){return this.#resourceCache.gil.bakeCyclesR07(args);}
+  cancelGilBakeR07(){return this.#resourceCache.gil.cancelBakeR07();}
+  #refreshGilVisibilityR06(){
+    const gil=this.#resourceCache.gil, mode=this.#runtimePresentationMode;
+    if(mode!=="game"){if(this.#gilVisibilityModeR06!==mode)gil.setDistantTexturesR06(new Set());this.#gilVisibilityModeR06=mode;return;}
+    if(!gil.active||gil.previewHz===0)return;
+    const now=globalThis.performance?.now?.()??Date.now();
+    if(this.#gilVisibilityModeR06===mode&&now-this.#gilVisibilityAtR06<250)return;
+    this.#gilVisibilityAtR06=now;this.#gilVisibilityModeR06=mode;
+    const textures=gil.texturesR06(),seen=new Set(),near=new Set(),eye=this.camera.getWorldPosition(new THREE.Vector3()),sphere=new THREE.Sphere();
+    const slots=["map","alphaMap","lightMap","normalMap","bumpMap","roughnessMap","metalnessMap","aoMap","emissiveMap","clearcoatMap","clearcoatRoughnessMap","clearcoatNormalMap","transmissionMap","thicknessMap","iridescenceMap","iridescenceThicknessMap"];
+    this.scene.traverseVisible(object=>{
+      if(!object.material)return;
+      const used=[];for(const material of (Array.isArray(object.material)?object.material:[object.material])){if(!material)continue;for(const slot of slots){const t=material[slot];if(textures.has(t))used.push(t);}}
+      if(!used.length)return;
+      // A shared batch may span the entire map. Unknown/stale bounds are handled conservatively.
+      const bounds=object.isInstancedMesh||object.isBatchedMesh?object.boundingSphere:object.geometry?.boundingSphere;
+      let distant=false;
+      if(bounds&&Number.isFinite(bounds.radius)&&bounds.radius>=0){sphere.copy(bounds).applyMatrix4(object.matrixWorld);distant=Number.isFinite(sphere.radius)&&sphere.center.distanceTo(eye)-sphere.radius>24;}
+      for(const t of used){seen.add(t);if(!distant)near.add(t);}
+    });
+    gil.setDistantTexturesR06(new Set([...seen].filter(t=>!near.has(t))));
+  }
+  disposeGilG03(){this.#resourceCache.gil.dispose();}
 
   subscribeFrame(listener) {
     if (typeof listener !== "function") {
@@ -2194,6 +2267,8 @@ export class ThreeRegionRenderer {
     }
     return this.#renderDemand.subscribeFrame(listener);
   }
+  isPresentationCoveredR17(){return this.#presentationCoveredR17;}
+  setPresentationCoveredR17(value){const next=Boolean(value);if(next===this.#presentationCoveredR17)return;this.#presentationCoveredR17=next;if(!next)this.invalidateRender("presentation-uncovered-r17");}
   invalidateRender(reason = "unspecified") {
     return this.#renderDemand?.invalidate(reason) ?? false;
   }
@@ -2347,6 +2422,7 @@ export class ThreeRegionRenderer {
     const id = String(objectId ?? "").trim();
     if (!id || !Number.isFinite(factor) || factor <= 0) throw new RangeError("Escala visual física inválida");
     const old = this.#characterScales187.get(id) ?? 1;
+    if (old === factor) return this.readCharacterVisualScale187(id);
     if (factor === 1) this.#characterScales187.delete(id);
     else this.#characterScales187.set(id, factor);
     const entry = this.#runtimeVisuals.get(`character-animation:${id}`);
@@ -2765,7 +2841,7 @@ export class ThreeRegionRenderer {
       if (this.#applyObjectInstanceColor(id)) colorWrites = 1;
       this.#animationAppliedColors.delete(id);
     }
-    this.#syncRuntimeVisualsForObject(id);
+    if (matrixChanged) this.#syncRuntimeVisualsForObject(id);
     return Object.freeze({ matrixWrites, colorWrites, matrixChanged });
   }
 
@@ -2886,15 +2962,23 @@ export class ThreeRegionRenderer {
     const settings = this.#viewerRenderSettings;
     const light = this.#directionalLight;
     const shadow = light.shadow;
-    const enabled = this.#runtimePresentationMode === "game" &&
-      new URLSearchParams(globalThis.location?.search ?? "").get("sandbox") === "gamebras-s147" &&
+    const playing = this.#runtimePresentationMode === "game";
+    const legacy = new URLSearchParams(globalThis.location?.search ?? "").get("sandbox") === "gamebras-s147";
+    const enabled = playing && settings.shadows.adaptiveGame &&
       settings.shadows.enabled && settings.lighting.directional.enabled;
+    this.#shadowFloor.visible = settings.shadows.enabled && settings.shadows.floorEnabled &&
+      (!playing || legacy || settings.shadows.floorInGame);
     if (enabled) {
-      const entry = this.#runtimeVisuals.get("character-animation:medico");
+      let entry = legacy ? this.#runtimeVisuals.get("character-animation:medico") : null;
+      if (!legacy) for (const candidate of this.#runtimeVisuals.values()) {
+        if (candidate.active && candidate.layerId === "character-animation") { entry = candidate; break; }
+      }
       const center = entry?.active ? entry.poseRoot.position : this.orbit.target;
-      const scale = this.#characterScales187.get("medico") ?? 1;
+      const scale = this.#characterScales187.get(legacy ? "medico" : (entry?.objectId ?? "")) ?? 1;
+      const lightDirection = settings.lighting.directional.position.map((v,i)=>v-settings.lighting.directional.target[i]);
       const frame = gameShadowFrame({center:center.toArray(),up:this.camera.up.toArray(),
-        eye:this.camera.position.toArray(),scale,mapSize:shadow.mapSize.x});
+        eye:this.camera.position.toArray(),scale,mapSize:shadow.mapSize.x,
+        lightDirection:legacy?null:lightDirection,stabilize:!legacy});
       if (frame) {
         light.position.fromArray(frame.position);
         light.target.position.fromArray(frame.target);
@@ -4104,7 +4188,7 @@ export class ThreeRegionRenderer {
       mirroredX ? "mirror-x" : "normal",
       this.#viewerRenderSettings.shadows.enabled
     ]);
-    const batchMatrix = this.#batchMatrixForProxy(proxy);
+    const batchMatrix = this.#meshEditVisibility.effectiveMatrix(object.id, this.#batchMatrixForProxy(proxy));
 
     let visual = this.#strokeVisuals.get(String(object.id)) ?? null;
     if (visual && visual.signature !== signature) {
@@ -4287,7 +4371,7 @@ export class ThreeRegionRenderer {
       renderProfile,
       binding
     );
-    const batchMatrix = this.#batchMatrixForProxy(proxy);
+    const batchMatrix = this.#meshEditVisibility.effectiveMatrix(object.id, this.#batchMatrixForProxy(proxy));
     const cell = familyBatchSpatialCell(proxy.matrixWorld, 64);
     const signature = JSON.stringify([
       "heterogeneous-tube",
@@ -4659,7 +4743,7 @@ export class ThreeRegionRenderer {
       }
       const changed = this.#heterogeneousBatchManager.updateOwner(
         objectId,
-        this.#batchMatrixForProxy(proxy)
+        this.#meshEditVisibility.effectiveMatrix(objectId, this.#batchMatrixForProxy(proxy))
       ) > 0;
       this.#updateSpatialObjectIndex(objectId, proxy);
       return changed;
@@ -4832,10 +4916,11 @@ export class ThreeRegionRenderer {
     if (!proxy || proxy.userData.logicalOnly) return Object.freeze([]);
     // Only the Estação furniture uses this projection. Authoring geometry is untouched.
     const asset=this.#runtimeVisuals.get(`static-asset:${id}`);
-    if(id.startsWith("demo-")&&asset?.active&&this.#objectsById.has("floor-demo")){
-      this.#syncRuntimeVisualPose(asset);const matrix=asset.poseRoot.matrixWorld.elements.join(",");
+    const stageFurniture=this.#stageFurnitureIdsR8b2.has(id);
+    if(asset?.active&&(stageFurniture||(id.startsWith("demo-")&&this.#objectsById.has("floor-demo")))){
+      this.#syncRuntimeVisualPose(asset);const matrix=(stageFurniture?"stage:":"legacy:")+asset.poseRoot.matrixWorld.elements.join(",");
       if(asset.collisionJ27?.matrix===matrix)return asset.collisionJ27.records;
-      const records=staticMeshColliderJ27(id,asset.poseRoot);
+      const records=staticMeshColliderJ27(id,asset.poseRoot,{forceCompound:stageFurniture});
       if(records){asset.collisionJ27={matrix,records};return records;}
     }
     const resources = this.#renderResourcesForObject(id);
@@ -6440,9 +6525,14 @@ export class ThreeRegionRenderer {
     });
   }
 
-  #cloneBatchMaterial(batch, objectId) {
-    const material = batch.material.clone();
-    const instanceColor = batch.colorAt(objectId);
+  #cloneBatchMaterial(batch, objectId, instanceId = null) {
+    const material = (batch.material ?? batch.mesh.material).clone();
+    let instanceColor = null;
+    if (instanceId === null) instanceColor = batch.colorAt(objectId);
+    else if (typeof batch.mesh.getColorAt === "function") {
+      instanceColor = new THREE.Color();
+      batch.mesh.getColorAt(instanceId, instanceColor);
+    }
     if (instanceColor && material.color) {
       material.color.multiply(instanceColor);
     }
@@ -6723,7 +6813,7 @@ export class ThreeRegionRenderer {
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(ndc, this.camera);
       const targets = [];
-      if (edit.snap.scope === "active" || edit.snap.self) targets.push(edit.mesh);
+      if (!edit.projectGeometry && (edit.snap.scope === "active" || edit.snap.self)) targets.push(edit.mesh);
       if (edit.snap.scope === "scene") {
         for (const batch of this.#batchManager.batches()) targets.push(batch.mesh);
         for (const batch of this.#heterogeneousBatchManager.batches()) {
@@ -7022,17 +7112,19 @@ export class ThreeRegionRenderer {
       ...edit.descriptor,
       positions
     });
-    const meshAttribute = edit.mesh.geometry.getAttribute("position");
+    // During drag only update control points. Rebuild the derived tube on release.
+    if (edit.projectGeometry) edit.mesh.visible = false;
+    const meshAttribute = edit.projectGeometry ? null : edit.mesh.geometry.getAttribute("position");
     const markerAttribute = edit.markers.geometry.getAttribute("position");
     const indices = changedIndices === null
       ? positions.map((_, index) => index)
       : [...changedIndices];
     for (const index of indices) {
       const point = positions[index];
-      meshAttribute.setXYZ(index, point[0], point[1], point[2]);
+      meshAttribute?.setXYZ(index, point[0], point[1], point[2]);
       markerAttribute?.setXYZ(index, point[0], point[1], point[2]);
     }
-    meshAttribute.needsUpdate = true;
+    if (meshAttribute) meshAttribute.needsUpdate = true;
     if (markerAttribute) markerAttribute.needsUpdate = true;
     else this.#updateMeshEditMarkerGeometry();
     this.#updateMeshEditEdgeGeometry();
@@ -7040,8 +7132,27 @@ export class ThreeRegionRenderer {
     if (finalize) this.#finalizeMeshEditGeometry();
   }
 
+  #replaceMeshEditSurface(edit, descriptor) {
+    const next = this.#geometryRegistry.create(descriptor);
+    const previous = edit.mesh.geometry;
+    edit.mesh.geometry = next;
+    edit.wire.geometry = next;
+    if (previous !== next) previous.dispose?.();
+  }
+
   #finalizeMeshEditGeometry() {
     const edit = this.#requireMeshEdit();
+    if (edit.projectGeometry) {
+      try {
+        this.#replaceMeshEditSurface(edit, edit.projectGeometry(edit.descriptor));
+        edit.mesh.visible = true;
+      } catch (error) {
+        // A temporarily invalid draft remains editable as a control graph.
+        edit.mesh.visible = false;
+        console.warn("Prévia do caminho inválida", error);
+      }
+      return;
+    }
     edit.mesh.geometry.computeVertexNormals();
     edit.mesh.geometry.computeBoundingBox();
     edit.mesh.geometry.computeBoundingSphere();
@@ -7260,7 +7371,7 @@ export class ThreeRegionRenderer {
       left.screenDistance - right.screenDistance ||
       left.cameraDistance - right.cameraDistance
     );
-    if (!edit.options.occlusion) return candidates[0]?.index ?? null;
+    if (edit.projectGeometry || !edit.options.occlusion) return candidates[0]?.index ?? null;
 
     const visibilityRay = new THREE.Raycaster();
     for (const candidate of candidates) {

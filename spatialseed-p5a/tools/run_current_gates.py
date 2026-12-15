@@ -66,6 +66,7 @@ GATES = [
 ]
 NODE_GATES = [
     ("runtime", ["node", "tools/run_runtime_regressions.mjs"]),
+    ("guided-reference-preview-r3", ["node", "tools/test_guided_reference_preview_r3.mjs"]),
     ("standalone", [PYTHON, "tools/run_standalone_regressions.py"]),
 ]
 

@@ -47,7 +47,7 @@ export function installToolCapabilityRuntime({
     .register(
       "authoring.tool.activate",
       ({ toolId, options = {}, context = null } = {}) => {
-        workspace?.focus(toolId);
+        workspace?.focus(toolId, { implicit: true });
         return facade.activate(
           toolId,
           workspace?.resolve(toolId, options) ?? options,
@@ -59,7 +59,7 @@ export function installToolCapabilityRuntime({
     .register(
       "authoring.tool.execute",
       ({ toolId, input = {}, context = null } = {}) => {
-        workspace?.focus(toolId);
+        workspace?.focus(toolId, { implicit: true });
         return facade.execute(
           toolId,
           workspace?.resolve(toolId, input) ?? input,
@@ -86,7 +86,7 @@ export function installToolCapabilityRuntime({
     .register(
       "authoring.tool.parameters.set",
       ({ toolId, patch = {} } = {}) => {
-        workspace?.focus(toolId);
+        workspace?.focus(toolId, { implicit: true });
         return facade.setParameters(toolId, patch);
       },
       canonicalMetadata("parameters", { effect: "local-preference" })
@@ -94,7 +94,7 @@ export function installToolCapabilityRuntime({
     .register(
       "authoring.tool.parameters.reset",
       ({ toolId } = {}) => {
-        workspace?.focus(toolId);
+        workspace?.focus(toolId, { implicit: true });
         return facade.resetParameters(toolId);
       },
       canonicalMetadata("parameters", { effect: "local-preference" })
@@ -104,13 +104,26 @@ export function installToolCapabilityRuntime({
     commands
       .register(
         "authoring.tool.focus",
-        ({ toolId } = {}) => workspace.focus(toolId),
+        ({ toolId, guided = false } = {}) => {
+          const state = workspace.focus(toolId, { guided });
+          if (guided && state.captureInputId) facade.activate("selection.select", {});
+          return state;
+        },
         canonicalMetadata("focus", { effect: "local-preference" })
       )
       .register(
         "authoring.tool.focus.clear",
         () => workspace.clearFocus(),
         canonicalMetadata("focus", { effect: "local-preference" })
+      )
+      .register(
+        "authoring.tool.input.arm",
+        args => {
+          const state = workspace.armInput(args);
+          facade.activate("selection.select", {});
+          return state;
+        },
+        canonicalMetadata("input", { effect: "local-preference" })
       )
       .register(
         "authoring.tool.input.bind",
