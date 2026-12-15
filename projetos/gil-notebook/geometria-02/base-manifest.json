@@ -1,0 +1,21 @@
+{
+  "source": "R17 / spatialseed-p5a/apps/web/player/gil-v01 \u2014 snapshot de 14/12/2026",
+  "files": {
+    "affine-ast.mjs": "e5e79e362edfc98947a011d5e882cd32fa16364c60dbb854bbf9428406816817",
+    "affine-expression.mjs": "88594b24d09cefebdaf7d7d007fdf8c62eb2b9b38d009a1ed7c7ad2d0fbc3610",
+    "affine-transform.mjs": "02643623db9ab75a66088267c43a1c0aaf7034d86315bd16e83d02383e15b5a3",
+    "analytic-time-domains.mjs": "ce2945138a3284d649a1713d14b5cd12fd3e4a15c7f538fd46d1d0967089d617",
+    "audio.mjs": "fe61230fc5c17fe0f2ccdea6150aac3fcf7197fa9c0826b2d32e70cb583b0727",
+    "dependency-versions.mjs": "0eaeca85dcd6485e2ab3aec070fd31de73f332a47b1d3aa17ef58e9d4d707278",
+    "evolution-result.mjs": "476ae1b61fd7901247f0913f7c5239e9a8c1fa47636099030e84e79b1595e654",
+    "language.mjs": "c2dba8ccecc9aa07a5e3ed006f6dda8d77f4f70a538296c58efa3e62af6ae6f9",
+    "model.mjs": "49ed2064136273d434dc2ea5e5503377e3ee2d3ba732d8bd86c34bff0164b24a",
+    "occurrence-ref.mjs": "1679b784a77dfb8191fb6088da05939a54b560e52189d2f7521be1b97481fe5d",
+    "property-registry.mjs": "659093ec42e45b5413b52784835c9bc00151957e4532090d9f6ee7db497ad962",
+    "render-svg.mjs": "eb81db33823dccd4ff4d4a92ea04a8e71ad7e549f86ac479b463a9b6419ffe8c",
+    "runtime-capabilities.mjs": "8c3712892283fadf829180545bf28f64c11cabf0e57f3bec781e78eee0bdc426",
+    "spatialseed.mjs": "4e7bb7c08d1260cd4ab7cc2b66abc82f586b00e2938e32ddf221c10df95353e3",
+    "temporal-runtime.mjs": "3bd99444cef3de0e292c1c8d52c7652693136603fc81971bdb34c62eeb1f8469",
+    "timeline.mjs": "3f0b0f91aab98c3699cbbab87c0824695a2ba180a736b64bfa257f81005cedd2"
+  }
+}

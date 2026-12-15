@@ -1,0 +1,6 @@
+# GIL Geometria 0.2 — candidato local
+Autor do projeto: Rogério Duarte. Assistência técnica: OpenAI.
+
+Cópia independente do runtime autossuficiente Player R17 (`apps/web/player/gil-v01`), obtido da captura `r17-identidade-visual-20261214-233714.zip`. `runtime.patch` documenta somente as diferenças. O pacote NÃO instala nada no runtime funcional. O arquivo `base-manifest.json` identifica a base por SHA-256; `verificar.py` compara a base local antes de executar a suíte e a comparação 0.1. Requer Python 3 e Node.js; não instala dependências. Para validar sem a base local: `node --test tests/test-geometry.mjs` (não substitui comparação). Para abrir: `python -m http.server 8987 --bind 127.0.0.1` no diretório extraído, depois `termux-open-url 'http://127.0.0.1:8987/'` em outra sessão. Não substituir o Studio ativo.
+
+A prévia usa o compilador, Timeline e renderizador SVG efetivamente executados pelos testes. Veja CONTRATO.md para sintaxe e limitações. Os seis documentos 0.1 são os cinco exemplos da home do notebook e o esqueleto anteriormente entregue; a comparação usa 21 tempos por documento. O código local do Studio e seu runtime dedicado ainda precisam ser inspecionados e testados; nenhum merge, commit, alteração de arquivos preexistentes ou push está incluído.

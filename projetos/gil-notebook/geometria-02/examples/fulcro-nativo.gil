@@ -1,0 +1,16 @@
+gil timeline 0.2 {
+stage {"width":960,"height":720,"duration":4,"background":"#17232b","camera":"cam"}
+resource cam camera {}
+object cam cam - {"z":10}
+resource joint group {}
+resource bone shape.rect {"width":1.6,"height":0.18,"color":"#ded9c4","layer":1}
+resource marker shape.circle {"size":0.20,"color":"#ec9d5e","layer":2}
+object body joint - {"x":-1.2,"y":0.4}
+object upper bone body {"pivotX":-0.8,"x":0.8}
+object lower bone upper {"pivotX":-0.8,"x":1.6,"width":1.6}
+object shoulder marker body {}
+object elbow marker upper {"x":0.8}
+object wrist marker lower {"x":0.8}
+animate upper rz {"expr":"50*sin(t*2*pi/4)"}
+animate lower rz {"expr":"-45+30*cos(t*2*pi/4)"}
+}

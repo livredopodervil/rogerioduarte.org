@@ -1,0 +1,57 @@
+gil timeline 0.1 {
+// Cada articulacao e um group. Geometria centrada e deslocada como filha.
+stage {"width":960,"height":720,"duration":4,"background":"#18232d","camera":"cam"}
+resource camera camera {"fov":45}
+resource joint group {}
+resource bone shape.rect {"width":0.18,"height":1,"color":"#ded9c4","layer":1}
+resource marker shape.circle {"size":0.24,"color":"#ec9d5e","layer":2}
+resource head shape.circle {"size":0.82,"color":"#ded9c4","layer":1}
+object cam camera - {"z":10}
+object pelvis joint - {"y":-0.15}
+object spine bone pelvis {"y":0.75,"height":1.5,"width":0.22}
+object chest joint pelvis {"y":1.5}
+object clavicle bone chest {"width":1.25,"height":0.18}
+object skull head chest {"y":0.62}
+object shoulderL joint chest {"x":-0.625}
+object upperL bone shoulderL {"y":-0.5}
+object elbowL joint shoulderL {"y":-1}
+object foreL bone elbowL {"y":-0.45,"height":0.9}
+object wristL joint elbowL {"y":-0.9}
+object shoulderR joint chest {"x":0.625}
+object upperR bone shoulderR {"y":-0.5}
+object elbowR joint shoulderR {"y":-1}
+object foreR bone elbowR {"y":-0.45,"height":0.9}
+object wristR joint elbowR {"y":-0.9}
+object hipbar bone pelvis {"width":0.8,"height":0.18}
+object hipL joint pelvis {"x":-0.4}
+object thighL bone hipL {"y":-0.65,"height":1.3}
+object kneeL joint hipL {"y":-1.3}
+object shinL bone kneeL {"y":-0.6,"height":1.2}
+object ankleL joint kneeL {"y":-1.2}
+object hipR joint pelvis {"x":0.4}
+object thighR bone hipR {"y":-0.65,"height":1.3}
+object kneeR joint hipR {"y":-1.3}
+object shinR bone kneeR {"y":-0.6,"height":1.2}
+object ankleR joint kneeR {"y":-1.2}
+object markSL marker shoulderL {}
+object markEL marker elbowL {}
+object markWL marker wristL {}
+object markSR marker shoulderR {}
+object markER marker elbowR {}
+object markWR marker wristR {}
+object markHL marker hipL {}
+object markKL marker kneeL {}
+object markAL marker ankleL {}
+object markHR marker hipR {}
+object markKR marker kneeR {}
+object markAR marker ankleR {}
+animate chest rz {"keys":[[0,0],[1,8],[2,0],[3,-8],[4,0]],"ease":"smooth"}
+animate shoulderL rz {"keys":[[0,-30],[1,-100],[2,-30],[3,10],[4,-30]],"ease":"smooth"}
+animate shoulderR rz {"keys":[[0,30],[1,-10],[2,30],[3,100],[4,30]],"ease":"smooth"}
+animate elbowL rz {"keys":[[0,-15],[1,-55],[2,-15],[3,-20],[4,-15]],"ease":"smooth"}
+animate elbowR rz {"keys":[[0,15],[1,20],[2,15],[3,55],[4,15]],"ease":"smooth"}
+animate hipL rz {"keys":[[0,-10],[1,-30],[2,-10],[3,15],[4,-10]],"ease":"smooth"}
+animate hipR rz {"keys":[[0,10],[1,-15],[2,10],[3,30],[4,10]],"ease":"smooth"}
+animate kneeL rz {"keys":[[0,8],[1,35],[2,8],[3,5],[4,8]],"ease":"smooth"}
+animate kneeR rz {"keys":[[0,-8],[1,-5],[2,-8],[3,-35],[4,-8]],"ease":"smooth"}
+}

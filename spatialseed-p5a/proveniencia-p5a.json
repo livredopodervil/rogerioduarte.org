@@ -1690,7 +1690,7 @@
     "tools/test_systems_visual.mjs": "9cd556814279c976c013762d57db84962c10c26b0a4ced2e067c0bedd8951e6d",
     "apps/web/systems/orbital.stage.json": "b1be581815305c0fdfbcdf673075cc41c14d483e87c9dd37790cc9ecbd3c4225"
   },
-  "home_sha256": "80b2d4dd1a6c941948012a9e25b9ad9072b372570a6b8159379453a0d05abb0b",
+  "home_sha256": "ae5692e3d3a2738bb593bd25a01e9f7dee3027276afbfdae6a563a72331d5c29",
   "previous_site_commit": "b92d511875d4d6b9e7392ef7045111a1dcfcbdc3",
   "previous_source_commit": "7b27b41b5c8267a255e604adee74f2c0712c6227",
   "editorial": {
@@ -1941,5 +1941,12 @@
       "sha256": "b1be581815305c0fdfbcdf673075cc41c14d483e87c9dd37790cc9ecbd3c4225",
       "git_blob": "37f05f88ec16b7a4f7dc34c669b9614627f51ecd"
     }
+  },
+  "gil_geometry_02": {
+    "site_base": "f760b0a0c45d6d0a33a7bc3a50b27d6bc7745fa4",
+    "previous_home_sha256": "80b2d4dd1a6c941948012a9e25b9ad9072b372570a6b8159379453a0d05abb0b",
+    "previous_recorded_home_sha256": "80b2d4dd1a6c941948012a9e25b9ad9072b372570a6b8159379453a0d05abb0b",
+    "notebook_sha256": "3d8aaa767653123c23e49c39b723d6bcabe27d8d2abb0cf93df816d9d3268dad",
+    "manifest_sha256": "2a1c9faf67993da725cff5f46148159c0dcf9e8dcbff32263a8745f93774fc57"
   }
 }
