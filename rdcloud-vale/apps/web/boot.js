@@ -85,7 +85,7 @@ async function startRuntime(buildInfo, pwaInstallController) {
 
   const buildKey = encodeURIComponent(buildInfo.build);
   const revisionKey = encodeURIComponent(buildInfo.revision ?? buildInfo.build);
-  const cacheKey = `${buildKey}&revision=${revisionKey}&rdrev=45`;
+  const cacheKey = `${buildKey}&revision=${revisionKey}&rdrev=46`;
   bootStage("Módulos principais", 50);
   const { startApplication } = await import(`./main.js?build=${cacheKey}&instrument=s19`);
   await startApplication(buildInfo, uiConfiguration, {

@@ -3264,19 +3264,19 @@ export async function createWebRuntime({
     capabilities
   });
   runtime.onDispose(()=>{demoMusicR12.reset();unsubscribePeerProjectionP4B();peerProjectionP4B.clear();});
-  // RDcloud R4.5: the dedicated published client exposes the lobby even before game.start.
+  // RDcloud R4.6: the dedicated published client exposes the lobby even before game.start.
   const rdcloudRouteR43=globalThis.location?new URL(globalThis.location.href):null;
   if (rdcloudRouteR43 && rdcloudRouteR43.searchParams.get("rdcloud")!=="0" &&
       (rdcloudRouteR43.pathname.startsWith("/rdcloud-vale/") ||
        (rdcloudRouteR43.searchParams.get("rdcloud")==="1" && rdcloudRouteR43.searchParams.get("demo")==="vale"))) {
     try {
-      const {mountRdcloudVale}=await import("./rdcloud-vale-r4.mjs?revision=r45");
+      const {mountRdcloudVale}=await import("./rdcloud-vale-r4.mjs?revision=r46");
       const online=mountRdcloudVale({gameRuntime,renderer,sandbox,readDemo:()=>gameRuntime.state==="running"?demoR11?.spec??null:readDemoR11()});
       runtime.onDispose(()=>online.dispose());
     } catch(error) {
       globalThis.console?.warn?.("RDcloud indisponível; jogo local preservado",error);
       const indicator=canvas?.ownerDocument?.getElementById("rdcloud-r43-bootstrap");
-      if(indicator) indicator.textContent="RDcloud R4.5: falha ao iniciar: "+String(error?.message??error).slice(0,160);
+      if(indicator) indicator.textContent="RDcloud R4.6: falha ao iniciar: "+String(error?.message??error).slice(0,160);
     }
   }
   const unsubscribeGame = gameRuntime.subscribe(

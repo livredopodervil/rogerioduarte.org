@@ -1,24 +1,46 @@
 import {createPeerProjection} from './peer-presence-p4b.mjs';
 import {createValeTransport,valePose} from './rdcloud-transport-r4.mjs';
-// R4.5: a native HUD command and a lobby independent of character physics.
+// R4.6: a native HUD command and a lobby independent of character physics.
 export function mountRdcloudVale({gameRuntime,renderer,sandbox,readDemo}) {
   const doc=document;
   const hud=doc.getElementById('game-hud');
   const fullscreen=doc.getElementById('game-r12-fullscreen');
   if(!hud||!fullscreen||!hud.contains(fullscreen))throw Error('Controle nativo de tela cheia do jogo indisponível');
-  const native=doc.createElement('button');native.id='rdcloud-game-button';native.type='button';native.className=fullscreen.className;native.textContent='RD · Offline';native.title='Abrir sala multiplayer RDcloud R4.5';
+  const native=doc.createElement('button');native.id='rdcloud-game-button';native.type='button';native.className=fullscreen.className;native.textContent='RD · Offline';native.title='Abrir sala multiplayer RDcloud R4.6';
   native.style.cssText='display:inline-flex!important;visibility:visible!important;pointer-events:auto!important;align-items:center;white-space:nowrap';
   fullscreen.insertAdjacentElement('afterend',native);
-  const editor=doc.createElement('button');editor.id='rdcloud-editor-button';editor.type='button';editor.textContent='RDcloud R4.5 · Offline';editor.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;pointer-events:auto;background:#122626;color:#edf3f2;border:1px solid #74988d;border-radius:12px;padding:9px 12px;font:13px system-ui';
-  const panel=doc.createElement('dialog');panel.id='rdcloud-vale-r4';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(340px,calc(100vw - 36px));max-height:75dvh;overflow:auto;box-sizing:border-box;background:#122626;color:#edf3f2;border:1px solid #74988d;border-radius:16px;padding:16px;z-index:2147483647;font:14px system-ui;pointer-events:auto;visibility:visible!important;opacity:1!important';
-  panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong>RDcloud R4.5 · Vale</strong><button type="button" data-close aria-label="Fechar sala">Fechar</button></div><p data-status role="status">Offline</p><form data-login style="display:flex;gap:6px;flex-wrap:wrap"><input data-name aria-label="Apelido" placeholder="Apelido" maxlength="40" required style="width:130px;min-width:0"><button data-join type="submit">Entrar</button><button data-leave type="button" disabled>Sair</button></form><p data-detail></p><div data-players></div><div data-log role="log" style="max-height:90px;overflow:auto;overflow-wrap:anywhere;margin:6px 0"></div><form data-chat style="display:flex;gap:5px"><input aria-label="Mensagem" placeholder="Mensagem" maxlength="500" style="min-width:0;width:100%"><button disabled>Enviar</button></form><p><button data-report type="button">Salvar diagnóstico</button></p>';
+  const editor=doc.createElement('button');editor.id='rdcloud-editor-button';editor.type='button';editor.textContent='RDcloud R4.6 · Offline';editor.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;pointer-events:auto;background:#122626;color:#edf3f2;border:1px solid #74988d;border-radius:12px;padding:9px 12px;font:13px system-ui';
+  const panel=doc.createElement('div');panel.setAttribute('role','region');panel.setAttribute('aria-label','Sala RDcloud');panel.setAttribute('popover','manual');panel.id='rdcloud-vale-r4';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(340px,calc(100vw - 36px));max-height:75dvh;overflow:auto;box-sizing:border-box;background:#122626;color:#edf3f2;border:1px solid #74988d;border-radius:16px;padding:16px;z-index:2147483647;font:14px system-ui;pointer-events:auto;visibility:visible!important;opacity:1!important;display:none!important;pointer-events:auto!important';
+  panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong>RDcloud R4.6 · Vale</strong><button type="button" data-close aria-label="Fechar sala">Fechar</button></div><p data-status role="status">Offline</p><form data-login style="display:flex;gap:6px;flex-wrap:wrap"><input data-name aria-label="Apelido" placeholder="Apelido" maxlength="40" required style="width:130px;min-width:0"><button data-join type="submit">Entrar</button><button data-leave type="button" disabled>Sair</button></form><p data-detail></p><div data-players></div><div data-log role="log" style="max-height:90px;overflow:auto;overflow-wrap:anywhere;margin:6px 0"></div><form data-chat style="display:flex;gap:5px"><input aria-label="Mensagem" placeholder="Mensagem" maxlength="500" style="min-width:0;width:100%"><button disabled>Enviar</button></form><p><button data-report type="button">Salvar diagnóstico</button></p>';
   const q=s=>panel.querySelector(s), status=q('[data-status]'), name=q('[data-name]'), join=q('[data-join]'), leave=q('[data-leave]'), chat=q('[data-chat]'), log=q('[data-log]'), roster=q('[data-players]'),detail=q('[data-detail]');
   for(const event of ['keydown','keyup','pointerdown','pointerup','click','wheel'])panel.addEventListener(event,e=>e.stopPropagation());
   doc.body.append(editor,panel);
-  function openPanel(){if(panel.open)return;try{panel.showModal();panel.style.setProperty('display','block','important');}catch(e){panel.setAttribute('open','');panel.style.setProperty('display','block','important');}}
-  function closePanel(){if(panel.open){try{panel.close();}catch{panel.removeAttribute('open');}}panel.style.removeProperty('display');}
-  panel.addEventListener('close',()=>panel.style.removeProperty('display'));
-  native.addEventListener('click',e=>{e.stopPropagation();openPanel();});editor.addEventListener('click',e=>{e.stopPropagation();openPanel();});q('[data-close]').onclick=closePanel;
+  let panelOpen=false;
+  function closePanel(){
+    panelOpen=false;
+    try{if(panel.matches(':popover-open'))panel.hidePopover();}catch{}
+    panel.style.setProperty('display','none','important');
+    native.setAttribute('aria-expanded','false');editor.setAttribute('aria-expanded','false');
+  }
+  function openPanel(){
+    if(panelOpen){closePanel();return;}
+    // Non-modal top layer: never makes the game inert, even if its CSS hides the lobby.
+    const host=doc.fullscreenElement;
+    (host&&host!==doc.documentElement?host:doc.body).append(panel);
+    panel.style.setProperty('display','block','important');
+    try{if(typeof panel.showPopover==='function')panel.showPopover();else panel.removeAttribute('popover');}catch{panel.removeAttribute('popover');}
+    panelOpen=true;
+    native.setAttribute('aria-expanded','true');editor.setAttribute('aria-expanded','true');
+    const r=panel.getBoundingClientRect();
+    if(!r.width||!r.height||getComputedStyle(panel).visibility==='hidden'){
+      closePanel();native.title='RDcloud: painel ocultado pelo layout; tente no editor';
+      native.textContent='RD · painel oculto';
+    }
+  }
+  for(const button of [native,editor]){button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPanel();});}
+  q('[data-close]').onclick=closePanel;
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closePanel();}});
+  const onFullscreenChange=()=>closePanel();doc.addEventListener('fullscreenchange',onFullscreenChange);
   let state='offline',lastError='',sceneError='',projectionError='',count=0,peers=[],running=false,sceneReady=false,wasReady=false,connectTimer=null,last='',lastSent=0,lastPose=null,lastWorldCheck=0,disposed=false;
   let lastSceneState=null;
   const projections=new Map(),colors=[0x32aaff,0xe9ac5d,0x65c9a6,0xc59be8];
@@ -27,7 +49,7 @@ export function mountRdcloudVale({gameRuntime,renderer,sandbox,readDemo}) {
   function clearConnectTimer(){if(connectTimer!==null)clearTimeout(connectTimer);connectTimer=null;}
   function show(){
     const label=state==='online'?`${count||1} online`:state==='connecting'?'Conectando…':'Offline';
-    set(native,'RD · '+label);set(editor,'RDcloud R4.5 · '+label);set(status,label+(lastError?' · '+lastError:''));
+    set(native,'RD · '+label);set(editor,'RDcloud R4.6 · '+label);set(status,label+(lastError?' · '+lastError:''));
     join.disabled=state==='connecting'||state==='online';name.disabled=join.disabled;leave.disabled=state==='offline';chat.querySelector('button').disabled=state!=='online';
     set(detail,(running?(sceneReady?'Jogo · posições habilitadas':'Jogo · posições suspensas: '+sceneError):'Sala de espera · inicie o Vale para enviar posições')+(projectionError?' · '+projectionError:''));
     set(roster,peers.length?'Na sala: '+peers.map(p=>p.name).join(' · '):'Nenhum outro jogador');
@@ -73,9 +95,9 @@ export function mountRdcloudVale({gameRuntime,renderer,sandbox,readDemo}) {
     }catch(e){sceneReady=false;sceneError=String(e.message??e);clear();show();}
   }
   // Diagnostics contain no names, chat, credentials or other users' IDs.
-  q('[data-report]').onclick=()=>{const s=gameRuntime.status(), visible=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {display:c.display,visibility:c.visibility,width:r.width,height:r.height};};const report={revision:'r45',route:location.pathname,origin:location.origin,game:{state:s.state,characterId:s.characterId,controlMode:s.controlMode,position:s.position,bounds:s.body?.bounds,domain:Boolean(s.domain183)},scene:lastSceneState,sceneReady,sceneError,projectionError,connection:state,lastError,count,remotePoses:peers.filter(p=>p.pose).length,projected:projections.size,hud:visible(hud),native:visible(native),fullscreen:doc.fullscreenElement?.id??doc.fullscreenElement?.tagName??null,serviceWorker:Boolean(navigator.serviceWorker?.controller)};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=doc.createElement('a');a.href=url;a.download='rdcloud-r45-diagnostico.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  q('[data-report]').onclick=()=>{const s=gameRuntime.status(), visible=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {display:c.display,visibility:c.visibility,width:r.width,height:r.height};};const report={revision:'r46',route:location.pathname,origin:location.origin,game:{state:s.state,characterId:s.characterId,controlMode:s.controlMode,position:s.position,bounds:s.body?.bounds,domain:Boolean(s.domain183)},scene:lastSceneState,sceneReady,sceneError,projectionError,connection:state,lastError,count,remotePoses:peers.filter(p=>p.pose).length,projected:projections.size,hud:visible(hud),native:visible(native),panel:visible(panel),panelOpen,fullscreen:doc.fullscreenElement?.id??doc.fullscreenElement?.tagName??null,serviceWorker:Boolean(navigator.serviceWorker?.controller)};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=doc.createElement('a');a.href=url;a.download='rdcloud-r46-diagnostico.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   const timer=setInterval(refresh,250);refresh();
   doc.getElementById('rdcloud-r43-bootstrap')?.remove();
   const close=()=>transport.disconnect();globalThis.addEventListener('pagehide',close);
-  return {dispose(){disposed=true;clearConnectTimer();clearInterval(timer);globalThis.removeEventListener('pagehide',close);transport.disconnect();clear();closePanel();native.remove();editor.remove();panel.remove();}};
+  return {dispose(){disposed=true;clearConnectTimer();clearInterval(timer);globalThis.removeEventListener('pagehide',close);doc.removeEventListener('fullscreenchange',onFullscreenChange);transport.disconnect();clear();closePanel();native.remove();editor.remove();panel.remove();}};
 }
