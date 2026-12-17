@@ -1,0 +1,7 @@
+{
+  "version": "0.2.4",
+  "build": "20261216-game-r18.3a",
+  "channel": "candidate/game-r18.3a",
+  "revision": "20261216-game-r18.3a",
+  "base_commit": "88e42c0fc2e70798d76eacf2d85ffe45667a5cc3"
+}

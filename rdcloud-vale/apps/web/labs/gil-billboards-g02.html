@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SpatialSeed — GIL textura visível + billboards G02</title>
+  <style>
+    :root{color-scheme:dark}
+    html,body{margin:0;height:100%;background:#0e1420;color:#e8eef8;font:14px system-ui,sans-serif}
+    body{display:grid;grid-template-rows:auto 1fr}
+    header{padding:10px 12px;border-bottom:1px solid #2a364d;background:#11192a;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #445272;background:#1b2740;color:#eef4ff;cursor:pointer}
+    button[aria-pressed="true"]{background:#34518e}
+    .tag{padding:5px 10px;border-radius:999px;background:#1c2437;border:1px solid #34405a}
+    canvas{display:block;width:100%;height:100%}
+    #status{opacity:.9}
+  </style>
+</head>
+<body>
+  <header>
+    <strong>G02 visível</strong>
+    <span class="tag">plano com textura GIL</span>
+    <span class="tag">cross billboard</span>
+    <span class="tag">billboard para câmera</span>
+    <button id="play" aria-pressed="true">Pausar</button>
+    <button id="reset">Resetar câmera</button>
+    <span id="status">Inicializando…</span>
+  </header>
+  <canvas id="view"></canvas>
+  <script type="module" src="./gil-billboards-g02.mjs"></script>
+</body>
+</html>
