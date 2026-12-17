@@ -31,6 +31,8 @@
     "apps/web/bootstrap/anchor-native-s173.mjs",
     "apps/web/bootstrap/bindWebInterface.js",
     "apps/web/bootstrap/camera-navigation-s168.mjs",
+    "apps/web/bootstrap/compact-pose.mjs",
+    "apps/web/bootstrap/compact-transport.mjs",
     "apps/web/bootstrap/console-bridge-s165.mjs",
     "apps/web/bootstrap/cooperative-scheduler.mjs",
     "apps/web/bootstrap/createWebRuntime.js",
