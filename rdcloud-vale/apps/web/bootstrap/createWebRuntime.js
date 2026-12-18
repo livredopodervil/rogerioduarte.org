@@ -1,4 +1,4 @@
-import {compiledMapStatsR17} from "../../../packages/renderer-resource-cache/src/index.js?build=20261216-game-r18.3a";
+import {compiledMapStatsR17} from "../../../packages/renderer-resource-cache/src/index.js?build=20261218-r18.3a-r48";
 import { GuidedFeaturePreview } from "./guided-feature-preview.mjs";
 import {registerGeometricMusicCommands} from '../../../packages/acoustic-runtime/src/index.js';
 import {preferGeometricAudio} from '../systems/stage-audio-contract.mjs';
@@ -25,78 +25,78 @@ import {streamFiles} from "./file-stream-s140.mjs";
 import {streamRooms} from "./procedural-stream-s133.mjs";
 import {attachShared} from "./shared-appearance-s124.mjs";
 import { ScaleWindow } from "../../../packages/spatial-frames/src/index.js";
-import { Region } from "../../../packages/core/src/Region.js?build=20261216-game-r18.3a";
-import { Sandbox } from "../../../packages/core/src/Sandbox.js?build=20261216-game-r18.3a";
+import { Region } from "../../../packages/core/src/Region.js?build=20261218-r18.3a-r48";
+import { Sandbox } from "../../../packages/core/src/Sandbox.js?build=20261218-r18.3a-r48";
 import {
   emptyDataObjectDocument
-} from "../../../packages/core/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/core/src/index.js?build=20261218-r18.3a-r48";
 import {
   ModuleRegistry
-} from "../../../packages/plugin-api/src/index.js?build=20261216-game-r18.3a";
-import { EditorState } from "../../../packages/editor-core/src/EditorState.js?build=20261216-game-r18.3a";
+} from "../../../packages/plugin-api/src/index.js?build=20261218-r18.3a-r48";
+import { EditorState } from "../../../packages/editor-core/src/EditorState.js?build=20261218-r18.3a-r48";
 import {
   VIEWER_CAMERA_COMMANDS,
   CameraObjectService,
   ViewerCameraController,
   ViewerState,
-} from "../../../packages/runtime-layers/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/runtime-layers/src/index.js?build=20261218-r18.3a-r48";
 import {
   REGION_BOX_REDUCER_CONTRIBUTION_ID,
   regionBoxModule
-} from "../../../packages/region-box/src/index.js?build=20261216-game-r18.3a";
-import { ThreeRegionRenderer, readScatterTimeS2, createSurfaceScatterS1, attachStaticVisual, createStageVisual } from "../../../packages/renderer-three/src/index.js?build=20261216-game-r18.3a&revision=20261216-game-r18.3a";
-import { OutlineRenderer } from "../../../packages/renderer-outline/src/OutlineRenderer.js?build=20261216-game-r18.3a";
+} from "../../../packages/region-box/src/index.js?build=20261218-r18.3a-r48";
+import { ThreeRegionRenderer, readScatterTimeS2, createSurfaceScatterS1, attachStaticVisual, createStageVisual } from "../../../packages/renderer-three/src/index.js?build=20261218-r18.3a-r48&revision=20261218-r18.3a-r48";
+import { OutlineRenderer } from "../../../packages/renderer-outline/src/OutlineRenderer.js?build=20261218-r18.3a-r48";
 import {
   createVirtualResourceTree,
   parseResourcePath,
   ResourceSearchIndex
-} from "../../../packages/resource-tree/src/index.js?build=20261216-game-r18.3a";
-import { DevConsole } from "../../../packages/devtools/src/DevConsole.js?build=20261216-game-r18.3a";
-import { ObjectInspector } from "../../../packages/object-inspector/src/ObjectInspector.js?build=20261216-game-r18.3a";
-import { GeometryCreationPanel } from "../../../packages/geometry-creation-panel/src/index.js?build=20261216-game-r18.3a";
-import { SelectionOperations } from "../../../packages/selection-operations/src/SelectionOperations.js?build=20261216-game-r18.3a";
-import { createEditorCommands } from "../../../packages/editor-commands/src/EditorCommands.js?build=20261216-game-r18.3a";
-import { ProjectService } from "../../../packages/project-files/src/ProjectService.js?build=20261216-game-r18.3a&revision=20261216-game-r18.3a";
+} from "../../../packages/resource-tree/src/index.js?build=20261218-r18.3a-r48";
+import { DevConsole } from "../../../packages/devtools/src/DevConsole.js?build=20261218-r18.3a-r48";
+import { ObjectInspector } from "../../../packages/object-inspector/src/ObjectInspector.js?build=20261218-r18.3a-r48";
+import { GeometryCreationPanel } from "../../../packages/geometry-creation-panel/src/index.js?build=20261218-r18.3a-r48";
+import { SelectionOperations } from "../../../packages/selection-operations/src/SelectionOperations.js?build=20261218-r18.3a-r48";
+import { createEditorCommands } from "../../../packages/editor-commands/src/EditorCommands.js?build=20261218-r18.3a-r48";
+import { ProjectService } from "../../../packages/project-files/src/ProjectService.js?build=20261218-r18.3a-r48&revision=20261218-r18.3a-r48";
 import {
   AssetStore,
   portableBinarySource,
   portableBinaryValue
-} from "../../../packages/asset-store/src/index.js?revision=20261216-game-r18.3a";
+} from "../../../packages/asset-store/src/index.js?revision=20261218-r18.3a-r48";
 import {
   InstanceGraphProjectionCache,
   instanceGraphDiagnostics
-} from "../../../packages/instance-graph/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/instance-graph/src/index.js?build=20261218-r18.3a-r48";
 import {
   OccurrenceResolver
-} from "../../../packages/occurrence-runtime/src/index.js?build=20261216-game-r18.3a";
-import { OccurrenceTransformHierarchy } from "../../../packages/transform-hierarchy/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/occurrence-runtime/src/index.js?build=20261218-r18.3a-r48";
+import { OccurrenceTransformHierarchy } from "../../../packages/transform-hierarchy/src/index.js?build=20261218-r18.3a-r48";
 import {
   ComplexityReporter
-} from "../../../packages/complexity-audit/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/complexity-audit/src/index.js?build=20261218-r18.3a-r48";
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261216-game-r18.3a";
-import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/platform-web/src/index.js?build=20261218-r18.3a-r48";
+import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20261218-r18.3a-r48";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
-} from "../../../packages/appearance-binding/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/appearance-binding/src/index.js?build=20261218-r18.3a-r48";
 import {
   classifyChanges,
   SceneProjectionScheduler
-} from "../../../packages/incremental-runtime/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/incremental-runtime/src/index.js?build=20261218-r18.3a-r48";
 import {
   createDefaultPropertyTransferPresetCatalog,
   createDefaultPropertyRegistry,
   SelectionPropertyClipboard,
   SelectionPropertyService
-} from "../../../packages/property-registry/src/index.js?build=20261216-game-r18.3a&revision=20261216-game-r18.3a";
+} from "../../../packages/property-registry/src/index.js?build=20261218-r18.3a-r48&revision=20261218-r18.3a-r48";
 import {
   createDefaultGeometryRegistry
-} from "../../../packages/geometry-registry/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/geometry-registry/src/index.js?build=20261218-r18.3a-r48";
 import {
   SKETCH_DESCRIPTOR_VERSION
-} from "../../../packages/sketch-descriptor/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/sketch-descriptor/src/index.js?build=20261218-r18.3a-r48";
 import {
   SpatialSeedRuntime, SceneContextQuery,
   RuntimeQueryRegistry,
@@ -104,7 +104,7 @@ import {
   RuntimeCapabilities,
   describeRuntimeProfiles,
   resolveRuntimeProfile
-} from "../../../packages/runtime-api/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/runtime-api/src/index.js?build=20261218-r18.3a-r48";
 import {
   CAMERA_PLAN_COMMANDS, SCATTER_PLAN_COMMAND, scatterPlanOperations,
   CameraPlanCommitService,
@@ -113,37 +113,37 @@ import {
   SpatialPlanCommitService,
   SPATIAL_CREATE_COMMAND,
   createBrowserProgramSessionWorker
-} from "../../../packages/script-runtime/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/script-runtime/src/index.js?build=20261218-r18.3a-r48";
 import {
   ProcedureCatalogEditor
-} from "../../../packages/procedure-editor/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/procedure-editor/src/index.js?build=20261218-r18.3a-r48";
 import {
   ProcedureCatalogUiPanel
-} from "../../../packages/catalog-ui/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/catalog-ui/src/index.js?build=20261218-r18.3a-r48";
 import {
   ExperimentActionService,
   ExperimentRegistry,
   ExperimentService
-} from "../../../packages/experiment-runtime/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/experiment-runtime/src/index.js?build=20261218-r18.3a-r48";
 import {
   ExperimentPanel
-} from "../../../packages/experiment-panel/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/experiment-panel/src/index.js?build=20261218-r18.3a-r48";
 import {
   AnalyticTimeDomains,
   DependencyVersions,
   TemporalExecutionController,
   TemporalRuntime
-} from "../../../packages/temporal-runtime/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/temporal-runtime/src/index.js?build=20261218-r18.3a-r48";
 import {
   ANIMATION_COMMAND_SERVICE_VERSION,
   TEMPORAL_ANIMATION_RUNTIME_VERSION,
   AnimationCommandService,
   AnimationProcedureService,
   TemporalAnimationRuntime
-} from "../../../packages/animation-runtime/src/index.js?build=20261216-game-r18.3a&revision=20261216-game-r18.3a";
+} from "../../../packages/animation-runtime/src/index.js?build=20261218-r18.3a-r48&revision=20261218-r18.3a-r48";
 import {
   AnimationPanel
-} from "../../../packages/animation-panel/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/animation-panel/src/index.js?build=20261218-r18.3a-r48";
 import {
   GAME_RUNTIME_VERSION,
   GameAudioRuntime,
@@ -151,45 +151,45 @@ import {
   GamePresentationRuntime,
   GameRuntime,
   GameSessionState
-} from "../../../packages/game-runtime/src/index.js?build=20261216-game-r18.3a&revision=20261216-game-r18.3a&gb191=1";
+} from "../../../packages/game-runtime/src/index.js?build=20261218-r18.3a-r48&revision=20261218-r18.3a-r48&gb191=1";
 import {
   SelectionInteractionService
-} from "../../../packages/interaction-runtime/src/index.js?build=20261216-game-r18.3a&revision=20261216-game-r18.3a";
+} from "../../../packages/interaction-runtime/src/index.js?build=20261218-r18.3a-r48&revision=20261218-r18.3a-r48";
 import {
   CHARACTER_ANIMATION_VERSION,
   CharacterAnimationSystem
-} from "../../../packages/character-animation/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/character-animation/src/index.js?build=20261218-r18.3a-r48";
 import {
   ThreeCharacterAnimationBackend,
   defaultCharacterVisualURL
-} from "../../../packages/character-animation-three/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/character-animation-three/src/index.js?build=20261218-r18.3a-r48";
 import {
   ViewerRenderPanel
-} from "../../../packages/viewer-render-panel/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/viewer-render-panel/src/index.js?build=20261218-r18.3a-r48";
 import {
   MeshEditController
-} from "../../../packages/mesh-editor-core/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/mesh-editor-core/src/index.js?build=20261218-r18.3a-r48";
 import {
   MeshExchangeService
-} from "../../../packages/mesh-exchange/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/mesh-exchange/src/index.js?build=20261218-r18.3a-r48";
 import {
   createThreeMeshTriangulator
-} from "../../../packages/mesh-exchange-three/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/mesh-exchange-three/src/index.js?build=20261218-r18.3a-r48";
 import {
   MeshPathGestureController
-} from "../../../packages/mesh-interaction/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/mesh-interaction/src/index.js?build=20261218-r18.3a-r48";
 import {
   listMeshOperatorContracts
-} from "../../../packages/mesh-operator-kernel/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/mesh-operator-kernel/src/index.js?build=20261218-r18.3a-r48";
 import {
   MeshEditPanel
-} from "../../../packages/mesh-edit-panel/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/mesh-edit-panel/src/index.js?build=20261218-r18.3a-r48";
 import {
   EditContextController
-} from "../../../packages/edit-context/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/edit-context/src/index.js?build=20261218-r18.3a-r48";
 import {
   EditHud
-} from "../../../packages/edit-hud/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/edit-hud/src/index.js?build=20261218-r18.3a-r48";
 import {
   ToolLifecycleController,
   ToolParameterStore,
@@ -198,37 +198,37 @@ import {
   createLegacyToolParameterMigration,
   createDefaultToolCapabilityFacade,
   installToolCapabilityRuntime
-} from "../../../packages/edit-tools/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/edit-tools/src/index.js?build=20261218-r18.3a-r48";
 import {
   ObjectPlacementController
-} from "../../../packages/object-placement/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/object-placement/src/index.js?build=20261218-r18.3a-r48";
 import {
   DrawingTargetController
-} from "../../../packages/drawing-target/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/drawing-target/src/index.js?build=20261218-r18.3a-r48";
 import {
   PlanarSketchController
-} from "../../../packages/planar-authoring/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/planar-authoring/src/index.js?build=20261218-r18.3a-r48";
 import {
   StrokeCompactionScheduler,
   StrokeFusionService,
   replaceStrokePointInBundle
-} from "../../../packages/stroke-resources/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/stroke-resources/src/index.js?build=20261218-r18.3a-r48";
 import {
   MeasurementController
-} from "../../../packages/measurement-tools/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/measurement-tools/src/index.js?build=20261218-r18.3a-r48";
 import {
   PATH_BRUSH_AFFINE_VARIABLES,
   PathSketchController,
   PathToolService,
   SpatialReferenceResolver
-} from "../../../packages/spatial-references/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/spatial-references/src/index.js?build=20261218-r18.3a-r48";
 import {
   BrowserSandboxIdentity,
   createSandboxId,
   createRecoveryRecord,
   IndexedDbRecoveryStore,
   SandboxRecoveryController
-} from "../../../packages/project-recovery/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/project-recovery/src/index.js?build=20261218-r18.3a-r48";
 import {
   CoordinatedSandbox,
   LocalProjectLaunchReceiver,
@@ -238,7 +238,7 @@ import {
   LocalViewerCoordinator,
   LocalViewerSessionDirectory,
   createIndependentProjectUrl
-} from "../../../packages/local-viewers/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/local-viewers/src/index.js?build=20261218-r18.3a-r48";
 
 const EXPECTED_RENDERER_API = "renderer-three-navigation-camera-v9";
 const EXPECTED_EDITOR_API = "editor-state-v2";
@@ -3269,6 +3269,8 @@ export async function createWebRuntime({
   if (rdcloudRouteR43 && rdcloudRouteR43.searchParams.get("rdcloud")!=="0" &&
       (rdcloudRouteR43.pathname.startsWith("/rdcloud-vale/") ||
        (rdcloudRouteR43.searchParams.get("rdcloud")==="1" && rdcloudRouteR43.searchParams.get("demo")==="vale"))) {
+    const rdIndicator=canvas?.ownerDocument?.getElementById("rdcloud-r43-bootstrap");
+    rdIndicator?.style.setProperty("display","block","important");
     try {
       const {mountRdcloudVale}=await import("./rdcloud-vale-r4.mjs?revision=r48");
       const online=mountRdcloudVale({gameRuntime,renderer,sandbox,readDemo:()=>gameRuntime.state==="running"?demoR11?.spec??null:readDemoR11()});

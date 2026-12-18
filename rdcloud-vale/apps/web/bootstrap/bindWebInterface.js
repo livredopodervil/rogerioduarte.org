@@ -1,16 +1,16 @@
-import {preloadCompiledMapsR17} from "../../../packages/renderer-resource-cache/src/index.js?build=20261216-game-r18.3a";
+import {preloadCompiledMapsR17} from "../../../packages/renderer-resource-cache/src/index.js?build=20261218-r18.3a-r48";
 import {createGameLaunchR12} from "./demo-launch-r12.mjs";
 import { createPageExitGuard } from "../player/session-exit-guard.mjs";
 import {mountSurfaceScatterS1} from "./surface-scatter-inspector-s1.mjs";
 import {mountMaterialInspectorM2} from "./material-inspector-m2.mjs";
-import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, SelectionMarquee, UiActionRegistry, UiRefreshCoordinator, WorkspaceShell, attachFormFieldHints, attachScrubbableFields, composeToolbar, createCommandPaletteEntries, createResourcePaletteEntries, formatConsoleEntry, formatRuntimeCommandForConsole } from "../../../packages/ui-widgets/src/index.js?build=20261216-game-r18.3a";
+import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, SelectionMarquee, UiActionRegistry, UiRefreshCoordinator, WorkspaceShell, attachFormFieldHints, attachScrubbableFields, composeToolbar, createCommandPaletteEntries, createResourcePaletteEntries, formatConsoleEntry, formatRuntimeCommandForConsole } from "../../../packages/ui-widgets/src/index.js?build=20261218-r18.3a-r48";
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
-} from "../../../packages/platform-web/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/platform-web/src/index.js?build=20261218-r18.3a-r48";
 import {
   normalizeGameDirectionalInput
-} from "../../../packages/game-runtime/src/index.js?build=20261216-game-r18.3a";
+} from "../../../packages/game-runtime/src/index.js?build=20261218-r18.3a-r48";
 
 export function bindWebInterface({
   runtime,

@@ -299,11 +299,13 @@ export class ToolGestureNavigation {
 
   #bind(enabled) {
     const method = enabled ? "addEventListener" : "removeEventListener";
-    this.#canvas[method]("pointerdown", this.#onPointerDown, true);
-    this.#canvas[method]("pointermove", this.#onPointerMove, true);
-    this.#canvas[method]("pointerup", this.#onPointerEnd, true);
-    this.#canvas[method]("pointercancel", this.#onPointerEnd, true);
-    this.#canvas[method]("lostpointercapture", this.#onPointerEnd, true);
+    // Explicit capture options work consistently in browsers and Node EventTarget.
+    const capture = { capture: true };
+    this.#canvas[method]("pointerdown", this.#onPointerDown, capture);
+    this.#canvas[method]("pointermove", this.#onPointerMove, capture);
+    this.#canvas[method]("pointerup", this.#onPointerEnd, capture);
+    this.#canvas[method]("pointercancel", this.#onPointerEnd, capture);
+    this.#canvas[method]("lostpointercapture", this.#onPointerEnd, capture);
     this.#canvas.ownerDocument?.defaultView?.[method]("blur", this.#onBlur);
   }
 }

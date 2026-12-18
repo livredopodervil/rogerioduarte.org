@@ -1,4 +1,4 @@
-import { formatBuildLabel } from "./BuildInfo.js?build=20261216-game-r18.3a";
+import { formatBuildLabel } from "./BuildInfo.js?build=20261218-r18.3a-r48";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const UPDATE_TIMEOUT_MS = 15000;
