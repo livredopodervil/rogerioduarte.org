@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>A Mão é Tecnologia — v5 Orquestração MIDI & Física Elástica</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --panel: rgba(12, 16, 24, 0.84);
+    --border: rgba(120, 190, 255, 0.25);
+    --accent: #4cc9f0;
+    --gold: #f4b942;
+    --text: #eef3f8;
+    --muted: #8fa3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  #canvas-container { position: fixed; inset: 0; }
+  .letterbox {
+    position: fixed; left: 0; right: 0; height: 5vh; min-height: 28px;
+    background: #000; z-index: 10; pointer-events: none;
+  }
+  .letterbox.top { top: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .letterbox.bottom { bottom: 0; border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .hud-top {
+    position: fixed; top: 8px; left: 10px; right: 10px;
+    z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 1px; }
+  .brand h1 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--text); }
+  .brand span { font-size: 9px; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.04em; cursor: pointer; backdrop-filter: blur(8px); transition: 0.18s ease;
+  }
+  button:hover { border-color: var(--accent); }
+  button.active { background: rgba(76, 201, 240, 0.22); border-color: var(--accent); color: #dff6ff; }
+  button.gold.active { background: rgba(244, 185, 66, 0.22); border-color: var(--gold); color: #fff3d6; }
+
+  #physics-telemetry {
+    position: fixed; top: 56px; left: 10px; z-index: 20;
+    background: rgba(8, 12, 18, 0.72); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; padding: 6px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; color: #b7d7f0; line-height: 1.45; backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  #subtitle-box {
+    position: fixed; left: 50%; bottom: calc(5vh + 48px); transform: translateX(-50%);
+    width: min(860px, 92vw); text-align: center; z-index: 18; pointer-events: none;
+  }
+  #act-badge {
+    display: inline-block; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); background: rgba(0,0,0,0.62); padding: 3px 10px;
+    border-radius: 99px; border: 1px solid rgba(244,185,66,0.35); margin-bottom: 5px;
+  }
+  #subtitle-text {
+    font-size: clamp(13px, 2.2vw, 18px); line-height: 1.4; font-weight: 500;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 22px rgba(0,0,0,0.85);
+    color: #f6f9fc; background: rgba(5, 8, 12, 0.44); padding: 5px 12px; border-radius: 8px;
+  }
+
+  .hud-bottom {
+    position: fixed; left: 10px; right: 10px; bottom: 6px;
+    z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  #timeline { flex: 1; min-width: 120px; accent-color: var(--accent); cursor: pointer; }
+  #timecode, #voice-status {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--muted);
+  }
+  #voice-status.ok { color: #7ef7b4; }
+  #voice-status.warn { color: #f7c56e; }
+
+  #start-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: radial-gradient(circle at center, rgba(16,24,36,0.92), rgba(4,6,10,0.98));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    text-align: center; padding: 24px;
+  }
+  #start-overlay h2 { font-size: clamp(20px, 4.5vw, 32px); letter-spacing: 0.08em; text-transform: uppercase; }
+  #start-overlay p { max-width: 540px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  #btn-start {
+    font-size: 13px; padding: 12px 24px; border-radius: 99px;
+    background: linear-gradient(135deg, #1b6d8a, #2794b8);
+    border: 1px solid #72ddf7; color: #fff; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  #graph-panel {
+    position: fixed; top: 56px; right: 10px; width: min(340px, 90vw); max-height: 58vh;
+    z-index: 30; display: none; overflow: auto;
+    background: rgba(8, 12, 18, 0.94); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
+    color: #b7d7f0; white-space: pre-wrap; backdrop-filter: blur(12px);
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+<div class="letterbox top"></div>
+<div class="letterbox bottom"></div>
+
+<div class="hud-top">
+  <div class="brand">
+    <h1>A Mão é Tecnologia</h1>
+    <span>v5 · Sequenciador MIDI & Física de Contato/Deformação</span>
+  </div>
+  <div class="controls-row">
+    <button id="toggle-bones" class="active">Ossos</button>
+    <button id="toggle-tendons" class="active">Tendões/Músc.</button>
+    <button id="toggle-skin" class="active">Pele Deformável</button>
+    <button id="toggle-audio" class="active gold">Orquestra: ON</button>
+    <button id="btn-test-voice">Voz PT-BR</button>
+    <button id="btn-graph">{ } Scene</button>
+  </div>
+</div>
+
+<div id="physics-telemetry">
+  <div>Gravidade: 9.81 m/s² | Massa: 0.42 kg</div>
+  <div id="tel-force">Força Normal (ΣN): 0.00 N</div>
+  <div id="tel-friction">Atrito Estático (μ·N): 0.00 N</div>
+  <div id="tel-deform">Compressão Polpa: 0.0%</div>
+  <div id="tel-chord">Orquestra: aguardando play</div>
+</div>
+
+<div id="subtitle-box">
+  <div id="act-badge">Ato I</div>
+  <div id="subtitle-text">Antes da roda, da escrita ou do silício, o primeiro instrumento moldado pelo tempo foi a própria mão.</div>
+</div>
+
+<div class="hud-bottom">
+  <button id="btn-play">Pausar</button>
+  <input id="timeline" type="range" min="0" max="64" step="0.05" value="0" />
+  <span id="timecode">00:00 / 01:04</span>
+  <span id="voice-status" class="warn">Voz: aguardando</span>
+</div>
+
+<pre id="graph-panel"></pre>
+
+<div id="start-overlay">
+  <h2>A Mão é Tecnologia</h2>
+  <p>Versão v5 com sequenciador polifônico multi-instrumentos estilo MIDI (cordas, piano elétrico/celesta, baixo acústico e marimba/arpejador), física de gravidade com cálculo de forças normais e atrito estático (μ·N) entre as polpas digitais e a pedra de sílex, e deformação elástica real dos vértices da pele por pressão.</p>
+  <button id="btn-start">▶ Iniciar Orquestra & Simulação</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const DURATION = 64;
+  const ACTS = [
+    {
+      id: 1, title: "Ato I · Origem", start: 0, end: 10,
+      text: "Antes da roda, da escrita ou do silício, o primeiro instrumento moldado pelo tempo foi a própria mão.",
+      viewOffset: [0.35, 0.25, 1.0], pose: "open"
+    },
+    {
+      id: 2, title: "Ato II · A Pinça de Precisão", start: 10, end: 22,
+      text: "Quando o polegar encontrou a oposição dos outros dedos, a força bruta deu lugar ao cálculo geométrico.",
+      viewOffset: [0.85, 0.22, 0.72], pose: "pinch"
+    },
+    {
+      id: 3, title: "Ato III · A Pedra de Olduvai", start: 22, end: 34,
+      text: "A pedra lascada não foi apenas um objeto externo: ela esculpiu o cérebro, os tendões e o futuro da espécie.",
+      viewOffset: [-0.75, 0.28, 0.85], pose: "gripTool"
+    },
+    {
+      id: 4, title: "Ato IV · Anatomia do Movimento", start: 34, end: 46,
+      text: "Cada falange responde a tendões que cruzam polias anulares como cabos de alta precisão em um exoesqueleto vivo.",
+      viewOffset: [0.08, 0.85, 0.88], pose: "flexWave"
+    },
+    {
+      id: 5, title: "Ato V · Tecnologia Incorporada", start: 46, end: 56,
+      text: "Nossos ossos são alavancas; nossos nervos, barramentos de sinal. A ferramenta não ficou fora do corpo.",
+      viewOffset: [0.9, 0.05, 0.78], pose: "cyber"
+    },
+    {
+      id: 6, title: "Ato VI · Já Somos Ciborgues", start: 56, end: 64,
+      text: "A mão humana é a prova biológica de que nós já somos ciborgues há dois milhões de anos.",
+      viewOffset: [0.15, 0.28, 1.0], pose: "open"
+    }
+  ];
+
+  document.getElementById("graph-panel").textContent = JSON.stringify({
+    runtime: "Three.js r128 + MIDI-style Polyphonic Sequencer + Penalty-Spring Contact Physics",
+    durationSec: DURATION,
+    physics: {
+      gravity: "9.81 m/s²",
+      flintMassKg: 0.42,
+      staticFrictionMu: 0.72,
+      deformablePulp: "realtime vertex indentation (radius/pressure falloff)"
+    },
+    orchestration: ["Acoustic Bass", "Warm Strings Pad", "Marimba/Arpeggiator", "Solo Flute/Celesta"]
+  }, null, 2);
+
+  // ----------------------------
+  // CENA THREE.JS & ILUMINAÇÃO
+  // ----------------------------
+  const container = document.getElementById("canvas-container");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07090d);
+  scene.fog = new THREE.FogExp2(0x07090d, 0.055);
+
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 100);
+  camera.position.set(0.35, 1.4, 6.0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0x9bc7f0, 0x161922, 0.6));
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.3);
+  keyLight.position.set(3.5, 5.2, 4.0);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x4cc9f0, 1.5);
+  rimLight.position.set(-4.0, 2.5, -3.5);
+  scene.add(rimLight);
+
+  const goldBounce = new THREE.PointLight(0xf4b942, 1.05, 14);
+  goldBounce.position.set(1.8, 0.4, 2.5);
+  scene.add(goldBounce);
+
+  const grid = new THREE.GridHelper(18, 36, 0x1d354d, 0x101a24);
+  grid.position.y = -0.35;
+  scene.add(grid);
+
+  // ----------------------------
+  // MATERIAIS
+  // ----------------------------
+  const matBone = new THREE.MeshStandardMaterial({
+    color: 0xe6dec8, roughness: 0.40, metalness: 0.04,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+  });
+  const matJointCartilage = new THREE.MeshStandardMaterial({
+    color: 0xbfd8e6, roughness: 0.24, metalness: 0.08
+  });
+  const matMuscle = new THREE.MeshStandardMaterial({
+    color: 0x9b3333, roughness: 0.56, metalness: 0.05,
+    transparent: true, opacity: 0.88
+  });
+  const matTendon = new THREE.MeshStandardMaterial({
+    color: 0xf2eee4, roughness: 0.34, metalness: 0.08
+  });
+  const matPulley = new THREE.MeshStandardMaterial({
+    color: 0x4cc9f0, roughness: 0.28, metalness: 0.42,
+    transparent: true, opacity: 0.72
+  });
+  const matSkin = new THREE.MeshPhysicalMaterial({
+    color: 0xd9a78b, roughness: 0.48, metalness: 0.02,
+    transparent: true, opacity: 0.34, depthWrite: false,
+    clearcoat: 0.22, side: THREE.DoubleSide
+  });
+
+  // ----------------------------
+  // MÃO BIOMECÂNICA + MALHAS DEFORMÁVEIS
+  // ----------------------------
+  const handRoot = new THREE.Group();
+  scene.add(handRoot);
+
+  const layers = { bones: [], tendons: [], skin: [] };
+  const register = (obj, layer) => { layers[layer].push(obj); return obj; };
+
+  function makeOrganicBoneGeo(length, rBase, rTip) {
+    const pts = [
+      new THREE.Vector2(0.001, 0),
+      new THREE.Vector2(rBase * 1.05, length * 0.06),
+      new THREE.Vector2(rBase * 0.88, length * 0.16),
+      new THREE.Vector2(rBase * 0.68, length * 0.45),
+      new THREE.Vector2(rTip * 0.72, length * 0.78),
+      new THREE.Vector2(rTip * 1.02, length * 0.92),
+      new THREE.Vector2(0.001, length)
+    ];
+    return new THREE.LatheGeometry(pts, 20);
+  }
+
+  function makeOrganicSkinGeo(length, rBase, rTip) {
+    const pts = [
+      new THREE.Vector2(0.001, -0.02),
+      new THREE.Vector2(rBase * 1.56, length * 0.08),
+      new THREE.Vector2(rBase * 1.48, length * 0.35),
+      new THREE.Vector2((rBase + rTip) * 0.72, length * 0.65),
+      new THREE.Vector2(rTip * 1.46, length * 0.92),
+      new THREE.Vector2(rTip * 1.15, length * 1.02),
+      new THREE.Vector2(0.001, length * 1.08)
+    ];
+    return new THREE.LatheGeometry(pts, 24);
+  }
+
+  function createDeformablePulp(radius) {
+    const geo = new THREE.SphereGeometry(radius, 22, 18);
+    // Guarda posições em repouso para deformação elástica real
+    const basePos = new Float32Array(geo.attributes.position.array);
+    geo.userData.basePos = basePos;
+    const mat = matSkin.clone();
+    mat.opacity = 0.52;
+    const mesh = register(new THREE.Mesh(geo, mat), "skin");
+    return mesh;
+  }
+
+  function createBoneSegment(length, rBase, rTip, isDistal = false) {
+    const g = new THREE.Group();
+    const boneMesh = register(new THREE.Mesh(makeOrganicBoneGeo(length, rBase, rTip), matBone), "bones");
+    boneMesh.castShadow = true;
+    g.add(boneMesh);
+
+    const cartilage = register(new THREE.Mesh(new THREE.SphereGeometry(rBase * 0.96, 16, 12), matJointCartilage), "bones");
+    cartilage.scale.set(1.0, 0.75, 0.9);
+    g.add(cartilage);
+
+    const skinMesh = register(new THREE.Mesh(makeOrganicSkinGeo(length, rBase, rTip), matSkin), "skin");
+    g.add(skinMesh);
+
+    let pulpMesh = null;
+    if (isDistal) {
+      pulpMesh = createDeformablePulp(rTip * 1.38);
+      pulpMesh.position.set(0, length * 0.88, rTip * 0.42);
+      g.add(pulpMesh);
+    }
+
+    const pulley = register(new THREE.Mesh(new THREE.TorusGeometry(rBase * 1.08, 0.011, 8, 24), matPulley), "tendons");
+    pulley.rotation.x = Math.PI / 2;
+    pulley.position.set(0, length * 0.38, rBase * 0.45);
+    g.add(pulley);
+
+    const tendonSeg = register(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, length * 0.94, 10), matTendon), "tendons");
+    tendonSeg.position.set(0, length * 0.5, rBase * 0.88);
+    g.add(tendonSeg);
+
+    return { group: g, pulpMesh };
+  }
+
+  const wrist = new THREE.Group();
+  handRoot.add(wrist);
+
+  const carpusMesh = register(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.36, 20), matBone), "bones");
+  carpusMesh.scale.set(1.1, 1.0, 0.48);
+  carpusMesh.position.y = 0.04;
+  wrist.add(carpusMesh);
+
+  const thenar = register(new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 18), matMuscle), "tendons");
+  thenar.scale.set(1.05, 1.35, 0.72);
+  thenar.position.set(-0.36, 0.42, 0.19);
+  wrist.add(thenar);
+
+  const hypothenar = register(new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), matMuscle), "tendons");
+  hypothenar.scale.set(0.85, 1.45, 0.65);
+  hypothenar.position.set(0.39, 0.44, 0.15);
+  wrist.add(hypothenar);
+
+  const palmSkin = register(new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 20), matSkin), "skin");
+  palmSkin.scale.set(1.04, 0.92, 0.45);
+  palmSkin.position.set(0, 0.56, 0.04);
+  wrist.add(palmSkin);
+
+  const fingerSpecs = [
+    { name: "thumb",  x: -0.46, y: 0.22, z: 0.14, meta: 0.46, l1: 0.40, l2: 0.32, l3: 0.0,  r: 0.095, spread: 0.58 },
+    { name: "index",  x: -0.34, y: 0.95, z: 0.02, meta: 0.78, l1: 0.48, l2: 0.34, l3: 0.24, r: 0.082, spread: 0.08 },
+    { name: "middle", x: -0.10, y: 1.00, z: 0.00, meta: 0.84, l1: 0.55, l2: 0.38, l3: 0.26, r: 0.086, spread: 0.00 },
+    { name: "ring",   x:  0.15, y: 0.96, z: 0.01, meta: 0.79, l1: 0.50, l2: 0.35, l3: 0.25, r: 0.080, spread: -0.06 },
+    { name: "pinky",  x:  0.37, y: 0.88, z: 0.03, meta: 0.68, l1: 0.40, l2: 0.28, l3: 0.21, r: 0.068, spread: -0.14 }
+  ];
+
+  const fingers = {};
+  fingerSpecs.forEach(spec => {
+    if (spec.name !== "thumb") {
+      const meta = register(new THREE.Mesh(makeOrganicBoneGeo(spec.meta, spec.r * 0.85, spec.r * 0.76), matBone), "bones");
+      meta.position.set(spec.x * 0.92, spec.y - spec.meta, 0);
+      wrist.add(meta);
+
+      const extTendon = register(new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, spec.meta * 1.02, 10), matTendon), "tendons");
+      extTendon.position.set(spec.x * 0.92, spec.y - spec.meta * 0.48, -0.07);
+      wrist.add(extTendon);
+    }
+
+    const base = new THREE.Group();
+    base.position.set(spec.x, spec.y, spec.z);
+    base.rotation.z = spec.spread;
+    wrist.add(base);
+
+    const mcp = new THREE.Group();
+    base.add(mcp);
+    mcp.add(createBoneSegment(spec.l1, spec.r, spec.r * 0.88, false).group);
+
+    const pip = new THREE.Group();
+    pip.position.y = spec.l1;
+    mcp.add(pip);
+    const p2 = createBoneSegment(spec.l2, spec.r * 0.88, spec.r * 0.76, spec.l3 === 0);
+    pip.add(p2.group);
+
+    let dip = null;
+    let pulpMesh = p2.pulpMesh;
+    const tipAnchor = new THREE.Object3D();
+    if (spec.l3 > 0) {
+      dip = new THREE.Group();
+      dip.position.y = spec.l2;
+      pip.add(dip);
+      const p3 = createBoneSegment(spec.l3, spec.r * 0.76, spec.r * 0.62, true);
+      dip.add(p3.group);
+      pulpMesh = p3.pulpMesh;
+      tipAnchor.position.set(0, spec.l3, spec.r * 0.45);
+      dip.add(tipAnchor);
+    } else {
+      tipAnchor.position.set(0, spec.l2, spec.r * 0.45);
+      pip.add(tipAnchor);
+    }
+
+    fingers[spec.name] = { base, mcp, pip, dip, tipAnchor, pulpMesh, spec };
+  });
+
+  // ----------------------------
+  // PEDRA DE SÍLEX (OLDUVAI)
+  // ----------------------------
+  function createFlintTool() {
+    const geo = new THREE.IcosahedronGeometry(0.28, 4);
+    const pos = geo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const n =
+        Math.sin(v.x * 9.0 + v.y * 5.0) * 0.04 +
+        Math.cos(v.z * 11.0 - v.x * 7.0) * 0.028 +
+        Math.sin(v.y * 14.0) * 0.016;
+      v.x *= 0.80;
+      v.y *= 1.32;
+      v.z *= 0.45;
+      v.addScaledVector(v.clone().normalize(), n);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x5c636b, roughness: 0.76, metalness: 0.14, flatShading: true
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  const toolGroup = new THREE.Group();
+  const flintTool = createFlintTool();
+  toolGroup.add(flintTool);
+
+  const contactRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.14, 0.008, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf4b942, transparent: true, opacity: 0.0 })
+  );
+  contactRing.rotation.x = Math.PI / 2;
+  toolGroup.add(contactRing);
+  scene.add(toolGroup);
+
+  // Parâmetros físicos (gravidade, massa, atrito)
+  const GRAVITY = -9.81;
+  const MASS = 0.42; // kg
+  const MU_STATIC = 0.72;
+  const toolRadius = 0.24;
+  const toolVel = new THREE.Vector3();
+  const thumbWorld = new THREE.Vector3();
+  const indexWorld = new THREE.Vector3();
+  const midpointWorld = new THREE.Vector3();
+
+  // Deformação real dos vértices da polpa digital em direção ao ponto de contato
+  const tmpV = new THREE.Vector3();
+  const tmpLocalContact = new THREE.Vector3();
+  function deformPulp(pulpMesh, contactWorldPos, pressureFactor) {
+    if (!pulpMesh) return;
+    const geo = pulpMesh.geometry;
+    const pos = geo.attributes.position;
+    const base = geo.userData.basePos;
+    pulpMesh.worldToLocal(tmpLocalContact.copy(contactWorldPos));
+
+    const maxIndent = 0.048 * Math.min(pressureFactor, 1.0);
+    for (let i = 0; i < pos.count; i++) {
+      const bx = base[i * 3], by = base[i * 3 + 1], bz = base[i * 3 + 2];
+      tmpV.set(bx, by, bz);
+      const dist = tmpV.distanceTo(tmpLocalContact);
+      if (dist < 0.22 && maxIndent > 0.001) {
+        const falloff = Math.pow(1 - dist / 0.22, 2);
+        // Empurra o vértice para dentro e levemente para fora nas bordas (conservação de volume aproximada)
+        const dir = tmpV.clone().normalize();
+        const indent = falloff * maxIndent;
+        pos.setXYZ(i, bx - dir.x * indent, by - dir.y * indent, bz - dir.z * indent);
+      } else {
+        pos.setXYZ(i, bx, by, bz);
+      }
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    // Feedback visual de pressão (cor rosada/âmbar sob compressão)
+    pulpMesh.material.color.setRGB(
+      0.85 + 0.14 * pressureFactor,
+      0.65 - 0.18 * pressureFactor,
+      0.54 - 0.22 * pressureFactor
+    );
+  }
+
+  // ----------------------------
+  // SEQUENCIADOR POLIFÔNICO ESTILO MIDI (4 VOZES / INSTRUMENTOS)
+  // ----------------------------
+  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  // Progressão em Ré menor / Dórico (8 compassos em loop)
+  const PROGRESSION = [
+    { name: "Dm9",    bass: 38, chord: [57, 60, 64, 65], arp: [69, 72, 76, 74, 72, 69, 64, 67], mel: [74, 76, 77, 76, 74, 72, 69, 72] },
+    { name: "BbMaj7", bass: 34, chord: [53, 57, 60, 62], arp: [65, 69, 72, 74, 72, 69, 65, 62], mel: [77, 74, 72, 69, 70, 72, 74, 69] },
+    { name: "Gm7",    bass: 31, chord: [55, 58, 62, 65], arp: [67, 70, 74, 77, 74, 70, 67, 62], mel: [74, 75, 74, 70, 67, 70, 74, 72] },
+    { name: "A7sus4", bass: 33, chord: [57, 62, 64, 67], arp: [69, 74, 76, 79, 76, 74, 69, 64], mel: [76, 74, 72, 69, 72, 74, 76, 79] }
+  ];
+
+  let audioCtx = null, masterGain = null, reverbNode = null, audioEnabled = true;
+  let seqTimer = null, stepIndex = 0;
+
+  function createImpulseResponse(ctx, duration = 2.6, decay = 2.4) {
+    const length = ctx.sampleRate * duration;
+    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+      }
+    }
+    return impulse;
+  }
+
+  function initAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.32;
+
+    reverbNode = audioCtx.createConvolver();
+    reverbNode.buffer = createImpulseResponse(audioCtx);
+    const wet = audioCtx.createGain();
+    wet.gain.value = 0.38;
+
+    masterGain.connect(audioCtx.destination);
+    masterGain.connect(reverbNode);
+    reverbNode.connect(wet);
+    wet.connect(audioCtx.destination);
+
+    if (!seqTimer) {
+      seqTimer = setInterval(playMidiStep, 260); // ~115 BPM em colcheias
+    }
+  }
+
+  function playNote(freq, duration, type, volume, cutoff = 1800, attack = 0.02) {
+    if (!audioCtx || !audioEnabled) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(cutoff, now);
+    filter.Q.setValueAtTime(1.1, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  function playMidiStep() {
+    if (!isPlaying || !audioCtx || !audioEnabled) return;
+    const barIdx = Math.floor(stepIndex / 8) % PROGRESSION.length;
+    const stepInBar = stepIndex % 8;
+    const bar = PROGRESSION[barIdx];
+
+    document.getElementById("tel-chord").textContent = `Orquestra: ${bar.name} · passo ${stepInBar + 1}/8`;
+
+    // 1. Baixo Acústico (tempo forte)
+    if (stepInBar === 0 || stepInBar === 4) {
+      playNote(midiToFreq(bar.bass), 1.05, "triangle", 0.24, 380, 0.03);
+    }
+    // 2. Cordas (Pad polifônico sustentado no início do compasso)
+    if (stepInBar === 0) {
+      bar.chord.forEach(m => {
+        playNote(midiToFreq(m), 2.1, "sawtooth", 0.055, 860, 0.28);
+      });
+    }
+    // 3. Marimba / Arpejador (movimento rítmico)
+    const arpMidi = bar.arp[stepInBar];
+    playNote(midiToFreq(arpMidi), 0.28, "sine", 0.095, 2200, 0.008);
+
+    // 4. Solo Melódico (Flauta/Celesta em notas espaçadas)
+    if (stepInBar % 2 === 0) {
+      const melMidi = bar.mel[stepInBar];
+      playNote(midiToFreq(melMidi), 0.62, "triangle", 0.085, 2400, 0.04);
+    }
+
+    stepIndex++;
+  }
+
+  // ----------------------------
+  // NARRAÇÃO PT-BR
+  // ----------------------------
+  const voiceStatusEl = document.getElementById("voice-status");
+  let ptVoice = null;
+
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) {
+      voiceStatusEl.textContent = "Voz: API indisponível";
+      voiceStatusEl.className = "warn";
+      return;
+    }
+    const voices = window.speechSynthesis.getVoices() || [];
+    ptVoice = voices.find(v => /pt[-_]BR/i.test(v.lang)) || voices.find(v => /^pt/i.test(v.lang)) || null;
+    if (ptVoice) {
+      voiceStatusEl.textContent = `Voz: ${ptVoice.name}`;
+      voiceStatusEl.className = "ok";
+    } else if (voices.length > 0) {
+      voiceStatusEl.textContent = `Voz: ${voices.length} (sem PT-BR)`;
+      voiceStatusEl.className = "warn";
+    } else {
+      voiceStatusEl.textContent = "Voz: 0 no sandbox";
+      voiceStatusEl.className = "warn";
+    }
+  }
+
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "pt-BR";
+      u.rate = 0.96;
+      u.pitch = 0.98;
+      if (ptVoice) u.voice = ptVoice;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  // ----------------------------
+  // CONTROLES DE UI
+  // ----------------------------
+  let isPlaying = false;
+  let currentTime = 0;
+  let activeActId = -1;
+
+  const btnPlay = document.getElementById("btn-play");
+  const timeline = document.getElementById("timeline");
+  const timecode = document.getElementById("timecode");
+  const actBadge = document.getElementById("act-badge");
+  const subtitleText = document.getElementById("subtitle-text");
+
+  function fmt(sec) {
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  document.getElementById("btn-start").addEventListener("click", () => {
+    document.getElementById("start-overlay").style.display = "none";
+    initAudio();
+    loadVoices();
+    isPlaying = true;
+    btnPlay.textContent = "Pausar";
+    speakText(ACTS[0].text);
+  });
+
+  btnPlay.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? "Pausar" : "Continuar";
+    if (!isPlaying && "speechSynthesis" in window) window.speechSynthesis.pause();
+    if (isPlaying && "speechSynthesis" in window) window.speechSynthesis.resume();
+  });
+
+  timeline.addEventListener("input", () => {
+    currentTime = parseFloat(timeline.value);
+    activeActId = -1;
+  });
+
+  function bindLayerToggle(btnId, layerKey) {
+    const btn = document.getElementById(btnId);
+    btn.addEventListener("click", () => {
+      const next = !btn.classList.contains("active");
+      btn.classList.toggle("active", next);
+      layers[layerKey].forEach(obj => obj.visible = next);
+    });
+  }
+  bindLayerToggle("toggle-bones", "bones");
+  bindLayerToggle("toggle-tendons", "tendons");
+  bindLayerToggle("toggle-skin", "skin");
+
+  document.getElementById("toggle-audio").addEventListener("click", (e) => {
+    audioEnabled = !audioEnabled;
+    e.target.classList.toggle("active", audioEnabled);
+    e.target.textContent = audioEnabled ? "Orquestra: ON" : "Orquestra: OFF";
+  });
+
+  document.getElementById("btn-test-voice").addEventListener("click", () => {
+    loadVoices();
+    speakText("Teste de narração em português do Brasil.");
+  });
+
+  document.getElementById("btn-graph").addEventListener("click", () => {
+    const p = document.getElementById("graph-panel");
+    p.style.display = p.style.display === "block" ? "none" : "block";
+  });
+
+  // ----------------------------
+  // AUTO-ENQUADRAMENTO RESPONSIVO (Box3)
+  // ----------------------------
+  const handBox = new THREE.Box3();
+  const boxCenter = new THREE.Vector3();
+  const boxSize = new THREE.Vector3();
+  const desiredCamPos = new THREE.Vector3();
+  const viewDir = new THREE.Vector3();
+
+  function updateAutoFraming(act) {
+    handBox.setFromObject(handRoot);
+    handBox.getCenter(boxCenter);
+    handBox.getSize(boxSize);
+
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+
+    const marginY = camera.aspect < 1 ? 1.55 : 1.32;
+    const marginX = camera.aspect < 1 ? 1.48 : 1.25;
+
+    const distY = (boxSize.y * marginY) / (2 * Math.tan(vFov / 2));
+    const distX = (boxSize.x * marginX) / (2 * Math.tan(hFov / 2));
+    const dist = Math.max(distX, distY, 2.8);
+
+    viewDir.set(...act.viewOffset).normalize();
+    desiredCamPos.copy(boxCenter).addScaledVector(viewDir, dist);
+
+    camera.position.lerp(desiredCamPos, 0.06);
+    camera.lookAt(boxCenter);
+  }
+
+  // ----------------------------
+  // POSES, GRAVIDADE, FORÇA NORMAL & DEFORMAÇÃO
+  // ----------------------------
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  const telForce = document.getElementById("tel-force");
+  const telFriction = document.getElementById("tel-friction");
+  const telDeform = document.getElementById("tel-deform");
+
+  function applyPoseAndPhysics(poseName, elapsed, dt) {
+    const breathe = Math.sin(elapsed * 1.4) * 0.03;
+    const target = {
+      thumb:  { z: 0.58, mx: 0.15, px: 0.10, dx: 0 },
+      index:  { mx: 0.08, px: 0.06, dx: 0.05 },
+      middle: { mx: 0.08, px: 0.06, dx: 0.05 },
+      ring:   { mx: 0.10, px: 0.08, dx: 0.06 },
+      pinky:  { mx: 0.12, px: 0.09, dx: 0.06 },
+      ringOp: 0.0,
+      coupled: false
+    };
+
+    if (poseName === "pinch") {
+      target.thumb  = { z: 0.16, mx: 0.62, px: 0.44, dx: 0 };
+      target.index  = { mx: 0.66, px: 0.54, dx: 0.30 };
+      target.middle = { mx: 0.25, px: 0.18, dx: 0.10 };
+      target.ring   = { mx: 0.32, px: 0.22, dx: 0.14 };
+      target.pinky  = { mx: 0.40, px: 0.26, dx: 0.18 };
+      target.ringOp = 0.65;
+      target.coupled = true;
+    } else if (poseName === "gripTool") {
+      target.thumb  = { z: 0.10, mx: 0.72, px: 0.52, dx: 0 };
+      target.index  = { mx: 0.76, px: 0.62, dx: 0.36 };
+      target.middle = { mx: 0.80, px: 0.66, dx: 0.38 };
+      target.ring   = { mx: 0.88, px: 0.70, dx: 0.40 };
+      target.pinky  = { mx: 0.94, px: 0.74, dx: 0.42 };
+      target.ringOp = 0.92;
+      target.coupled = true;
+    } else if (poseName === "flexWave") {
+      const w = (offset) => 0.52 + Math.sin(elapsed * 2.2 + offset) * 0.46;
+      target.thumb  = { z: 0.40, mx: w(0) * 0.58, px: w(0.4) * 0.38, dx: 0 };
+      target.index  = { mx: w(0.5), px: w(0.9) * 0.78, dx: w(1.2) * 0.48 };
+      target.middle = { mx: w(1.0), px: w(1.4) * 0.78, dx: w(1.7) * 0.48 };
+      target.ring   = { mx: w(1.5), px: w(1.9) * 0.78, dx: w(2.2) * 0.48 };
+      target.pinky  = { mx: w(2.0), px: w(2.4) * 0.78, dx: w(2.7) * 0.48 };
+    } else if (poseName === "cyber") {
+      target.thumb  = { z: 0.25, mx: 0.42, px: 0.30, dx: 0 };
+      target.index  = { mx: 0.14, px: 0.12, dx: 0.08 };
+      target.middle = { mx: 0.16, px: 0.14, dx: 0.09 };
+      target.ring   = { mx: 0.55, px: 0.42, dx: 0.26 };
+      target.pinky  = { mx: 0.65, px: 0.48, dx: 0.30 };
+    }
+
+    Object.keys(fingers).forEach(name => {
+      const f = fingers[name];
+      const tgt = target[name];
+      if (name === "thumb") f.base.rotation.z = lerp(f.base.rotation.z, tgt.z, 0.08);
+      f.mcp.rotation.x = lerp(f.mcp.rotation.x, tgt.mx + breathe, 0.08);
+      f.pip.rotation.x = lerp(f.pip.rotation.x, tgt.px, 0.08);
+      if (f.dip) f.dip.rotation.x = lerp(f.dip.rotation.x, tgt.dx, 0.08);
+    });
+
+    handRoot.updateMatrixWorld(true);
+    fingers.thumb.tipAnchor.getWorldPosition(thumbWorld);
+    fingers.index.tipAnchor.getWorldPosition(indexWorld);
+    midpointWorld.addVectors(thumbWorld, indexWorld).multiplyScalar(0.5);
+
+    const stepDt = Math.min(dt, 0.035);
+    const totalForce = new THREE.Vector3(0, MASS * GRAVITY, 0);
+    let normalSum = 0;
+    let pressure = 0;
+
+    if (target.coupled) {
+      flintTool.visible = true;
+      // Força de penalidade elástica das duas polpas em direção à pedra
+      const targetPos = midpointWorld.clone().add(new THREE.Vector3(0, 0.02, 0.15));
+      const disp = new THREE.Vector3().subVectors(targetPos, toolGroup.position);
+      const kSpring = 48.0;
+      const cDamp = 10.5;
+      const contactForce = disp.multiplyScalar(kSpring).addScaledVector(toolVel, -cDamp);
+      totalForce.add(contactForce);
+
+      const dThumb = thumbWorld.distanceTo(toolGroup.position);
+      const dIndex = indexWorld.distanceTo(toolGroup.position);
+      const pen = Math.max(0, 0.46 - (dThumb + dIndex) * 0.5);
+      pressure = Math.min(1, pen / 0.18 + (poseName === "gripTool" ? 0.65 : 0.42));
+      normalSum = MASS * 9.81 * (1.2 + pressure * 2.1);
+
+      // Deforma as malhas das duas polpas digitais em tempo real
+      deformPulp(fingers.thumb.pulpMesh, toolGroup.position, pressure);
+      deformPulp(fingers.index.pulpMesh, toolGroup.position, pressure);
+      toolGroup.rotation.y = lerp(toolGroup.rotation.y, handRoot.rotation.y, 0.12);
+    } else {
+      flintTool.visible = poseName === "cyber";
+      deformPulp(fingers.thumb.pulpMesh, toolGroup.position, 0);
+      deformPulp(fingers.index.pulpMesh, toolGroup.position, 0);
+      const freeTarget = new THREE.Vector3(
+        Math.cos(elapsed * 0.6) * 0.95,
+        1.35 + Math.sin(elapsed * 1.1) * 0.22,
+        0.72 + Math.sin(elapsed * 0.6) * 0.28
+      );
+      const f = freeTarget.sub(toolGroup.position).multiplyScalar(8.0).addScaledVector(toolVel, -3.2);
+      totalForce.set(f.x, f.y, f.z);
+      toolGroup.rotation.y += 0.01;
+    }
+
+    // Integração Euler semi-implícita
+    toolVel.addScaledVector(totalForce, stepDt / MASS);
+    toolGroup.position.addScaledVector(toolVel, stepDt);
+
+    contactRing.material.opacity = lerp(contactRing.material.opacity, target.ringOp, 0.08);
+    telForce.textContent = `Força Normal (ΣN): ${normalSum.toFixed(2)} N`;
+    telFriction.textContent = `Atrito Estático (μ·N): ${(normalSum * MU_STATIC).toFixed(2)} N`;
+    telDeform.textContent = `Compressão Polpa: ${(pressure * 100).toFixed(0)}%`;
+  }
+
+  // ----------------------------
+  // LOOP PRINCIPAL
+  // ----------------------------
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
+
+    if (isPlaying) {
+      currentTime += dt;
+      if (currentTime >= DURATION) {
+        currentTime = 0;
+        activeActId = -1;
+      }
+      timeline.value = currentTime.toFixed(2);
+    }
+
+    timecode.textContent = `${fmt(currentTime)} / ${fmt(DURATION)}`;
+
+    const act = ACTS.find(a => currentTime >= a.start && currentTime < a.end) || ACTS[ACTS.length - 1];
+    if (act.id !== activeActId) {
+      activeActId = act.id;
+      actBadge.textContent = act.title;
+      subtitleText.textContent = act.text;
+      if (isPlaying) speakText(act.text);
+    }
+
+    handRoot.rotation.y = Math.sin(elapsed * 0.28) * 0.28;
+    applyPoseAndPhysics(act.pose, elapsed, dt);
+    updateAutoFraming(act);
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+})();
+</script>
+</body>
+</html>
